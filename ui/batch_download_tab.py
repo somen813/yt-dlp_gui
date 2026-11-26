@@ -18,10 +18,11 @@ class BatchPrepareWorker(QThread):
     log_signal = Signal(str)
     prepare_finished_signal = Signal(list)  # list of Dict[str, str]
 
-    def __init__(self, raw_urls: List[str], bin_dir: str, parent=None):
+    def __init__(self, raw_urls: List[str], bin_dir: str, lang: Optional[str] = None, parent=None):
         super().__init__(parent)
         self.raw_urls = raw_urls
         self.bin_dir = bin_dir
+        self.lang = lang
         self._is_cancelled = False
 
     def cancel(self):
@@ -36,7 +37,8 @@ class BatchPrepareWorker(QThread):
         expanded_items = VideoMetadataParser.expand_urls(
             urls=self.raw_urls,
             custom_ytdlp_path=self.bin_dir,
-            log_callback=log_cb
+            log_callback=log_cb,
+            lang=self.lang
         )
         if not self._is_cancelled:
             self.prepare_finished_signal.emit(expanded_items)
@@ -51,7 +53,8 @@ class BatchRunnerWorker(QThread):
     log_signal = Signal(str)
 
     def __init__(self, items: List[Dict[str, str]], output_dir: str, mode: str, ext: str,
-                 height: str, fps: str, bitrate: str, bin_dir: str, parent=None):
+                 height: str, fps: str, bitrate: str, bin_dir: str, lang: Optional[str] = None,
+                 concurrent_fragments: int = 4, parent=None):
         super().__init__(parent)
         self.items = items
         self.output_dir = output_dir
@@ -61,6 +64,8 @@ class BatchRunnerWorker(QThread):
         self.fps = fps
         self.bitrate = bitrate
         self.bin_dir = bin_dir
+        self.lang = lang
+        self.concurrent_fragments = concurrent_fragments
         self._is_cancelled = False
         self.current_worker: Optional[DownloadWorker] = None
 
@@ -93,7 +98,9 @@ class BatchRunnerWorker(QThread):
                 height=self.height,
                 fps=self.fps,
                 audio_bitrate=self.bitrate,
-                bin_dir=self.bin_dir
+                bin_dir=self.bin_dir,
+                lang=self.lang,
+                concurrent_fragments=self.concurrent_fragments
             )
             self.current_worker = worker
 
@@ -130,10 +137,12 @@ class BatchDownloadTab(QWidget):
     """複数一括ダウンロード（list.txt）用のUIとロジック"""
     log_signal = Signal(str)
 
-    def __init__(self, get_output_folder_func, get_bin_dir_func, parent=None):
+    def __init__(self, get_output_folder_func, get_bin_dir_func, get_setting_func=None, set_setting_func=None, parent=None):
         super().__init__(parent)
         self.get_output_folder = get_output_folder_func
         self.get_bin_dir = get_bin_dir_func
+        self.get_setting = get_setting_func
+        self.set_setting = set_setting_func
         self.prepare_worker: Optional[BatchPrepareWorker] = None
         self.runner_worker: Optional[BatchRunnerWorker] = None
         self.items: List[Dict[str, str]] = []
@@ -242,6 +251,47 @@ class BatchDownloadTab(QWidget):
         self.combo_audio_bitrate.addItems(["最高音質", "320k", "256k", "192k", "128k"])
         grid.addWidget(self.combo_audio_bitrate, 1, 3)
 
+        grid.addWidget(QLabel("タイトルの言語:"), 2, 0)
+        self.combo_lang = QComboBox()
+        lang_options = [
+            ("デフォルト (自動)", ""),
+            ("日本語 (ja)", "ja"),
+            ("英語 (en)", "en"),
+            ("韓国語 (ko)", "ko"),
+            ("繁体字中国語 (zh-TW)", "zh-TW"),
+            ("簡体字中国語 (zh-CN)", "zh-CN"),
+            ("スペイン語 (es)", "es"),
+            ("フランス語 (fr)", "fr"),
+            ("ドイツ語 (de)", "de"),
+        ]
+        for label, code in lang_options:
+            self.combo_lang.addItem(label, userData=code)
+        grid.addWidget(self.combo_lang, 2, 1)
+
+        grid.addWidget(QLabel("並列分割数:"), 2, 2)
+        self.combo_concurrent = QComboBox()
+        concurrent_options = [
+            ("1 (分割なし / 通常)", 1),
+            ("2 (2分割並列)", 2),
+            ("4 (4分割並列 - 推奨)", 4),
+            ("8 (8分割並列 - 高速)", 8),
+            ("16 (16分割並列 - 最高速)", 16)
+        ]
+        default_cf = 4
+        if self.get_setting:
+            try:
+                default_cf = int(self.get_setting("default_concurrent_fragments", 4))
+            except Exception:
+                default_cf = 4
+
+        for idx, (label, val) in enumerate(concurrent_options):
+            self.combo_concurrent.addItem(label, userData=val)
+            if val == default_cf:
+                self.combo_concurrent.setCurrentIndex(idx)
+
+        self.combo_concurrent.currentIndexChanged.connect(self._on_concurrent_changed)
+        grid.addWidget(self.combo_concurrent, 2, 3)
+
         settings_layout.addLayout(grid)
         layout.addWidget(settings_box)
 
@@ -307,6 +357,15 @@ class BatchDownloadTab(QWidget):
             self.combo_ext.addItems(["mp3", "wav"])
             self.combo_quality.setEnabled(False)
             self.combo_fps.setEnabled(False)
+
+    def _on_concurrent_changed(self):
+        val = self.combo_concurrent.currentData()
+        if val is not None and self.set_setting:
+            try:
+                self.set_setting("default_concurrent_fragments", int(val))
+                self.log_signal.emit(f"デフォルト並列分割数を {val} に設定しました。")
+            except Exception:
+                pass
 
     def _get_urls_from_text_edit(self) -> List[str]:
         text = self.url_text_edit.toPlainText()
@@ -380,9 +439,12 @@ class BatchDownloadTab(QWidget):
         self.overall_progress.setRange(0, 0)
         self.status_label.setText("URL事前解析中（Videos/Shorts等の各動画を動画1本1本に展開中...）")
 
+        lang = self.combo_lang.currentData()
+
         self.prepare_worker = BatchPrepareWorker(
             raw_urls=urls,
-            bin_dir=self.get_bin_dir()
+            bin_dir=self.get_bin_dir(),
+            lang=lang
         )
         self.prepare_worker.prepare_finished_signal.connect(self._on_prepare_finished)
         self.prepare_worker.log_signal.connect(self.log_signal.emit)
@@ -417,6 +479,8 @@ class BatchDownloadTab(QWidget):
         height = self.combo_quality.currentText()
         fps = self.combo_fps.currentText()
         bitrate = self.combo_audio_bitrate.currentText()
+        lang = self.combo_lang.currentData()
+        concurrent_fragments = int(self.combo_concurrent.currentData() or 4)
 
         self.runner_worker = BatchRunnerWorker(
             items=items,
@@ -426,7 +490,9 @@ class BatchDownloadTab(QWidget):
             height=height,
             fps=fps,
             bitrate=bitrate,
-            bin_dir=self.get_bin_dir()
+            bin_dir=self.get_bin_dir(),
+            lang=lang,
+            concurrent_fragments=concurrent_fragments
         )
         self.runner_worker.url_started_signal.connect(self._on_url_started)
         self.runner_worker.url_progress_signal.connect(self._on_url_progress)

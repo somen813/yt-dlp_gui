@@ -1722,3 +1722,1352 @@
 [2026-09-08 09:49:29] [download] [0;94m 36.6%[0m of   29.71MiB at [0;32m   4.10MiB/s[0m ETA [0;33m00:04[0m
 [2026-09-08 09:49:29] [download] [0;94m 39.9%[0m of   29.71MiB at [0;32m   2.82MiB/s[0m ETA [0;33m00:06[0m
 [2026-09-08 09:49:33] [download] [0;94m 46.7%[0m of   29.71MiB at [0;32m 858.33KiB/s[0m ETA [0;33m00:18[0m
+[2026-09-08 13:34:27] [警告] [youtube] Preferring "ja" translated fields. Note that some metadata extraction may fail or be incorrect.
+[2026-09-08 13:34:27] [youtube] Extracting URL: https://youtu.be/4Bh1nm7Ir8c?si=8g1oSv3mH2GYZ5eG
+[2026-09-08 13:34:27] [youtube] 4Bh1nm7Ir8c: Downloading webpage
+[2026-09-08 13:34:27] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:34:27] [youtube] 4Bh1nm7Ir8c: Downloading visionos player API JSON
+[2026-09-08 13:34:28] [youtube] 4Bh1nm7Ir8c: Downloading m3u8 information
+[2026-09-08 13:34:28] [youtube] Extracting URL: https://youtu.be/4Bh1nm7Ir8c?si=8g1oSv3mH2GYZ5eG
+[2026-09-08 13:34:28] [youtube] 4Bh1nm7Ir8c: Downloading webpage
+[2026-09-08 13:34:29] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:34:29] [youtube] 4Bh1nm7Ir8c: Downloading visionos player API JSON
+[2026-09-08 13:34:29] [youtube] 4Bh1nm7Ir8c: Downloading m3u8 information
+[2026-09-08 13:34:29] [info] 4Bh1nm7Ir8c: Downloading 1 format(s): 616+251
+[2026-09-08 13:34:29] [hlsnative] Downloading m3u8 manifest
+[2026-09-08 13:34:30] [hlsnative] Total fragments: 63
+[2026-09-08 13:34:30] [download] Destination: C:\Users\sota2\Documents\動画ダウンロード\【MV】PERFECT HUMAN ⧸ RADIO FISH [4Bh1nm7Ir8c].f616.mp4
+[2026-09-08 13:34:30] [download] [0;94m100.0%[0m of ~   712.00B at [0;32m   1.09KiB/s[0m ETA [0;33mUnknown[0m (frag 0/63)
+[2026-09-08 13:34:30] [download] [0;94m  0.8%[0m of ~  87.61KiB at [0;32m   1.09KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  7.7%[0m of ~  21.90KiB at [0;32m   2.86KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  6.9%[0m of ~  53.40KiB at [0;32m   2.86KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  6.6%[0m of ~ 116.40KiB at [0;32m   2.86KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  6.5%[0m of ~ 242.40KiB at [0;32m   2.86KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  6.4%[0m of ~ 494.40KiB at [0;32m   2.86KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  6.4%[0m of ~ 998.40KiB at [0;32m  65.47KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  6.4%[0m of ~   1.96MiB at [0;32m  65.47KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  6.4%[0m of ~   3.93MiB at [0;32m  65.47KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  5.5%[0m of ~   7.87MiB at [0;32m 398.90KiB/s[0m ETA [0;33mUnknown[0m (frag 1/63)
+[2026-09-08 13:34:30] [download] [0;94m  1.6%[0m of ~  27.36MiB at [0;32m 398.90KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  4.8%[0m of ~   9.13MiB at [0;32m 496.05KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  4.8%[0m of ~   9.15MiB at [0;32m 496.05KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  4.8%[0m of ~   9.19MiB at [0;32m 496.05KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  4.8%[0m of ~   9.27MiB at [0;32m 496.05KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  4.9%[0m of ~   9.43MiB at [0;32m 496.05KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  5.1%[0m of ~   9.76MiB at [0;32m 496.05KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  5.4%[0m of ~  10.42MiB at [0;32m 496.05KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  5.8%[0m of ~  11.73MiB at [0;32m 657.57KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:30] [download] [0;94m  6.5%[0m of ~  14.35MiB at [0;32m 854.70KiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:31] [download] [0;94m  7.3%[0m of ~  19.60MiB at [0;32m   1.10MiB/s[0m ETA [0;33mUnknown[0m (frag 2/63)
+[2026-09-08 13:34:31] [download] [0;94m  8.1%[0m of ~  30.10MiB at [0;32m   1.50MiB/s[0m ETA [0;33m00:11[0m (frag 2/63)
+[2026-09-08 13:34:31] [download] [0;94m  5.9%[0m of ~  51.10MiB at [0;32m   1.89MiB/s[0m ETA [0;33m00:11[0m (frag 2/63)
+[2026-09-08 13:34:31] [download] [0;94m  2.6%[0m of ~ 118.58MiB at [0;32m   1.89MiB/s[0m ETA [0;33m00:11[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.4%[0m of ~  47.89MiB at [0;32m   2.10MiB/s[0m ETA [0;33m00:12[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.4%[0m of ~  47.91MiB at [0;32m   2.10MiB/s[0m ETA [0;33m00:12[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.4%[0m of ~  47.94MiB at [0;32m   2.10MiB/s[0m ETA [0;33m00:12[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.4%[0m of ~  48.00MiB at [0;32m   2.10MiB/s[0m ETA [0;33m00:12[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.4%[0m of ~  48.12MiB at [0;32m   2.10MiB/s[0m ETA [0;33m00:12[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.4%[0m of ~  48.37MiB at [0;32m   2.10MiB/s[0m ETA [0;33m00:12[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.5%[0m of ~  48.86MiB at [0;32m   2.10MiB/s[0m ETA [0;33m00:12[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.6%[0m of ~  49.84MiB at [0;32m   2.27MiB/s[0m ETA [0;33m00:13[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  6.8%[0m of ~  51.81MiB at [0;32m   2.27MiB/s[0m ETA [0;33m00:13[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  7.2%[0m of ~  55.75MiB at [0;32m   2.50MiB/s[0m ETA [0;33m00:13[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  7.3%[0m of ~  63.63MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 3/63)
+[2026-09-08 13:34:31] [download] [0;94m  4.7%[0m of ~  98.02MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  7.9%[0m of ~  58.36MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  7.9%[0m of ~  58.38MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  7.9%[0m of ~  58.40MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  7.9%[0m of ~  58.45MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  8.0%[0m of ~  58.55MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  8.0%[0m of ~  58.74MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  8.0%[0m of ~  59.14MiB at [0;32m   2.58MiB/s[0m ETA [0;33m00:14[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  8.1%[0m of ~  59.93MiB at [0;32m   2.61MiB/s[0m ETA [0;33m00:15[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  8.3%[0m of ~  61.50MiB at [0;32m   2.61MiB/s[0m ETA [0;33m00:15[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  8.7%[0m of ~  64.65MiB at [0;32m   2.69MiB/s[0m ETA [0;33m00:15[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.0%[0m of ~  70.95MiB at [0;32m   2.81MiB/s[0m ETA [0;33m00:16[0m (frag 4/63)
+[2026-09-08 13:34:32] [download] [0;94m  6.2%[0m of ~ 102.17MiB at [0;32m   2.81MiB/s[0m ETA [0;33m00:16[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.5%[0m of ~  66.89MiB at [0;32m   2.83MiB/s[0m ETA [0;33m00:16[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.5%[0m of ~  66.90MiB at [0;32m   2.83MiB/s[0m ETA [0;33m00:16[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.5%[0m of ~  66.92MiB at [0;32m   2.83MiB/s[0m ETA [0;33m00:16[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.5%[0m of ~  66.96MiB at [0;32m   2.83MiB/s[0m ETA [0;33m00:16[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.5%[0m of ~  67.04MiB at [0;32m   2.83MiB/s[0m ETA [0;33m00:16[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.6%[0m of ~  67.21MiB at [0;32m   2.83MiB/s[0m ETA [0;33m00:16[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.6%[0m of ~  67.53MiB at [0;32m   2.83MiB/s[0m ETA [0;33m00:16[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.7%[0m of ~  68.19MiB at [0;32m   2.86MiB/s[0m ETA [0;33m00:17[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  9.9%[0m of ~  69.50MiB at [0;32m   2.86MiB/s[0m ETA [0;33m00:17[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m 10.2%[0m of ~  72.13MiB at [0;32m   2.95MiB/s[0m ETA [0;33m00:17[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m 10.6%[0m of ~  77.38MiB at [0;32m   3.08MiB/s[0m ETA [0;33m00:17[0m (frag 5/63)
+[2026-09-08 13:34:32] [download] [0;94m  7.8%[0m of ~ 105.84MiB at [0;32m   3.08MiB/s[0m ETA [0;33m00:17[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.1%[0m of ~  74.03MiB at [0;32m   3.12MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.1%[0m of ~  74.04MiB at [0;32m   3.12MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.1%[0m of ~  74.05MiB at [0;32m   3.12MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.1%[0m of ~  74.09MiB at [0;32m   3.12MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.1%[0m of ~  74.16MiB at [0;32m   3.12MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.2%[0m of ~  74.30MiB at [0;32m   3.12MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.2%[0m of ~  74.58MiB at [0;32m   3.12MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.3%[0m of ~  75.14MiB at [0;32m   3.16MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.4%[0m of ~  76.27MiB at [0;32m   3.16MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:32] [download] [0;94m 11.7%[0m of ~  78.52MiB at [0;32m   3.22MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.3%[0m of ~  83.02MiB at [0;32m   3.34MiB/s[0m ETA [0;33m00:18[0m (frag 6/63)
+[2026-09-08 13:34:33] [download] [0;94m 11.5%[0m of ~  92.02MiB at [0;32m   3.43MiB/s[0m ETA [0;33m00:19[0m (frag 6/63)
+[2026-09-08 13:34:33] [download] [0;94m  9.1%[0m of ~ 116.97MiB at [0;32m   3.43MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.7%[0m of ~  83.56MiB at [0;32m   3.53MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.7%[0m of ~  83.57MiB at [0;32m   3.53MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.7%[0m of ~  83.59MiB at [0;32m   3.53MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.7%[0m of ~  83.62MiB at [0;32m   3.53MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.7%[0m of ~  83.68MiB at [0;32m   3.53MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.7%[0m of ~  83.80MiB at [0;32m   3.59MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.8%[0m of ~  84.05MiB at [0;32m   3.59MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.8%[0m of ~  84.54MiB at [0;32m   3.59MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 13.0%[0m of ~  85.52MiB at [0;32m   3.65MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 13.3%[0m of ~  87.49MiB at [0;32m   3.73MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 13.8%[0m of ~  91.43MiB at [0;32m   3.85MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 12.9%[0m of ~  99.30MiB at [0;32m   3.85MiB/s[0m ETA [0;33m00:19[0m (frag 7/63)
+[2026-09-08 13:34:33] [download] [0;94m 10.8%[0m of ~ 118.24MiB at [0;32m   3.85MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.3%[0m of ~  89.69MiB at [0;32m   3.93MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.3%[0m of ~  89.70MiB at [0;32m   3.93MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.3%[0m of ~  89.71MiB at [0;32m   3.93MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.3%[0m of ~  89.74MiB at [0;32m   3.93MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.3%[0m of ~  89.79MiB at [0;32m   3.93MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.3%[0m of ~  89.90MiB at [0;32m   3.93MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.4%[0m of ~  90.12MiB at [0;32m   3.93MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.4%[0m of ~  90.56MiB at [0;32m   3.99MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.6%[0m of ~  91.43MiB at [0;32m   3.99MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:33] [download] [0;94m 14.8%[0m of ~  93.18MiB at [0;32m   4.07MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.3%[0m of ~  96.68MiB at [0;32m   4.17MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.1%[0m of ~ 103.68MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 8/63)
+[2026-09-08 13:34:34] [download] [0;94m 12.1%[0m of ~ 128.99MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.9%[0m of ~  98.41MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.9%[0m of ~  98.41MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.9%[0m of ~  98.42MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.9%[0m of ~  98.45MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.9%[0m of ~  98.50MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.9%[0m of ~  98.60MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 15.9%[0m of ~  98.79MiB at [0;32m   4.28MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 16.0%[0m of ~  99.19MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 16.1%[0m of ~  99.97MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 16.4%[0m of ~ 101.55MiB at [0;32m   4.30MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 16.8%[0m of ~ 104.70MiB at [0;32m   4.37MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 16.0%[0m of ~ 111.00MiB at [0;32m   4.37MiB/s[0m ETA [0;33m00:19[0m (frag 9/63)
+[2026-09-08 13:34:34] [download] [0;94m 14.2%[0m of ~ 124.87MiB at [0;32m   4.37MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.5%[0m of ~ 101.49MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.5%[0m of ~ 101.49MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.5%[0m of ~ 101.50MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.5%[0m of ~ 101.53MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.5%[0m of ~ 101.57MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.5%[0m of ~ 101.66MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.5%[0m of ~ 101.84MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.6%[0m of ~ 102.20MiB at [0;32m   4.24MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.7%[0m of ~ 102.91MiB at [0;32m   4.24MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.9%[0m of ~ 104.34MiB at [0;32m   4.24MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 17.8%[0m of ~ 107.21MiB at [0;32m   4.26MiB/s[0m ETA [0;33m00:19[0m (frag 10/63)
+[2026-09-08 13:34:35] [download] [0;94m 16.3%[0m of ~ 116.77MiB at [0;32m   4.26MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.0%[0m of ~ 100.04MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.0%[0m of ~ 100.04MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.1%[0m of ~ 100.05MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.1%[0m of ~ 100.07MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.1%[0m of ~ 100.11MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.1%[0m of ~ 100.19MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.1%[0m of ~ 100.36MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.2%[0m of ~ 100.69MiB at [0;32m   4.32MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.3%[0m of ~ 101.34MiB at [0;32m   4.32MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.5%[0m of ~ 102.66MiB at [0;32m   4.37MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 19.2%[0m of ~ 105.28MiB at [0;32m   4.37MiB/s[0m ETA [0;33m00:19[0m (frag 11/63)
+[2026-09-08 13:34:35] [download] [0;94m 18.0%[0m of ~ 112.56MiB at [0;32m   4.37MiB/s[0m ETA [0;33m00:19[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.6%[0m of ~  98.12MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:19[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.6%[0m of ~  98.12MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:19[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.6%[0m of ~  98.13MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:19[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.6%[0m of ~  98.15MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:19[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.7%[0m of ~  98.19MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:19[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.7%[0m of ~  98.27MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:19[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.7%[0m of ~  98.42MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:19[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.8%[0m of ~  98.72MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 20.9%[0m of ~  99.33MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 21.1%[0m of ~ 100.54MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 21.6%[0m of ~ 102.96MiB at [0;32m   3.85MiB/s[0m ETA [0;33m00:20[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 21.1%[0m of ~ 107.81MiB at [0;32m   3.85MiB/s[0m ETA [0;33m00:20[0m (frag 12/63)
+[2026-09-08 13:34:36] [download] [0;94m 18.6%[0m of ~ 122.69MiB at [0;32m   3.85MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.2%[0m of ~ 102.52MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.2%[0m of ~ 102.52MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.2%[0m of ~ 102.53MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.2%[0m of ~ 102.55MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.2%[0m of ~ 102.59MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.3%[0m of ~ 102.66MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.3%[0m of ~ 102.80MiB at [0;32m   3.84MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.3%[0m of ~ 103.08MiB at [0;32m   3.83MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.5%[0m of ~ 103.64MiB at [0;32m   3.83MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.7%[0m of ~ 104.77MiB at [0;32m   3.83MiB/s[0m ETA [0;33m00:20[0m (frag 13/63)
+[2026-09-08 13:34:36] [download] [0;94m 21.3%[0m of ~ 111.51MiB at [0;32m   3.83MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 23.8%[0m of ~  99.88MiB at [0;32m   3.86MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 23.8%[0m of ~  99.88MiB at [0;32m   3.86MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 23.8%[0m of ~  99.89MiB at [0;32m   3.86MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 23.8%[0m of ~  99.91MiB at [0;32m   3.86MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 23.8%[0m of ~  99.94MiB at [0;32m   3.86MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 23.8%[0m of ~ 100.01MiB at [0;32m   3.86MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 23.9%[0m of ~ 100.14MiB at [0;32m   3.86MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 23.9%[0m of ~ 100.40MiB at [0;32m   3.86MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 24.1%[0m of ~ 100.93MiB at [0;32m   3.91MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 24.3%[0m of ~ 101.98MiB at [0;32m   3.91MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 24.0%[0m of ~ 104.08MiB at [0;32m   3.91MiB/s[0m ETA [0;33m00:20[0m (frag 14/63)
+[2026-09-08 13:34:36] [download] [0;94m 22.7%[0m of ~ 109.76MiB at [0;32m   3.91MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.4%[0m of ~  98.27MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.4%[0m of ~  98.27MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.4%[0m of ~  98.28MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.4%[0m of ~  98.30MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.4%[0m of ~  98.33MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.4%[0m of ~  98.39MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.5%[0m of ~  98.51MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.5%[0m of ~  98.76MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:36] [download] [0;94m 25.6%[0m of ~  99.25MiB at [0;32m   3.80MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:37] [download] [0;94m 25.9%[0m of ~ 100.23MiB at [0;32m   3.80MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:37] [download] [0;94m 26.4%[0m of ~ 102.20MiB at [0;32m   3.82MiB/s[0m ETA [0;33m00:20[0m (frag 15/63)
+[2026-09-08 13:34:37] [download] [0;94m 26.3%[0m of ~ 106.14MiB at [0;32m   3.91MiB/s[0m ETA [0;33m00:19[0m (frag 15/63)
+[2026-09-08 13:34:37] [download] [0;94m 22.9%[0m of ~ 121.80MiB at [0;32m   3.91MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.0%[0m of ~ 103.56MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.0%[0m of ~ 103.56MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.0%[0m of ~ 103.57MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.0%[0m of ~ 103.59MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.0%[0m of ~ 103.62MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.0%[0m of ~ 103.67MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.0%[0m of ~ 103.79MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.1%[0m of ~ 104.02MiB at [0;32m   3.87MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.2%[0m of ~ 104.48MiB at [0;32m   3.81MiB/s[0m ETA [0;33m00:20[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.5%[0m of ~ 105.41MiB at [0;32m   3.81MiB/s[0m ETA [0;33m00:20[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.9%[0m of ~ 107.26MiB at [0;32m   4.15MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 27.7%[0m of ~ 110.97MiB at [0;32m   4.15MiB/s[0m ETA [0;33m00:19[0m (frag 16/63)
+[2026-09-08 13:34:37] [download] [0;94m 24.7%[0m of ~ 124.63MiB at [0;32m   4.15MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.6%[0m of ~ 107.76MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.6%[0m of ~ 107.76MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.6%[0m of ~ 107.77MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.6%[0m of ~ 107.78MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.6%[0m of ~ 107.81MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.6%[0m of ~ 107.86MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.6%[0m of ~ 107.97MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.7%[0m of ~ 108.19MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.8%[0m of ~ 108.63MiB at [0;32m   4.34MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 29.0%[0m of ~ 109.50MiB at [0;32m   4.34MiB/s[0m ETA [0;33m00:19[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 29.5%[0m of ~ 111.25MiB at [0;32m   4.44MiB/s[0m ETA [0;33m00:18[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.3%[0m of ~ 114.75MiB at [0;32m   4.71MiB/s[0m ETA [0;33m00:18[0m (frag 17/63)
+[2026-09-08 13:34:38] [download] [0;94m 25.6%[0m of ~ 135.56MiB at [0;32m   4.71MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.2%[0m of ~ 115.26MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.2%[0m of ~ 115.26MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.2%[0m of ~ 115.27MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.2%[0m of ~ 115.28MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.2%[0m of ~ 115.30MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.2%[0m of ~ 115.36MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.2%[0m of ~ 115.46MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.3%[0m of ~ 115.67MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:18[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.4%[0m of ~ 116.08MiB at [0;32m   5.30MiB/s[0m ETA [0;33m00:17[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.6%[0m of ~ 116.91MiB at [0;32m   5.30MiB/s[0m ETA [0;33m00:17[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 30.7%[0m of ~ 118.57MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:17[0m (frag 18/63)
+[2026-09-08 13:34:38] [download] [0;94m 28.9%[0m of ~ 126.16MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:17[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 31.7%[0m of ~ 114.67MiB at [0;32m   5.91MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 31.7%[0m of ~ 114.68MiB at [0;32m   5.91MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 31.7%[0m of ~ 114.68MiB at [0;32m   5.91MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 31.8%[0m of ~ 114.69MiB at [0;32m   5.91MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 31.8%[0m of ~ 114.72MiB at [0;32m   5.91MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 31.8%[0m of ~ 114.77MiB at [0;32m   5.91MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 31.8%[0m of ~ 114.87MiB at [0;32m   5.91MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 31.9%[0m of ~ 115.06MiB at [0;32m   5.91MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 32.0%[0m of ~ 115.46MiB at [0;32m   6.04MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 32.2%[0m of ~ 116.24MiB at [0;32m   6.04MiB/s[0m ETA [0;33m00:16[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 32.6%[0m of ~ 117.82MiB at [0;32m   6.25MiB/s[0m ETA [0;33m00:15[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 32.1%[0m of ~ 120.97MiB at [0;32m   6.25MiB/s[0m ETA [0;33m00:15[0m (frag 19/63)
+[2026-09-08 13:34:38] [download] [0;94m 29.9%[0m of ~ 130.17MiB at [0;32m   6.25MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:38] [download] [0;94m 33.3%[0m of ~ 116.59MiB at [0;32m   6.35MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:38] [download] [0;94m 33.3%[0m of ~ 116.60MiB at [0;32m   6.35MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:38] [download] [0;94m 33.3%[0m of ~ 116.60MiB at [0;32m   6.35MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:38] [download] [0;94m 33.3%[0m of ~ 116.61MiB at [0;32m   6.35MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:39] [download] [0;94m 33.3%[0m of ~ 116.64MiB at [0;32m   6.35MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:39] [download] [0;94m 33.4%[0m of ~ 116.68MiB at [0;32m   6.35MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:39] [download] [0;94m 33.4%[0m of ~ 116.78MiB at [0;32m   6.35MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:39] [download] [0;94m 33.4%[0m of ~ 116.96MiB at [0;32m   6.41MiB/s[0m ETA [0;33m00:15[0m (frag 20/63)
+[2026-09-08 13:34:39] [download] [0;94m 33.5%[0m of ~ 117.34MiB at [0;32m   6.44MiB/s[0m ETA [0;33m00:14[0m (frag 20/63)
+[2026-09-08 13:34:39] [download] [0;94m 33.8%[0m of ~ 118.09MiB at [0;32m   6.45MiB/s[0m ETA [0;33m00:14[0m (frag 20/63)
+[2026-09-08 13:34:39] [download] [0;94m 33.6%[0m of ~ 119.59MiB at [0;32m   6.45MiB/s[0m ETA [0;33m00:14[0m (frag 20/63)
+[2026-09-08 13:34:39] [download] [0;94m 32.3%[0m of ~ 124.47MiB at [0;32m   6.35MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 34.9%[0m of ~ 115.05MiB at [0;32m   6.19MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 34.9%[0m of ~ 115.06MiB at [0;32m   6.19MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 34.9%[0m of ~ 115.06MiB at [0;32m   6.19MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 34.9%[0m of ~ 115.07MiB at [0;32m   6.19MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 34.9%[0m of ~ 115.10MiB at [0;32m   6.19MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 34.9%[0m of ~ 115.14MiB at [0;32m   6.19MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 35.0%[0m of ~ 115.23MiB at [0;32m   6.19MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 35.0%[0m of ~ 115.41MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 35.1%[0m of ~ 115.77MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:14[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 35.3%[0m of ~ 116.48MiB at [0;32m   6.01MiB/s[0m ETA [0;33m00:13[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 35.8%[0m of ~ 117.91MiB at [0;32m   6.01MiB/s[0m ETA [0;33m00:13[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 34.9%[0m of ~ 120.78MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:13[0m (frag 21/63)
+[2026-09-08 13:34:39] [download] [0;94m 33.3%[0m of ~ 126.52MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.5%[0m of ~ 115.54MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.5%[0m of ~ 115.54MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.5%[0m of ~ 115.54MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.5%[0m of ~ 115.55MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.5%[0m of ~ 115.58MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.5%[0m of ~ 115.62MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.6%[0m of ~ 115.70MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.6%[0m of ~ 115.88MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.7%[0m of ~ 116.22MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 36.9%[0m of ~ 116.90MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 37.3%[0m of ~ 118.27MiB at [0;32m   6.26MiB/s[0m ETA [0;33m00:13[0m (frag 22/63)
+[2026-09-08 13:34:39] [download] [0;94m 35.0%[0m of ~ 125.89MiB at [0;32m   6.26MiB/s[0m ETA [0;33m00:13[0m (frag 23/63)
+[2026-09-08 13:34:39] [download] [0;94m 38.1%[0m of ~ 115.68MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:13[0m (frag 23/63)
+[2026-09-08 13:34:39] [download] [0;94m 38.1%[0m of ~ 115.69MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:13[0m (frag 23/63)
+[2026-09-08 13:34:39] [download] [0;94m 38.1%[0m of ~ 115.69MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:13[0m (frag 23/63)
+[2026-09-08 13:34:39] [download] [0;94m 38.1%[0m of ~ 115.70MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:13[0m (frag 23/63)
+[2026-09-08 13:34:39] [download] [0;94m 38.1%[0m of ~ 115.72MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:13[0m (frag 23/63)
+[2026-09-08 13:34:39] [download] [0;94m 38.1%[0m of ~ 115.76MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:13[0m (frag 23/63)
+[2026-09-08 13:34:39] [download] [0;94m 38.1%[0m of ~ 115.85MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:13[0m (frag 23/63)
+[2026-09-08 13:34:39] [download] [0;94m 38.2%[0m of ~ 116.01MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:12[0m (frag 23/63)
+[2026-09-08 13:34:40] [download] [0;94m 38.3%[0m of ~ 116.34MiB at [0;32m   6.29MiB/s[0m ETA [0;33m00:12[0m (frag 23/63)
+[2026-09-08 13:34:40] [download] [0;94m 38.5%[0m of ~ 116.99MiB at [0;32m   6.22MiB/s[0m ETA [0;33m00:12[0m (frag 23/63)
+[2026-09-08 13:34:40] [download] [0;94m 38.9%[0m of ~ 118.31MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 23/63)
+[2026-09-08 13:34:40] [download] [0;94m 38.3%[0m of ~ 120.93MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 23/63)
+[2026-09-08 13:34:40] [download] [0;94m 36.3%[0m of ~ 127.43MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.7%[0m of ~ 116.69MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.7%[0m of ~ 116.70MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.7%[0m of ~ 116.70MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.7%[0m of ~ 116.71MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.7%[0m of ~ 116.73MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.7%[0m of ~ 116.77MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.7%[0m of ~ 116.85MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.8%[0m of ~ 117.01MiB at [0;32m   6.34MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.9%[0m of ~ 117.32MiB at [0;32m   6.34MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 40.1%[0m of ~ 117.95MiB at [0;32m   6.34MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 40.5%[0m of ~ 119.21MiB at [0;32m   6.44MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 39.8%[0m of ~ 121.73MiB at [0;32m   6.44MiB/s[0m ETA [0;33m00:12[0m (frag 24/63)
+[2026-09-08 13:34:40] [download] [0;94m 38.0%[0m of ~ 127.20MiB at [0;32m   6.44MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.3%[0m of ~ 117.26MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.3%[0m of ~ 117.26MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.3%[0m of ~ 117.26MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.3%[0m of ~ 117.27MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.3%[0m of ~ 117.29MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.3%[0m of ~ 117.33MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.3%[0m of ~ 117.40MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.4%[0m of ~ 117.56MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:12[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.5%[0m of ~ 117.86MiB at [0;32m   6.55MiB/s[0m ETA [0;33m00:11[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.7%[0m of ~ 118.46MiB at [0;32m   6.55MiB/s[0m ETA [0;33m00:11[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 41.3%[0m of ~ 119.68MiB at [0;32m   6.55MiB/s[0m ETA [0;33m00:11[0m (frag 25/63)
+[2026-09-08 13:34:40] [download] [0;94m 40.4%[0m of ~ 122.40MiB at [0;32m   6.70MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 42.9%[0m of ~ 115.39MiB at [0;32m   6.67MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 42.9%[0m of ~ 115.39MiB at [0;32m   6.67MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 42.9%[0m of ~ 115.40MiB at [0;32m   6.67MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 42.9%[0m of ~ 115.41MiB at [0;32m   6.67MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 42.9%[0m of ~ 115.42MiB at [0;32m   6.67MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 42.9%[0m of ~ 115.46MiB at [0;32m   6.67MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 42.9%[0m of ~ 115.53MiB at [0;32m   6.67MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 43.0%[0m of ~ 115.68MiB at [0;32m   6.64MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 43.1%[0m of ~ 115.97MiB at [0;32m   6.64MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:40] [download] [0;94m 43.3%[0m of ~ 116.55MiB at [0;32m   6.64MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:41] [download] [0;94m 43.7%[0m of ~ 117.72MiB at [0;32m   6.73MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:41] [download] [0;94m 43.5%[0m of ~ 120.05MiB at [0;32m   6.73MiB/s[0m ETA [0;33m00:11[0m (frag 26/63)
+[2026-09-08 13:34:41] [download] [0;94m 40.7%[0m of ~ 128.44MiB at [0;32m   6.84MiB/s[0m ETA [0;33m00:11[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.4%[0m of ~ 117.56MiB at [0;32m   6.76MiB/s[0m ETA [0;33m00:11[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.4%[0m of ~ 117.56MiB at [0;32m   6.76MiB/s[0m ETA [0;33m00:11[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.4%[0m of ~ 117.57MiB at [0;32m   6.76MiB/s[0m ETA [0;33m00:11[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.5%[0m of ~ 117.58MiB at [0;32m   6.76MiB/s[0m ETA [0;33m00:11[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.5%[0m of ~ 117.59MiB at [0;32m   6.76MiB/s[0m ETA [0;33m00:11[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.5%[0m of ~ 117.63MiB at [0;32m   6.76MiB/s[0m ETA [0;33m00:11[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.5%[0m of ~ 117.70MiB at [0;32m   6.76MiB/s[0m ETA [0;33m00:11[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.6%[0m of ~ 117.84MiB at [0;32m   6.54MiB/s[0m ETA [0;33m00:10[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.7%[0m of ~ 118.12MiB at [0;32m   6.54MiB/s[0m ETA [0;33m00:10[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.9%[0m of ~ 118.68MiB at [0;32m   6.44MiB/s[0m ETA [0;33m00:10[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 45.3%[0m of ~ 119.81MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 45.1%[0m of ~ 122.06MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 27/63)
+[2026-09-08 13:34:41] [download] [0;94m 42.3%[0m of ~ 130.09MiB at [0;32m   6.58MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.0%[0m of ~ 119.56MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.0%[0m of ~ 119.56MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.0%[0m of ~ 119.56MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.0%[0m of ~ 119.57MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.0%[0m of ~ 119.59MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.1%[0m of ~ 119.62MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.1%[0m of ~ 119.69MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.1%[0m of ~ 119.83MiB at [0;32m   6.55MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.2%[0m of ~ 120.10MiB at [0;32m   6.55MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.4%[0m of ~ 120.64MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.9%[0m of ~ 121.73MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 46.1%[0m of ~ 123.90MiB at [0;32m   6.73MiB/s[0m ETA [0;33m00:10[0m (frag 28/63)
+[2026-09-08 13:34:41] [download] [0;94m 44.5%[0m of ~ 128.34MiB at [0;32m   6.73MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.6%[0m of ~ 119.82MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.6%[0m of ~ 119.82MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.6%[0m of ~ 119.82MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.6%[0m of ~ 119.83MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.6%[0m of ~ 119.85MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.6%[0m of ~ 119.88MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.7%[0m of ~ 119.95MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.7%[0m of ~ 120.08MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 47.8%[0m of ~ 120.34MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:41] [download] [0;94m 48.0%[0m of ~ 120.87MiB at [0;32m   6.50MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:42] [download] [0;94m 48.2%[0m of ~ 121.92MiB at [0;32m   6.53MiB/s[0m ETA [0;33m00:10[0m (frag 29/63)
+[2026-09-08 13:34:42] [download] [0;94m 46.3%[0m of ~ 126.98MiB at [0;32m   6.53MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.2%[0m of ~ 119.42MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.2%[0m of ~ 119.42MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.2%[0m of ~ 119.42MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.2%[0m of ~ 119.43MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.2%[0m of ~ 119.45MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.2%[0m of ~ 119.48MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.3%[0m of ~ 119.54MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.3%[0m of ~ 119.67MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.4%[0m of ~ 119.92MiB at [0;32m   6.44MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.6%[0m of ~ 120.43MiB at [0;32m   6.40MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.0%[0m of ~ 121.45MiB at [0;32m   6.34MiB/s[0m ETA [0;33m00:10[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.3%[0m of ~ 123.48MiB at [0;32m   6.46MiB/s[0m ETA [0;33m00:09[0m (frag 30/63)
+[2026-09-08 13:34:42] [download] [0;94m 46.7%[0m of ~ 133.21MiB at [0;32m   6.46MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.8%[0m of ~ 122.37MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.8%[0m of ~ 122.37MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.8%[0m of ~ 122.37MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.8%[0m of ~ 122.38MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.8%[0m of ~ 122.39MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.8%[0m of ~ 122.43MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.8%[0m of ~ 122.49MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 50.9%[0m of ~ 122.61MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 51.0%[0m of ~ 122.86MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 51.2%[0m of ~ 123.35MiB at [0;32m   6.37MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 51.5%[0m of ~ 124.33MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:09[0m (frag 31/63)
+[2026-09-08 13:34:42] [download] [0;94m 49.3%[0m of ~ 129.84MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:42] [download] [0;94m 52.4%[0m of ~ 122.28MiB at [0;32m   6.47MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:42] [download] [0;94m 52.4%[0m of ~ 122.28MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:42] [download] [0;94m 52.4%[0m of ~ 122.29MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:42] [download] [0;94m 52.4%[0m of ~ 122.30MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:42] [download] [0;94m 52.4%[0m of ~ 122.31MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:42] [download] [0;94m 52.4%[0m of ~ 122.34MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:42] [download] [0;94m 52.4%[0m of ~ 122.40MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:43] [download] [0;94m 52.5%[0m of ~ 122.52MiB at [0;32m   6.52MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:43] [download] [0;94m 52.6%[0m of ~ 122.76MiB at [0;32m   6.53MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:43] [download] [0;94m 52.8%[0m of ~ 123.24MiB at [0;32m   6.53MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:43] [download] [0;94m 52.8%[0m of ~ 124.19MiB at [0;32m   6.56MiB/s[0m ETA [0;33m00:09[0m (frag 32/63)
+[2026-09-08 13:34:43] [download] [0;94m 51.2%[0m of ~ 128.29MiB at [0;32m   6.56MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.0%[0m of ~ 121.60MiB at [0;32m   6.27MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.0%[0m of ~ 121.60MiB at [0;32m   6.27MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.0%[0m of ~ 121.61MiB at [0;32m   6.27MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.0%[0m of ~ 121.62MiB at [0;32m   6.27MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.0%[0m of ~ 121.63MiB at [0;32m   6.27MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.0%[0m of ~ 121.66MiB at [0;32m   6.27MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.0%[0m of ~ 121.72MiB at [0;32m   6.27MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.1%[0m of ~ 121.83MiB at [0;32m   6.06MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.2%[0m of ~ 122.06MiB at [0;32m   6.06MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.4%[0m of ~ 122.53MiB at [0;32m   6.06MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.8%[0m of ~ 123.45MiB at [0;32m   6.04MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 54.9%[0m of ~ 125.31MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:09[0m (frag 33/63)
+[2026-09-08 13:34:43] [download] [0;94m 51.6%[0m of ~ 133.45MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.6%[0m of ~ 123.88MiB at [0;32m   5.89MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.6%[0m of ~ 123.88MiB at [0;32m   5.89MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.6%[0m of ~ 123.89MiB at [0;32m   5.89MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.6%[0m of ~ 123.89MiB at [0;32m   5.89MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.6%[0m of ~ 123.91MiB at [0;32m   5.89MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.6%[0m of ~ 123.94MiB at [0;32m   5.89MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.6%[0m of ~ 123.99MiB at [0;32m   5.89MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.7%[0m of ~ 124.10MiB at [0;32m   5.81MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 55.8%[0m of ~ 124.33MiB at [0;32m   5.81MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 56.0%[0m of ~ 124.78MiB at [0;32m   5.80MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 56.4%[0m of ~ 125.68MiB at [0;32m   5.82MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 56.2%[0m of ~ 127.48MiB at [0;32m   5.82MiB/s[0m ETA [0;33m00:09[0m (frag 34/63)
+[2026-09-08 13:34:44] [download] [0;94m 53.5%[0m of ~ 133.81MiB at [0;32m   5.82MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.1%[0m of ~ 125.27MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.1%[0m of ~ 125.27MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.1%[0m of ~ 125.27MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.1%[0m of ~ 125.28MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.2%[0m of ~ 125.29MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.2%[0m of ~ 125.32MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.2%[0m of ~ 125.37MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.2%[0m of ~ 125.48MiB at [0;32m   5.73MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.3%[0m of ~ 125.70MiB at [0;32m   5.65MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.5%[0m of ~ 126.14MiB at [0;32m   5.65MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.9%[0m of ~ 127.01MiB at [0;32m   5.63MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.1%[0m of ~ 128.76MiB at [0;32m   5.78MiB/s[0m ETA [0;33m00:09[0m (frag 35/63)
+[2026-09-08 13:34:44] [download] [0;94m 54.8%[0m of ~ 136.67MiB at [0;32m   5.78MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.7%[0m of ~ 127.43MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.7%[0m of ~ 127.43MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.7%[0m of ~ 127.43MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.7%[0m of ~ 127.44MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.7%[0m of ~ 127.45MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.8%[0m of ~ 127.48MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.8%[0m of ~ 127.53MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.8%[0m of ~ 127.64MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 58.9%[0m of ~ 127.85MiB at [0;32m   5.90MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 59.1%[0m of ~ 128.28MiB at [0;32m   5.90MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 59.3%[0m of ~ 129.13MiB at [0;32m   6.01MiB/s[0m ETA [0;33m00:09[0m (frag 36/63)
+[2026-09-08 13:34:44] [download] [0;94m 57.4%[0m of ~ 133.32MiB at [0;32m   6.01MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.3%[0m of ~ 126.94MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.3%[0m of ~ 126.94MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.3%[0m of ~ 126.95MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.3%[0m of ~ 126.95MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.3%[0m of ~ 126.97MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.3%[0m of ~ 126.99MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.4%[0m of ~ 127.05MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.4%[0m of ~ 127.15MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.5%[0m of ~ 127.36MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.7%[0m of ~ 127.77MiB at [0;32m   6.03MiB/s[0m ETA [0;33m00:09[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 61.1%[0m of ~ 128.60MiB at [0;32m   6.13MiB/s[0m ETA [0;33m00:08[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 60.4%[0m of ~ 130.26MiB at [0;32m   6.13MiB/s[0m ETA [0;33m00:08[0m (frag 37/63)
+[2026-09-08 13:34:45] [download] [0;94m 58.8%[0m of ~ 133.86MiB at [0;32m   6.13MiB/s[0m ETA [0;33m00:08[0m (frag 38/63)
+[2026-09-08 13:34:45] [download] [0;94m 61.9%[0m of ~ 127.06MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:08[0m (frag 38/63)
+[2026-09-08 13:34:45] [download] [0;94m 61.9%[0m of ~ 127.06MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:08[0m (frag 38/63)
+[2026-09-08 13:34:45] [download] [0;94m 61.9%[0m of ~ 127.06MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:08[0m (frag 38/63)
+[2026-09-08 13:34:45] [download] [0;94m 61.9%[0m of ~ 127.07MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:08[0m (frag 38/63)
+[2026-09-08 13:34:45] [download] [0;94m 61.9%[0m of ~ 127.08MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:08[0m (frag 38/63)
+[2026-09-08 13:34:45] [download] [0;94m 61.9%[0m of ~ 127.11MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:08[0m (frag 38/63)
+[2026-09-08 13:34:45] [download] [0;94m 61.9%[0m of ~ 127.19MiB at [0;32m   6.12MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.5%[0m of ~ 123.94MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.5%[0m of ~ 123.95MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.5%[0m of ~ 123.95MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.5%[0m of ~ 123.95MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.5%[0m of ~ 123.97MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.5%[0m of ~ 123.99MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.5%[0m of ~ 124.04MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.6%[0m of ~ 124.14MiB at [0;32m   5.90MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.5%[0m of ~ 124.34MiB at [0;32m   5.90MiB/s[0m ETA [0;33m00:08[0m (frag 39/63)
+[2026-09-08 13:34:45] [download] [0;94m 63.3%[0m of ~ 124.80MiB at [0;32m   5.90MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:45] [download] [0;94m 65.1%[0m of ~ 121.34MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:45] [download] [0;94m 65.1%[0m of ~ 121.34MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:45] [download] [0;94m 65.1%[0m of ~ 121.34MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:45] [download] [0;94m 65.1%[0m of ~ 121.35MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:45] [download] [0;94m 65.1%[0m of ~ 121.36MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:45] [download] [0;94m 65.1%[0m of ~ 121.38MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:45] [download] [0;94m 65.1%[0m of ~ 121.43MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:45] [download] [0;94m 65.2%[0m of ~ 121.53MiB at [0;32m   5.44MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:46] [download] [0;94m 65.3%[0m of ~ 121.72MiB at [0;32m   5.44MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:46] [download] [0;94m 65.5%[0m of ~ 122.10MiB at [0;32m   5.26MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:46] [download] [0;94m 65.4%[0m of ~ 122.87MiB at [0;32m   5.26MiB/s[0m ETA [0;33m00:08[0m (frag 40/63)
+[2026-09-08 13:34:46] [download] [0;94m 64.0%[0m of ~ 125.49MiB at [0;32m   5.54MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.7%[0m of ~ 120.47MiB at [0;32m   5.68MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.7%[0m of ~ 120.48MiB at [0;32m   5.68MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.7%[0m of ~ 120.48MiB at [0;32m   5.68MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.7%[0m of ~ 120.48MiB at [0;32m   5.68MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.7%[0m of ~ 120.50MiB at [0;32m   5.68MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.7%[0m of ~ 120.52MiB at [0;32m   5.68MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.7%[0m of ~ 120.57MiB at [0;32m   5.68MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.8%[0m of ~ 120.66MiB at [0;32m   5.76MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.9%[0m of ~ 120.85MiB at [0;32m   5.76MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 67.1%[0m of ~ 121.22MiB at [0;32m   5.86MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 67.3%[0m of ~ 121.97MiB at [0;32m   5.86MiB/s[0m ETA [0;33m00:08[0m (frag 41/63)
+[2026-09-08 13:34:46] [download] [0;94m 65.2%[0m of ~ 125.91MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.3%[0m of ~ 120.33MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.3%[0m of ~ 120.33MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.3%[0m of ~ 120.33MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.3%[0m of ~ 120.34MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.3%[0m of ~ 120.35MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.3%[0m of ~ 120.37MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.3%[0m of ~ 120.42MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.4%[0m of ~ 120.51MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.5%[0m of ~ 120.69MiB at [0;32m   5.99MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.7%[0m of ~ 121.06MiB at [0;32m   6.02MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 69.1%[0m of ~ 121.79MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 68.3%[0m of ~ 123.26MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:07[0m (frag 42/63)
+[2026-09-08 13:34:46] [download] [0;94m 66.6%[0m of ~ 126.40MiB at [0;32m   6.08MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 69.8%[0m of ~ 120.56MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 69.8%[0m of ~ 120.56MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 69.8%[0m of ~ 120.56MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 69.8%[0m of ~ 120.57MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 69.9%[0m of ~ 120.58MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 69.9%[0m of ~ 120.60MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 69.9%[0m of ~ 120.65MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 69.9%[0m of ~ 120.74MiB at [0;32m   5.84MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 70.0%[0m of ~ 120.92MiB at [0;32m   5.69MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 70.3%[0m of ~ 121.27MiB at [0;32m   5.69MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 70.7%[0m of ~ 121.99MiB at [0;32m   5.65MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.0%[0m of ~ 123.42MiB at [0;32m   5.66MiB/s[0m ETA [0;33m00:07[0m (frag 43/63)
+[2026-09-08 13:34:47] [download] [0;94m 67.2%[0m of ~ 130.25MiB at [0;32m   5.66MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.4%[0m of ~ 122.62MiB at [0;32m   5.37MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.4%[0m of ~ 122.62MiB at [0;32m   5.37MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.4%[0m of ~ 122.62MiB at [0;32m   5.37MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.4%[0m of ~ 122.63MiB at [0;32m   5.37MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.4%[0m of ~ 122.64MiB at [0;32m   5.37MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.5%[0m of ~ 122.66MiB at [0;32m   5.37MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.5%[0m of ~ 122.71MiB at [0;32m   5.37MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.5%[0m of ~ 122.79MiB at [0;32m   5.07MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.6%[0m of ~ 122.97MiB at [0;32m   5.07MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 71.8%[0m of ~ 123.32MiB at [0;32m   4.90MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:47] [download] [0;94m 72.2%[0m of ~ 124.02MiB at [0;32m   4.74MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:48] [download] [0;94m 72.3%[0m of ~ 125.42MiB at [0;32m   4.83MiB/s[0m ETA [0;33m00:07[0m (frag 44/63)
+[2026-09-08 13:34:48] [download] [0;94m 69.1%[0m of ~ 131.30MiB at [0;32m   4.83MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.0%[0m of ~ 124.20MiB at [0;32m   4.81MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.0%[0m of ~ 124.20MiB at [0;32m   4.81MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.0%[0m of ~ 124.20MiB at [0;32m   4.81MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.0%[0m of ~ 124.21MiB at [0;32m   4.81MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.0%[0m of ~ 124.22MiB at [0;32m   4.81MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.0%[0m of ~ 124.24MiB at [0;32m   4.81MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.1%[0m of ~ 124.28MiB at [0;32m   4.81MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.1%[0m of ~ 124.37MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.2%[0m of ~ 124.54MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.4%[0m of ~ 124.88MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.5%[0m of ~ 125.57MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:07[0m (frag 45/63)
+[2026-09-08 13:34:48] [download] [0;94m 71.8%[0m of ~ 128.51MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.6%[0m of ~ 123.67MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.6%[0m of ~ 123.67MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.6%[0m of ~ 123.67MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.6%[0m of ~ 123.68MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.6%[0m of ~ 123.69MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.6%[0m of ~ 123.71MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.7%[0m of ~ 123.75MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.7%[0m of ~ 123.83MiB at [0;32m   4.70MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 74.8%[0m of ~ 124.00MiB at [0;32m   4.70MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 75.0%[0m of ~ 124.34MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:07[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 75.4%[0m of ~ 125.01MiB at [0;32m   4.85MiB/s[0m ETA [0;33m00:06[0m (frag 46/63)
+[2026-09-08 13:34:48] [download] [0;94m 73.1%[0m of ~ 128.89MiB at [0;32m   4.85MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.2%[0m of ~ 123.65MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.2%[0m of ~ 123.65MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.2%[0m of ~ 123.65MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.2%[0m of ~ 123.66MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.2%[0m of ~ 123.67MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.2%[0m of ~ 123.69MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.2%[0m of ~ 123.73MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.3%[0m of ~ 123.81MiB at [0;32m   4.79MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.4%[0m of ~ 123.98MiB at [0;32m   4.79MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 76.6%[0m of ~ 124.30MiB at [0;32m   4.77MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.0%[0m of ~ 124.96MiB at [0;32m   4.79MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.1%[0m of ~ 126.27MiB at [0;32m   4.87MiB/s[0m ETA [0;33m00:06[0m (frag 47/63)
+[2026-09-08 13:34:49] [download] [0;94m 73.8%[0m of ~ 131.78MiB at [0;32m   4.87MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.8%[0m of ~ 125.11MiB at [0;32m   4.82MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.8%[0m of ~ 125.11MiB at [0;32m   4.82MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.8%[0m of ~ 125.11MiB at [0;32m   4.82MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.8%[0m of ~ 125.11MiB at [0;32m   4.82MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.8%[0m of ~ 125.13MiB at [0;32m   4.82MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.8%[0m of ~ 125.15MiB at [0;32m   4.82MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.8%[0m of ~ 125.19MiB at [0;32m   4.82MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 77.9%[0m of ~ 125.27MiB at [0;32m   4.78MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 78.0%[0m of ~ 125.43MiB at [0;32m   4.78MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 78.2%[0m of ~ 125.75MiB at [0;32m   4.78MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 78.6%[0m of ~ 126.39MiB at [0;32m   4.88MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:49] [download] [0;94m 78.2%[0m of ~ 127.68MiB at [0;32m   4.88MiB/s[0m ETA [0;33m00:06[0m (frag 48/63)
+[2026-09-08 13:34:50] [download] [0;94m 75.8%[0m of ~ 131.80MiB at [0;32m   4.88MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.4%[0m of ~ 125.88MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.4%[0m of ~ 125.88MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.4%[0m of ~ 125.89MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.4%[0m of ~ 125.89MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.4%[0m of ~ 125.90MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.4%[0m of ~ 125.92MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.4%[0m of ~ 125.96MiB at [0;32m   4.66MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.5%[0m of ~ 126.04MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.6%[0m of ~ 126.20MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.8%[0m of ~ 126.51MiB at [0;32m   4.73MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 80.2%[0m of ~ 127.14MiB at [0;32m   4.79MiB/s[0m ETA [0;33m00:06[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 80.0%[0m of ~ 128.40MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 49/63)
+[2026-09-08 13:34:50] [download] [0;94m 77.3%[0m of ~ 132.93MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.0%[0m of ~ 126.87MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.0%[0m of ~ 126.87MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.0%[0m of ~ 126.87MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.0%[0m of ~ 126.88MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.0%[0m of ~ 126.89MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.0%[0m of ~ 126.91MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.0%[0m of ~ 126.94MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.1%[0m of ~ 127.02MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.1%[0m of ~ 127.18MiB at [0;32m   4.70MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.3%[0m of ~ 127.49MiB at [0;32m   4.70MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 81.4%[0m of ~ 128.10MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:05[0m (frag 50/63)
+[2026-09-08 13:34:50] [download] [0;94m 79.7%[0m of ~ 130.78MiB at [0;32m   4.69MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.5%[0m of ~ 126.35MiB at [0;32m   4.68MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.5%[0m of ~ 126.35MiB at [0;32m   4.68MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.5%[0m of ~ 126.35MiB at [0;32m   4.68MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.5%[0m of ~ 126.35MiB at [0;32m   4.68MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.6%[0m of ~ 126.36MiB at [0;32m   4.68MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.6%[0m of ~ 126.38MiB at [0;32m   4.68MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.6%[0m of ~ 126.42MiB at [0;32m   4.68MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.6%[0m of ~ 126.50MiB at [0;32m   4.67MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.7%[0m of ~ 126.65MiB at [0;32m   4.67MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.9%[0m of ~ 126.95MiB at [0;32m   4.70MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 83.3%[0m of ~ 127.56MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.9%[0m of ~ 128.77MiB at [0;32m   4.76MiB/s[0m ETA [0;33m00:05[0m (frag 51/63)
+[2026-09-08 13:34:51] [download] [0;94m 80.6%[0m of ~ 132.45MiB at [0;32m   4.80MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.1%[0m of ~ 126.95MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.1%[0m of ~ 126.96MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.1%[0m of ~ 126.96MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.1%[0m of ~ 126.96MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.1%[0m of ~ 126.97MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.2%[0m of ~ 126.99MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.2%[0m of ~ 127.03MiB at [0;32m   4.86MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.2%[0m of ~ 127.10MiB at [0;32m   4.89MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.3%[0m of ~ 127.25MiB at [0;32m   4.89MiB/s[0m ETA [0;33m00:05[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.5%[0m of ~ 127.55MiB at [0;32m   4.96MiB/s[0m ETA [0;33m00:04[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.9%[0m of ~ 128.14MiB at [0;32m   4.97MiB/s[0m ETA [0;33m00:04[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 84.6%[0m of ~ 129.33MiB at [0;32m   4.97MiB/s[0m ETA [0;33m00:04[0m (frag 52/63)
+[2026-09-08 13:34:51] [download] [0;94m 82.2%[0m of ~ 133.16MiB at [0;32m   4.97MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.7%[0m of ~ 127.65MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.7%[0m of ~ 127.65MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.7%[0m of ~ 127.65MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.7%[0m of ~ 127.66MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.7%[0m of ~ 127.67MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.7%[0m of ~ 127.68MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.8%[0m of ~ 127.72MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.8%[0m of ~ 127.79MiB at [0;32m   5.04MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 85.9%[0m of ~ 127.94MiB at [0;32m   5.04MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 86.1%[0m of ~ 128.23MiB at [0;32m   5.04MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 86.1%[0m of ~ 128.81MiB at [0;32m   5.14MiB/s[0m ETA [0;33m00:04[0m (frag 53/63)
+[2026-09-08 13:34:52] [download] [0;94m 84.5%[0m of ~ 131.27MiB at [0;32m   5.14MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.3%[0m of ~ 127.10MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.3%[0m of ~ 127.11MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.3%[0m of ~ 127.11MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.3%[0m of ~ 127.11MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.3%[0m of ~ 127.12MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.3%[0m of ~ 127.14MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.4%[0m of ~ 127.18MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.4%[0m of ~ 127.25MiB at [0;32m   5.01MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.5%[0m of ~ 127.39MiB at [0;32m   4.94MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.7%[0m of ~ 127.68MiB at [0;32m   4.94MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.9%[0m of ~ 128.25MiB at [0;32m   5.15MiB/s[0m ETA [0;33m00:04[0m (frag 54/63)
+[2026-09-08 13:34:52] [download] [0;94m 86.0%[0m of ~ 131.10MiB at [0;32m   5.15MiB/s[0m ETA [0;33m00:04[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 88.9%[0m of ~ 126.80MiB at [0;32m   5.19MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 88.9%[0m of ~ 126.80MiB at [0;32m   5.19MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 88.9%[0m of ~ 126.80MiB at [0;32m   5.19MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 88.9%[0m of ~ 126.80MiB at [0;32m   5.19MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 88.9%[0m of ~ 126.81MiB at [0;32m   5.19MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 88.9%[0m of ~ 126.83MiB at [0;32m   5.19MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 88.9%[0m of ~ 126.87MiB at [0;32m   5.19MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 89.0%[0m of ~ 126.94MiB at [0;32m   5.19MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 89.1%[0m of ~ 127.08MiB at [0;32m   5.23MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 89.3%[0m of ~ 127.36MiB at [0;32m   5.23MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 89.7%[0m of ~ 127.92MiB at [0;32m   5.24MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 89.3%[0m of ~ 129.05MiB at [0;32m   5.24MiB/s[0m ETA [0;33m00:03[0m (frag 55/63)
+[2026-09-08 13:34:52] [download] [0;94m 87.0%[0m of ~ 132.46MiB at [0;32m   5.24MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.5%[0m of ~ 127.35MiB at [0;32m   5.25MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.5%[0m of ~ 127.35MiB at [0;32m   5.25MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.5%[0m of ~ 127.36MiB at [0;32m   5.25MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.5%[0m of ~ 127.36MiB at [0;32m   5.25MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.5%[0m of ~ 127.37MiB at [0;32m   5.25MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.5%[0m of ~ 127.39MiB at [0;32m   5.25MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.5%[0m of ~ 127.42MiB at [0;32m   5.25MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.6%[0m of ~ 127.49MiB at [0;32m   5.25MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.7%[0m of ~ 127.63MiB at [0;32m   5.26MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 90.9%[0m of ~ 127.90MiB at [0;32m   5.30MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 91.3%[0m of ~ 128.46MiB at [0;32m   5.35MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 91.2%[0m of ~ 129.56MiB at [0;32m   5.42MiB/s[0m ETA [0;33m00:03[0m (frag 56/63)
+[2026-09-08 13:34:53] [download] [0;94m 88.3%[0m of ~ 133.85MiB at [0;32m   5.42MiB/s[0m ETA [0;33m00:03[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.1%[0m of ~ 128.35MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.1%[0m of ~ 128.35MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.1%[0m of ~ 128.35MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.1%[0m of ~ 128.36MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.1%[0m of ~ 128.36MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.1%[0m of ~ 128.38MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.1%[0m of ~ 128.42MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.2%[0m of ~ 128.48MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.3%[0m of ~ 128.62MiB at [0;32m   5.43MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.5%[0m of ~ 128.89MiB at [0;32m   5.47MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.8%[0m of ~ 129.43MiB at [0;32m   5.56MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 92.8%[0m of ~ 130.52MiB at [0;32m   5.61MiB/s[0m ETA [0;33m00:02[0m (frag 57/63)
+[2026-09-08 13:34:53] [download] [0;94m 89.8%[0m of ~ 134.86MiB at [0;32m   5.61MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.7%[0m of ~ 129.38MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.7%[0m of ~ 129.38MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.7%[0m of ~ 129.38MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.7%[0m of ~ 129.38MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.7%[0m of ~ 129.39MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.7%[0m of ~ 129.41MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.7%[0m of ~ 129.44MiB at [0;32m   5.64MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.7%[0m of ~ 129.51MiB at [0;32m   5.65MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 93.8%[0m of ~ 129.64MiB at [0;32m   5.65MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:54] [download] [0;94m 94.0%[0m of ~ 129.91MiB at [0;32m   5.66MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:55] [download] [0;94m 94.4%[0m of ~ 130.44MiB at [0;32m   5.16MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:55] [download] [0;94m 94.2%[0m of ~ 131.51MiB at [0;32m   4.78MiB/s[0m ETA [0;33m00:02[0m (frag 58/63)
+[2026-09-08 13:34:55] [download] [0;94m 91.7%[0m of ~ 135.09MiB at [0;32m   4.78MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.2%[0m of ~ 130.03MiB at [0;32m   4.27MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.2%[0m of ~ 130.03MiB at [0;32m   4.27MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.2%[0m of ~ 130.03MiB at [0;32m   4.27MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.2%[0m of ~ 130.04MiB at [0;32m   4.27MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.3%[0m of ~ 130.04MiB at [0;32m   4.27MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.3%[0m of ~ 130.06MiB at [0;32m   4.27MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.3%[0m of ~ 130.09MiB at [0;32m   4.27MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.3%[0m of ~ 130.16MiB at [0;32m   3.94MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:55] [download] [0;94m 95.4%[0m of ~ 130.29MiB at [0;32m   3.94MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:56] [download] [0;94m 95.6%[0m of ~ 130.55MiB at [0;32m   3.75MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.0%[0m of ~ 131.08MiB at [0;32m   3.69MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:56] [download] [0;94m 95.6%[0m of ~ 132.13MiB at [0;32m   3.69MiB/s[0m ETA [0;33m00:02[0m (frag 59/63)
+[2026-09-08 13:34:56] [download] [0;94m 93.4%[0m of ~ 135.19MiB at [0;32m   3.69MiB/s[0m ETA [0;33m00:02[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.8%[0m of ~ 130.44MiB at [0;32m   3.61MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.8%[0m of ~ 130.44MiB at [0;32m   3.61MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.8%[0m of ~ 130.44MiB at [0;32m   3.61MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.8%[0m of ~ 130.45MiB at [0;32m   3.61MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.8%[0m of ~ 130.45MiB at [0;32m   3.61MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.8%[0m of ~ 130.47MiB at [0;32m   3.61MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.9%[0m of ~ 130.50MiB at [0;32m   3.61MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 96.9%[0m of ~ 130.57MiB at [0;32m   3.49MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 97.0%[0m of ~ 130.70MiB at [0;32m   3.49MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 97.2%[0m of ~ 130.95MiB at [0;32m   3.47MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 97.2%[0m of ~ 131.47MiB at [0;32m   3.47MiB/s[0m ETA [0;33m00:01[0m (frag 60/63)
+[2026-09-08 13:34:56] [download] [0;94m 95.7%[0m of ~ 133.48MiB at [0;32m   3.47MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.4%[0m of ~ 129.83MiB at [0;32m   3.44MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.4%[0m of ~ 129.83MiB at [0;32m   3.44MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.4%[0m of ~ 129.84MiB at [0;32m   3.44MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.4%[0m of ~ 129.84MiB at [0;32m   3.44MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.4%[0m of ~ 129.85MiB at [0;32m   3.44MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.4%[0m of ~ 129.86MiB at [0;32m   3.44MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.5%[0m of ~ 129.90MiB at [0;32m   3.44MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.5%[0m of ~ 129.96MiB at [0;32m   3.44MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.6%[0m of ~ 130.09MiB at [0;32m   3.45MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.8%[0m of ~ 130.34MiB at [0;32m   3.45MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 98.5%[0m of ~ 130.85MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 61/63)
+[2026-09-08 13:34:56] [download] [0;94m 97.6%[0m of ~ 132.12MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 128.90MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 128.90MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 128.90MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 128.91MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 128.93MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 128.96MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.02MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.15MiB at [0;32m   3.46MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.40MiB at [0;32m   3.46MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.49MiB at [0;32m   3.46MiB/s[0m ETA [0;33m00:01[0m (frag 62/63)
+[2026-09-08 13:34:56] [download] [0;94m 99.5%[0m of ~ 130.08MiB at [0;32m   3.46MiB/s[0m ETA [0;33m00:01[0m (frag 63/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.49MiB at [0;32m   3.36MiB/s[0m ETA [0;33m00:01[0m (frag 63/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.49MiB at [0;32m   3.36MiB/s[0m ETA [0;33m00:01[0m (frag 63/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.50MiB at [0;32m   3.36MiB/s[0m ETA [0;33m00:01[0m (frag 63/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.50MiB at [0;32m   3.36MiB/s[0m ETA [0;33m00:01[0m (frag 63/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.52MiB at [0;32m   3.36MiB/s[0m ETA [0;33m00:01[0m (frag 63/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.55MiB at [0;32m   3.36MiB/s[0m ETA [0;33m00:01[0m (frag 63/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.57MiB at [0;32m   3.36MiB/s[0m ETA [0;33m00:01[0m (frag 63/63)
+[2026-09-08 13:34:56] [download] [0;94m100.0%[0m of ~ 129.57MiB at [0;32m   3.20MiB/s[0m ETA [0;33m00:00[0m (frag 64/63)
+[2026-09-08 13:34:56] [download] 100% of  129.57MiB in [1;37m00:00:26[0m at [0;32m4.87MiB/s[0m
+[2026-09-08 13:34:56] [download] Destination: C:\Users\sota2\Documents\動画ダウンロード\【MV】PERFECT HUMAN ⧸ RADIO FISH [4Bh1nm7Ir8c].f251.webm
+[2026-09-08 13:34:56] [download] [0;94m  0.0%[0m of    4.95MiB at [0;32m 651.09KiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:34:56] [download] [0;94m  0.1%[0m of    4.95MiB at [0;32m 463.36KiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:34:56] [download] [0;94m  0.1%[0m of    4.95MiB at [0;32m 454.53KiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:34:56] [download] [0;94m  0.3%[0m of    4.95MiB at [0;32m 749.58KiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:34:56] [download] [0;94m  0.6%[0m of    4.95MiB at [0;32m   1.13MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:34:56] [download] [0;94m  1.2%[0m of    4.95MiB at [0;32m   1.88MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:34:56] [download] [0;94m  2.5%[0m of    4.95MiB at [0;32m   3.07MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:34:56] [download] [0;94m  5.0%[0m of    4.95MiB at [0;32m   4.23MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:34:56] [download] [0;94m 10.1%[0m of    4.95MiB at [0;32m   6.36MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:34:57] [download] [0;94m 20.2%[0m of    4.95MiB at [0;32m   9.35MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:34:57] [download] [0;94m 40.4%[0m of    4.95MiB at [0;32m  11.94MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:34:57] [download] [0;94m 80.9%[0m of    4.95MiB at [0;32m  13.82MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:34:57] [download] [0;94m100.0%[0m of    4.95MiB at [0;32m  14.65MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:34:57] [download] 100% of    4.95MiB in [1;37m00:00:00[0m at [0;32m13.09MiB/s[0m
+[2026-09-08 13:34:57] [Merger] Merging formats into "C:\Users\sota2\Documents\動画ダウンロード\【MV】PERFECT HUMAN ⧸ RADIO FISH [4Bh1nm7Ir8c].mp4"
+[2026-09-08 13:34:57] Deleting original file C:\Users\sota2\Documents\動画ダウンロード\【MV】PERFECT HUMAN ⧸ RADIO FISH [4Bh1nm7Ir8c].f616.mp4 (pass -k to keep)
+[2026-09-08 13:34:57] Deleting original file C:\Users\sota2\Documents\動画ダウンロード\【MV】PERFECT HUMAN ⧸ RADIO FISH [4Bh1nm7Ir8c].f251.webm (pass -k to keep)
+[2026-09-08 13:34:57] [Metadata] Adding metadata to "C:\Users\sota2\Documents\動画ダウンロード\【MV】PERFECT HUMAN ⧸ RADIO FISH [4Bh1nm7Ir8c].mp4"
+[2026-09-08 13:36:32] [警告] [youtube] Preferring "ja" translated fields. Note that some metadata extraction may fail or be incorrect.
+[2026-09-08 13:36:32] [youtube] Extracting URL: https://youtu.be/4Bh1nm7Ir8c?si=8g1oSv3mH2GYZ5eG
+[2026-09-08 13:36:32] [youtube] 4Bh1nm7Ir8c: Downloading webpage
+[2026-09-08 13:36:33] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:36:33] [youtube] 4Bh1nm7Ir8c: Downloading visionos player API JSON
+[2026-09-08 13:36:33] [youtube] 4Bh1nm7Ir8c: Downloading m3u8 information
+[2026-09-08 13:36:34] [youtube] Extracting URL: https://youtu.be/4Bh1nm7Ir8c?si=8g1oSv3mH2GYZ5eG
+[2026-09-08 13:36:34] [youtube] 4Bh1nm7Ir8c: Downloading webpage
+[2026-09-08 13:36:34] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:36:34] [youtube] 4Bh1nm7Ir8c: Downloading visionos player API JSON
+[2026-09-08 13:36:35] [youtube] 4Bh1nm7Ir8c: Downloading m3u8 information
+[2026-09-08 13:36:35] [info] 4Bh1nm7Ir8c: Downloading 1 format(s): 616+251
+[2026-09-08 13:36:35] [download] C:\Users\sota2\Documents\動画ダウンロード\【MV】PERFECT HUMAN ⧸ RADIO FISH [4Bh1nm7Ir8c].mp4 has already been downloaded
+[2026-09-08 13:36:35] [Metadata] Adding metadata to "C:\Users\sota2\Documents\動画ダウンロード\【MV】PERFECT HUMAN ⧸ RADIO FISH [4Bh1nm7Ir8c].mp4"
+[2026-09-08 13:37:28] [警告] [youtube] Preferring "ja" translated fields. Note that some metadata extraction may fail or be incorrect.
+[2026-09-08 13:37:28] [youtube] Extracting URL: https://youtu.be/S1hA-1d6rd8?si=SUZuCIgYzJ4vn50W
+[2026-09-08 13:37:28] [youtube] S1hA-1d6rd8: Downloading webpage
+[2026-09-08 13:37:29] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:37:29] [youtube] S1hA-1d6rd8: Downloading visionos player API JSON
+[2026-09-08 13:37:30] [youtube] S1hA-1d6rd8: Downloading m3u8 information
+[2026-09-08 13:37:30] [youtube] Extracting URL: https://youtu.be/S1hA-1d6rd8?si=SUZuCIgYzJ4vn50W
+[2026-09-08 13:37:30] [youtube] S1hA-1d6rd8: Downloading webpage
+[2026-09-08 13:37:31] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:37:31] [youtube] S1hA-1d6rd8: Downloading visionos player API JSON
+[2026-09-08 13:37:31] [youtube] S1hA-1d6rd8: Downloading m3u8 information
+[2026-09-08 13:37:31] [info] S1hA-1d6rd8: Downloading 1 format(s): 401+251
+[2026-09-08 13:37:31] [download] Destination: C:\Users\sota2\Documents\動画ダウンロード\鈴木雅之 - め組のひと ⧸ REAL TIME THE FIRST TAKE [S1hA-1d6rd8].f401.mp4
+[2026-09-08 13:37:31] [download] [0;94m  0.0%[0m of  275.21MiB at [0;32m 107.21KiB/s[0m ETA [0;33m43:52[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.0%[0m of  275.21MiB at [0;32m 270.71KiB/s[0m ETA [0;33m17:21[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.0%[0m of  275.21MiB at [0;32m 444.17KiB/s[0m ETA [0;33m10:34[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.0%[0m of  275.21MiB at [0;32m 836.30KiB/s[0m ETA [0;33m05:37[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.0%[0m of  275.21MiB at [0;32m   1.41MiB/s[0m ETA [0;33m03:15[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.0%[0m of  275.21MiB at [0;32m   2.52MiB/s[0m ETA [0;33m01:49[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.0%[0m of  275.21MiB at [0;32m   3.61MiB/s[0m ETA [0;33m01:16[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.1%[0m of  275.21MiB at [0;32m   4.67MiB/s[0m ETA [0;33m00:58[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.2%[0m of  275.21MiB at [0;32m   6.59MiB/s[0m ETA [0;33m00:41[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.4%[0m of  275.21MiB at [0;32m   9.42MiB/s[0m ETA [0;33m00:29[0m
+[2026-09-08 13:37:31] [download] [0;94m  0.7%[0m of  275.21MiB at [0;32m  12.22MiB/s[0m ETA [0;33m00:22[0m
+[2026-09-08 13:37:31] [download] [0;94m  1.5%[0m of  275.21MiB at [0;32m  14.35MiB/s[0m ETA [0;33m00:18[0m
+[2026-09-08 13:37:32] [download] [0;94m  2.9%[0m of  275.21MiB at [0;32m  16.87MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.5%[0m of  275.21MiB at [0;32m  17.48MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.5%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.5%[0m of  275.21MiB at [0;32m   1.10MiB/s[0m ETA [0;33m04:03[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.5%[0m of  275.21MiB at [0;32m 849.52KiB/s[0m ETA [0;33m05:20[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.5%[0m of  275.21MiB at [0;32m   1.20MiB/s[0m ETA [0;33m03:42[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.5%[0m of  275.21MiB at [0;32m   1.93MiB/s[0m ETA [0;33m02:17[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.5%[0m of  275.21MiB at [0;32m   3.11MiB/s[0m ETA [0;33m01:25[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.5%[0m of  275.21MiB at [0;32m   4.42MiB/s[0m ETA [0;33m01:00[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.6%[0m of  275.21MiB at [0;32m   6.32MiB/s[0m ETA [0;33m00:42[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.7%[0m of  275.21MiB at [0;32m   8.88MiB/s[0m ETA [0;33m00:29[0m
+[2026-09-08 13:37:32] [download] [0;94m  3.9%[0m of  275.21MiB at [0;32m  11.17MiB/s[0m ETA [0;33m00:23[0m
+[2026-09-08 13:37:32] [download] [0;94m  4.2%[0m of  275.21MiB at [0;32m  13.49MiB/s[0m ETA [0;33m00:19[0m
+[2026-09-08 13:37:32] [download] [0;94m  4.9%[0m of  275.21MiB at [0;32m  15.13MiB/s[0m ETA [0;33m00:17[0m
+[2026-09-08 13:37:32] [download] [0;94m  6.4%[0m of  275.21MiB at [0;32m  16.52MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.1%[0m of  275.21MiB at [0;32m  16.70MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.1%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.1%[0m of  275.21MiB at [0;32m   1.08MiB/s[0m ETA [0;33m03:58[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.1%[0m of  275.21MiB at [0;32m1001.40KiB/s[0m ETA [0;33m04:21[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.1%[0m of  275.21MiB at [0;32m   1.36MiB/s[0m ETA [0;33m03:07[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.1%[0m of  275.21MiB at [0;32m   2.13MiB/s[0m ETA [0;33m02:00[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.1%[0m of  275.21MiB at [0;32m   2.96MiB/s[0m ETA [0;33m01:26[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.1%[0m of  275.21MiB at [0;32m   4.07MiB/s[0m ETA [0;33m01:02[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.2%[0m of  275.21MiB at [0;32m   4.98MiB/s[0m ETA [0;33m00:51[0m
+[2026-09-08 13:37:32] [download] [0;94m  7.3%[0m of  275.21MiB at [0;32m   5.20MiB/s[0m ETA [0;33m00:49[0m
+[2026-09-08 13:37:33] [download] [0;94m  7.5%[0m of  275.21MiB at [0;32m   5.70MiB/s[0m ETA [0;33m00:44[0m
+[2026-09-08 13:37:33] [download] [0;94m  7.8%[0m of  275.21MiB at [0;32m   7.29MiB/s[0m ETA [0;33m00:34[0m
+[2026-09-08 13:37:33] [download] [0;94m  8.5%[0m of  275.21MiB at [0;32m  10.76MiB/s[0m ETA [0;33m00:23[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.0%[0m of  275.21MiB at [0;32m  14.03MiB/s[0m ETA [0;33m00:17[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.6%[0m of  275.21MiB at [0;32m  14.92MiB/s[0m ETA [0;33m00:16[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.6%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.6%[0m of  275.21MiB at [0;32m   1.03MiB/s[0m ETA [0;33m04:00[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.6%[0m of  275.21MiB at [0;32m   1.01MiB/s[0m ETA [0;33m04:03[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.6%[0m of  275.21MiB at [0;32m   1.53MiB/s[0m ETA [0;33m02:40[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.6%[0m of  275.21MiB at [0;32m   2.37MiB/s[0m ETA [0;33m01:44[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.6%[0m of  275.21MiB at [0;32m   3.95MiB/s[0m ETA [0;33m01:02[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.7%[0m of  275.21MiB at [0;32m   4.83MiB/s[0m ETA [0;33m00:50[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.7%[0m of  275.21MiB at [0;32m   6.99MiB/s[0m ETA [0;33m00:35[0m
+[2026-09-08 13:37:33] [download] [0;94m 10.8%[0m of  275.21MiB at [0;32m  10.64MiB/s[0m ETA [0;33m00:23[0m
+[2026-09-08 13:37:33] [download] [0;94m 11.0%[0m of  275.21MiB at [0;32m  13.81MiB/s[0m ETA [0;33m00:17[0m
+[2026-09-08 13:37:33] [download] [0;94m 11.3%[0m of  275.21MiB at [0;32m  15.75MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:33] [download] [0;94m 12.1%[0m of  275.21MiB at [0;32m  17.79MiB/s[0m ETA [0;33m00:13[0m
+[2026-09-08 13:37:33] [download] [0;94m 13.5%[0m of  275.21MiB at [0;32m  18.87MiB/s[0m ETA [0;33m00:12[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.2%[0m of  275.21MiB at [0;32m  19.15MiB/s[0m ETA [0;33m00:12[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.2%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.2%[0m of  275.21MiB at [0;32m   1.04MiB/s[0m ETA [0;33m03:48[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.2%[0m of  275.21MiB at [0;32m   1.10MiB/s[0m ETA [0;33m03:35[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.2%[0m of  275.21MiB at [0;32m   1.67MiB/s[0m ETA [0;33m02:21[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.2%[0m of  275.21MiB at [0;32m   2.46MiB/s[0m ETA [0;33m01:35[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.2%[0m of  275.21MiB at [0;32m   3.89MiB/s[0m ETA [0;33m01:00[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.2%[0m of  275.21MiB at [0;32m   5.03MiB/s[0m ETA [0;33m00:46[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.3%[0m of  275.21MiB at [0;32m   6.30MiB/s[0m ETA [0;33m00:37[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.3%[0m of  275.21MiB at [0;32m   8.12MiB/s[0m ETA [0;33m00:29[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.5%[0m of  275.21MiB at [0;32m  11.55MiB/s[0m ETA [0;33m00:20[0m
+[2026-09-08 13:37:34] [download] [0;94m 14.9%[0m of  275.21MiB at [0;32m  15.07MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:34] [download] [0;94m 15.6%[0m of  275.21MiB at [0;32m  17.26MiB/s[0m ETA [0;33m00:13[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.1%[0m of  275.21MiB at [0;32m  18.27MiB/s[0m ETA [0;33m00:12[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.7%[0m of  275.21MiB at [0;32m  18.76MiB/s[0m ETA [0;33m00:12[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.7%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.7%[0m of  275.21MiB at [0;32m1021.42KiB/s[0m ETA [0;33m03:47[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.7%[0m of  275.21MiB at [0;32m   1.10MiB/s[0m ETA [0;33m03:26[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.7%[0m of  275.21MiB at [0;32m   1.45MiB/s[0m ETA [0;33m02:35[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.7%[0m of  275.21MiB at [0;32m   2.39MiB/s[0m ETA [0;33m01:34[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.7%[0m of  275.21MiB at [0;32m   4.02MiB/s[0m ETA [0;33m00:56[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.7%[0m of  275.21MiB at [0;32m   5.62MiB/s[0m ETA [0;33m00:40[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.8%[0m of  275.21MiB at [0;32m   8.00MiB/s[0m ETA [0;33m00:28[0m
+[2026-09-08 13:37:34] [download] [0;94m 17.8%[0m of  275.21MiB at [0;32m  11.96MiB/s[0m ETA [0;33m00:18[0m
+[2026-09-08 13:37:34] [download] [0;94m 18.0%[0m of  275.21MiB at [0;32m  15.35MiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:34] [download] [0;94m 18.4%[0m of  275.21MiB at [0;32m  17.26MiB/s[0m ETA [0;33m00:13[0m
+[2026-09-08 13:37:34] [download] [0;94m 19.1%[0m of  275.21MiB at [0;32m  19.00MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:35] [download] [0;94m 20.6%[0m of  275.21MiB at [0;32m  19.34MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.3%[0m of  275.21MiB at [0;32m  19.72MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.3%[0m of  275.21MiB at [0;32m  97.05KiB/s[0m ETA [0;33m38:07[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.3%[0m of  275.21MiB at [0;32m 224.51KiB/s[0m ETA [0;33m16:28[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.3%[0m of  275.21MiB at [0;32m 435.40KiB/s[0m ETA [0;33m08:29[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.3%[0m of  275.21MiB at [0;32m 803.97KiB/s[0m ETA [0;33m04:35[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.3%[0m of  275.21MiB at [0;32m   1.38MiB/s[0m ETA [0;33m02:36[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.3%[0m of  275.21MiB at [0;32m   2.35MiB/s[0m ETA [0;33m01:32[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.3%[0m of  275.21MiB at [0;32m   3.27MiB/s[0m ETA [0;33m01:06[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.4%[0m of  275.21MiB at [0;32m   4.35MiB/s[0m ETA [0;33m00:49[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.5%[0m of  275.21MiB at [0;32m   6.74MiB/s[0m ETA [0;33m00:32[0m
+[2026-09-08 13:37:35] [download] [0;94m 21.6%[0m of  275.21MiB at [0;32m  10.12MiB/s[0m ETA [0;33m00:21[0m
+[2026-09-08 13:37:35] [download] [0;94m 22.0%[0m of  275.21MiB at [0;32m  13.52MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:35] [download] [0;94m 22.7%[0m of  275.21MiB at [0;32m  16.27MiB/s[0m ETA [0;33m00:13[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.2%[0m of  275.21MiB at [0;32m  18.17MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.9%[0m of  275.21MiB at [0;32m  18.69MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.9%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.9%[0m of  275.21MiB at [0;32m   1.01MiB/s[0m ETA [0;33m03:25[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.9%[0m of  275.21MiB at [0;32m   1.24MiB/s[0m ETA [0;33m02:46[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.9%[0m of  275.21MiB at [0;32m   1.73MiB/s[0m ETA [0;33m01:59[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.9%[0m of  275.21MiB at [0;32m   2.66MiB/s[0m ETA [0;33m01:17[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.9%[0m of  275.21MiB at [0;32m   2.43MiB/s[0m ETA [0;33m01:24[0m
+[2026-09-08 13:37:35] [download] [0;94m 24.9%[0m of  275.21MiB at [0;32m   4.30MiB/s[0m ETA [0;33m00:48[0m
+[2026-09-08 13:37:35] [download] [0;94m 25.0%[0m of  275.21MiB at [0;32m   5.95MiB/s[0m ETA [0;33m00:34[0m
+[2026-09-08 13:37:35] [download] [0;94m 25.1%[0m of  275.21MiB at [0;32m   8.61MiB/s[0m ETA [0;33m00:23[0m
+[2026-09-08 13:37:35] [download] [0;94m 25.2%[0m of  275.21MiB at [0;32m  11.94MiB/s[0m ETA [0;33m00:17[0m
+[2026-09-08 13:37:35] [download] [0;94m 25.6%[0m of  275.21MiB at [0;32m  14.51MiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:36] [download] [0;94m 26.3%[0m of  275.21MiB at [0;32m  17.16MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:36] [download] [0;94m 27.8%[0m of  275.21MiB at [0;32m  18.57MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.5%[0m of  275.21MiB at [0;32m  18.97MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.5%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.5%[0m of  275.21MiB at [0;32m   1.32MiB/s[0m ETA [0;33m02:29[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.5%[0m of  275.21MiB at [0;32m   1.57MiB/s[0m ETA [0;33m02:05[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.5%[0m of  275.21MiB at [0;32m   1.97MiB/s[0m ETA [0;33m01:39[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.5%[0m of  275.21MiB at [0;32m   3.24MiB/s[0m ETA [0;33m01:00[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.5%[0m of  275.21MiB at [0;32m   3.30MiB/s[0m ETA [0;33m00:59[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.5%[0m of  275.21MiB at [0;32m   4.13MiB/s[0m ETA [0;33m00:47[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.6%[0m of  275.21MiB at [0;32m   5.50MiB/s[0m ETA [0;33m00:35[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.7%[0m of  275.21MiB at [0;32m   7.50MiB/s[0m ETA [0;33m00:26[0m
+[2026-09-08 13:37:36] [download] [0;94m 28.8%[0m of  275.21MiB at [0;32m  10.89MiB/s[0m ETA [0;33m00:17[0m
+[2026-09-08 13:37:36] [download] [0;94m 29.2%[0m of  275.21MiB at [0;32m  13.94MiB/s[0m ETA [0;33m00:13[0m
+[2026-09-08 13:37:36] [download] [0;94m 29.9%[0m of  275.21MiB at [0;32m  16.38MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:36] [download] [0;94m 31.4%[0m of  275.21MiB at [0;32m  18.66MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.1%[0m of  275.21MiB at [0;32m  19.14MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.1%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.1%[0m of  275.21MiB at [0;32m   1.22MiB/s[0m ETA [0;33m02:33[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.1%[0m of  275.21MiB at [0;32m   1.39MiB/s[0m ETA [0;33m02:14[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.1%[0m of  275.21MiB at [0;32m   1.60MiB/s[0m ETA [0;33m02:00[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.1%[0m of  275.21MiB at [0;32m   2.63MiB/s[0m ETA [0;33m01:11[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.1%[0m of  275.21MiB at [0;32m   2.93MiB/s[0m ETA [0;33m01:03[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.1%[0m of  275.21MiB at [0;32m   4.95MiB/s[0m ETA [0;33m00:37[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.2%[0m of  275.21MiB at [0;32m   6.54MiB/s[0m ETA [0;33m00:28[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.3%[0m of  275.21MiB at [0;32m   9.00MiB/s[0m ETA [0;33m00:20[0m
+[2026-09-08 13:37:36] [download] [0;94m 32.4%[0m of  275.21MiB at [0;32m  12.48MiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:37] [download] [0;94m 32.8%[0m of  275.21MiB at [0;32m  15.13MiB/s[0m ETA [0;33m00:12[0m
+[2026-09-08 13:37:37] [download] [0;94m 33.5%[0m of  275.21MiB at [0;32m  17.30MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.0%[0m of  275.21MiB at [0;32m  18.53MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.7%[0m of  275.21MiB at [0;32m  19.01MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.7%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.7%[0m of  275.21MiB at [0;32m   1.11MiB/s[0m ETA [0;33m02:39[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.7%[0m of  275.21MiB at [0;32m   1.37MiB/s[0m ETA [0;33m02:09[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.7%[0m of  275.21MiB at [0;32m   1.86MiB/s[0m ETA [0;33m01:35[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.7%[0m of  275.21MiB at [0;32m   2.98MiB/s[0m ETA [0;33m00:59[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.7%[0m of  275.21MiB at [0;32m   3.56MiB/s[0m ETA [0;33m00:49[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.7%[0m of  275.21MiB at [0;32m   4.54MiB/s[0m ETA [0;33m00:38[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.8%[0m of  275.21MiB at [0;32m   6.00MiB/s[0m ETA [0;33m00:29[0m
+[2026-09-08 13:37:37] [download] [0;94m 35.9%[0m of  275.21MiB at [0;32m   7.88MiB/s[0m ETA [0;33m00:22[0m
+[2026-09-08 13:37:37] [download] [0;94m 36.1%[0m of  275.21MiB at [0;32m  11.62MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:37] [download] [0;94m 36.4%[0m of  275.21MiB at [0;32m  14.64MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:37] [download] [0;94m 37.1%[0m of  275.21MiB at [0;32m  17.23MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:37] [download] [0;94m 38.6%[0m of  275.21MiB at [0;32m  18.69MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:37] [download] [0;94m 39.3%[0m of  275.21MiB at [0;32m  19.17MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.3%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.3%[0m of  275.21MiB at [0;32m   1.00MiB/s[0m ETA [0;33m02:46[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.3%[0m of  275.21MiB at [0;32m 975.52KiB/s[0m ETA [0;33m02:55[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.3%[0m of  275.21MiB at [0;32m   1.37MiB/s[0m ETA [0;33m02:02[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.3%[0m of  275.21MiB at [0;32m   2.22MiB/s[0m ETA [0;33m01:15[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.3%[0m of  275.21MiB at [0;32m   2.94MiB/s[0m ETA [0;33m00:56[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.4%[0m of  275.21MiB at [0;32m   5.34MiB/s[0m ETA [0;33m00:31[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.4%[0m of  275.21MiB at [0;32m   6.61MiB/s[0m ETA [0;33m00:25[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.5%[0m of  275.21MiB at [0;32m   9.80MiB/s[0m ETA [0;33m00:16[0m
+[2026-09-08 13:37:38] [download] [0;94m 39.7%[0m of  275.21MiB at [0;32m  13.20MiB/s[0m ETA [0;33m00:12[0m
+[2026-09-08 13:37:38] [download] [0;94m 40.0%[0m of  275.21MiB at [0;32m  15.99MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:38] [download] [0;94m 40.8%[0m of  275.21MiB at [0;32m  17.28MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.2%[0m of  275.21MiB at [0;32m  19.16MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.8%[0m of  275.21MiB at [0;32m  19.58MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.8%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.8%[0m of  275.21MiB at [0;32m   1.11MiB/s[0m ETA [0;33m02:21[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.8%[0m of  275.21MiB at [0;32m   1.31MiB/s[0m ETA [0;33m02:00[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.8%[0m of  275.21MiB at [0;32m   1.61MiB/s[0m ETA [0;33m01:37[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.8%[0m of  275.21MiB at [0;32m   2.18MiB/s[0m ETA [0;33m01:12[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.8%[0m of  275.21MiB at [0;32m   3.31MiB/s[0m ETA [0;33m00:47[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.9%[0m of  275.21MiB at [0;32m   4.18MiB/s[0m ETA [0;33m00:37[0m
+[2026-09-08 13:37:38] [download] [0;94m 42.9%[0m of  275.21MiB at [0;32m   5.68MiB/s[0m ETA [0;33m00:27[0m
+[2026-09-08 13:37:38] [download] [0;94m 43.0%[0m of  275.21MiB at [0;32m   7.67MiB/s[0m ETA [0;33m00:20[0m
+[2026-09-08 13:37:38] [download] [0;94m 43.2%[0m of  275.21MiB at [0;32m  11.17MiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:38] [download] [0;94m 43.5%[0m of  275.21MiB at [0;32m  14.33MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:38] [download] [0;94m 44.3%[0m of  275.21MiB at [0;32m  16.85MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:39] [download] [0;94m 45.7%[0m of  275.21MiB at [0;32m  17.05MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.3%[0m of  275.21MiB at [0;32m  17.52MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.3%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.3%[0m of  275.21MiB at [0;32m   1.05MiB/s[0m ETA [0;33m02:20[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.3%[0m of  275.21MiB at [0;32m   1.67MiB/s[0m ETA [0;33m01:28[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.3%[0m of  275.21MiB at [0;32m   1.59MiB/s[0m ETA [0;33m01:32[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.3%[0m of  275.21MiB at [0;32m   2.56MiB/s[0m ETA [0;33m00:57[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.3%[0m of  275.21MiB at [0;32m   3.60MiB/s[0m ETA [0;33m00:41[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.3%[0m of  275.21MiB at [0;32m   4.92MiB/s[0m ETA [0;33m00:30[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.4%[0m of  275.21MiB at [0;32m   6.16MiB/s[0m ETA [0;33m00:23[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.5%[0m of  275.21MiB at [0;32m   8.97MiB/s[0m ETA [0;33m00:16[0m
+[2026-09-08 13:37:39] [download] [0;94m 46.6%[0m of  275.21MiB at [0;32m  12.58MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:39] [download] [0;94m 47.0%[0m of  275.21MiB at [0;32m  14.53MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:39] [download] [0;94m 47.7%[0m of  275.21MiB at [0;32m  15.14MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.2%[0m of  275.21MiB at [0;32m  17.42MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.8%[0m of  275.21MiB at [0;32m  18.12MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.8%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.8%[0m of  275.21MiB at [0;32m   1.11MiB/s[0m ETA [0;33m02:04[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.8%[0m of  275.21MiB at [0;32m   1.33MiB/s[0m ETA [0;33m01:43[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.8%[0m of  275.21MiB at [0;32m   1.61MiB/s[0m ETA [0;33m01:25[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.9%[0m of  275.21MiB at [0;32m   2.50MiB/s[0m ETA [0;33m00:55[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.9%[0m of  275.21MiB at [0;32m   3.20MiB/s[0m ETA [0;33m00:43[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.9%[0m of  275.21MiB at [0;32m   4.25MiB/s[0m ETA [0;33m00:32[0m
+[2026-09-08 13:37:39] [download] [0;94m 49.9%[0m of  275.21MiB at [0;32m   5.62MiB/s[0m ETA [0;33m00:24[0m
+[2026-09-08 13:37:39] [download] [0;94m 50.0%[0m of  275.21MiB at [0;32m   8.41MiB/s[0m ETA [0;33m00:16[0m
+[2026-09-08 13:37:39] [download] [0;94m 50.2%[0m of  275.21MiB at [0;32m  11.84MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:39] [download] [0;94m 50.6%[0m of  275.21MiB at [0;32m  14.95MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:39] [download] [0;94m 51.3%[0m of  275.21MiB at [0;32m  17.06MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:40] [download] [0;94m 52.7%[0m of  275.21MiB at [0;32m  18.41MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.5%[0m of  275.21MiB at [0;32m  18.72MiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.5%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.5%[0m of  275.21MiB at [0;32m 965.76KiB/s[0m ETA [0;33m02:16[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.5%[0m of  275.21MiB at [0;32m 998.07KiB/s[0m ETA [0;33m02:11[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.5%[0m of  275.21MiB at [0;32m   1.50MiB/s[0m ETA [0;33m01:25[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.5%[0m of  275.21MiB at [0;32m   2.23MiB/s[0m ETA [0;33m00:57[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.5%[0m of  275.21MiB at [0;32m   3.51MiB/s[0m ETA [0;33m00:36[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.5%[0m of  275.21MiB at [0;32m   5.13MiB/s[0m ETA [0;33m00:24[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.6%[0m of  275.21MiB at [0;32m   7.14MiB/s[0m ETA [0;33m00:17[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.6%[0m of  275.21MiB at [0;32m   7.67MiB/s[0m ETA [0;33m00:16[0m
+[2026-09-08 13:37:40] [download] [0;94m 53.8%[0m of  275.21MiB at [0;32m  10.90MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:40] [download] [0;94m 54.2%[0m of  275.21MiB at [0;32m  13.42MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:40] [download] [0;94m 54.9%[0m of  275.21MiB at [0;32m  16.06MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:40] [download] [0;94m 56.4%[0m of  275.21MiB at [0;32m  18.29MiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m  18.73MiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m   1.08MiB/s[0m ETA [0;33m01:50[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m   1.08MiB/s[0m ETA [0;33m01:49[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m   1.65MiB/s[0m ETA [0;33m01:11[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m   2.36MiB/s[0m ETA [0;33m00:50[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m   3.56MiB/s[0m ETA [0;33m00:33[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m   5.08MiB/s[0m ETA [0;33m00:23[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.0%[0m of  275.21MiB at [0;32m   7.31MiB/s[0m ETA [0;33m00:16[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.1%[0m of  275.21MiB at [0;32m   9.41MiB/s[0m ETA [0;33m00:12[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.3%[0m of  275.21MiB at [0;32m  12.93MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:40] [download] [0;94m 57.7%[0m of  275.21MiB at [0;32m  15.58MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:41] [download] [0;94m 58.4%[0m of  275.21MiB at [0;32m  17.84MiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:37:41] [download] [0;94m 59.9%[0m of  275.21MiB at [0;32m  19.00MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.6%[0m of  275.21MiB at [0;32m  19.38MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.6%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.6%[0m of  275.21MiB at [0;32m   1.29MiB/s[0m ETA [0;33m01:24[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.6%[0m of  275.21MiB at [0;32m   1.44MiB/s[0m ETA [0;33m01:15[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.6%[0m of  275.21MiB at [0;32m   1.81MiB/s[0m ETA [0;33m01:00[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.6%[0m of  275.21MiB at [0;32m   2.78MiB/s[0m ETA [0;33m00:39[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.6%[0m of  275.21MiB at [0;32m   2.69MiB/s[0m ETA [0;33m00:40[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.6%[0m of  275.21MiB at [0;32m   3.41MiB/s[0m ETA [0;33m00:31[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.7%[0m of  275.21MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:25[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.7%[0m of  275.21MiB at [0;32m   4.94MiB/s[0m ETA [0;33m00:21[0m
+[2026-09-08 13:37:41] [download] [0;94m 60.9%[0m of  275.21MiB at [0;32m   5.36MiB/s[0m ETA [0;33m00:20[0m
+[2026-09-08 13:37:41] [download] [0;94m 61.3%[0m of  275.21MiB at [0;32m   6.71MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:41] [download] [0;94m 62.0%[0m of  275.21MiB at [0;32m   9.62MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:42] [download] [0;94m 63.5%[0m of  275.21MiB at [0;32m  12.27MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.1%[0m of  275.21MiB at [0;32m  12.91MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.1%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.1%[0m of  275.21MiB at [0;32m   1.08MiB/s[0m ETA [0;33m01:31[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.1%[0m of  275.21MiB at [0;32m   1.21MiB/s[0m ETA [0;33m01:21[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.1%[0m of  275.21MiB at [0;32m   1.62MiB/s[0m ETA [0;33m01:00[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.1%[0m of  275.21MiB at [0;32m   2.46MiB/s[0m ETA [0;33m00:40[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.2%[0m of  275.21MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:24[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.2%[0m of  275.21MiB at [0;32m   5.75MiB/s[0m ETA [0;33m00:17[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.2%[0m of  275.21MiB at [0;32m   7.52MiB/s[0m ETA [0;33m00:13[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.3%[0m of  275.21MiB at [0;32m   9.99MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.5%[0m of  275.21MiB at [0;32m  12.49MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:42] [download] [0;94m 64.9%[0m of  275.21MiB at [0;32m  15.63MiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:37:42] [download] [0;94m 65.6%[0m of  275.21MiB at [0;32m  17.51MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.0%[0m of  275.21MiB at [0;32m  18.58MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.6%[0m of  275.21MiB at [0;32m  18.94MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.6%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.6%[0m of  275.21MiB at [0;32m   1.24MiB/s[0m ETA [0;33m01:11[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.6%[0m of  275.21MiB at [0;32m   1.82MiB/s[0m ETA [0;33m00:49[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.6%[0m of  275.21MiB at [0;32m   1.90MiB/s[0m ETA [0;33m00:46[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.6%[0m of  275.21MiB at [0;32m   2.89MiB/s[0m ETA [0;33m00:30[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.6%[0m of  275.21MiB at [0;32m   3.47MiB/s[0m ETA [0;33m00:25[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.6%[0m of  275.21MiB at [0;32m   4.67MiB/s[0m ETA [0;33m00:19[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.7%[0m of  275.21MiB at [0;32m   5.86MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:42] [download] [0;94m 67.8%[0m of  275.21MiB at [0;32m   8.59MiB/s[0m ETA [0;33m00:10[0m
+[2026-09-08 13:37:42] [download] [0;94m 68.0%[0m of  275.21MiB at [0;32m  12.31MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:42] [download] [0;94m 68.3%[0m of  275.21MiB at [0;32m  15.33MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:42] [download] [0;94m 69.0%[0m of  275.21MiB at [0;32m  17.64MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:43] [download] [0;94m 70.5%[0m of  275.21MiB at [0;32m  19.08MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.1%[0m of  275.21MiB at [0;32m  19.45MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.1%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.1%[0m of  275.21MiB at [0;32m   1.08MiB/s[0m ETA [0;33m01:13[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.1%[0m of  275.21MiB at [0;32m 960.36KiB/s[0m ETA [0;33m01:24[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.1%[0m of  275.21MiB at [0;32m   1.43MiB/s[0m ETA [0;33m00:55[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.1%[0m of  275.21MiB at [0;32m   2.24MiB/s[0m ETA [0;33m00:35[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.1%[0m of  275.21MiB at [0;32m   3.70MiB/s[0m ETA [0;33m00:21[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.1%[0m of  275.21MiB at [0;32m   4.93MiB/s[0m ETA [0;33m00:16[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.2%[0m of  275.21MiB at [0;32m   6.92MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.3%[0m of  275.21MiB at [0;32m   8.16MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.4%[0m of  275.21MiB at [0;32m  11.82MiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:37:43] [download] [0;94m 71.8%[0m of  275.21MiB at [0;32m  15.14MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:43] [download] [0;94m 72.5%[0m of  275.21MiB at [0;32m  17.39MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.0%[0m of  275.21MiB at [0;32m  17.50MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.5%[0m of  275.21MiB at [0;32m  17.71MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.5%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.5%[0m of  275.21MiB at [0;32m   1.01MiB/s[0m ETA [0;33m01:09[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.5%[0m of  275.21MiB at [0;32m   1.09MiB/s[0m ETA [0;33m01:04[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.5%[0m of  275.21MiB at [0;32m   1.60MiB/s[0m ETA [0;33m00:43[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.5%[0m of  275.21MiB at [0;32m   2.38MiB/s[0m ETA [0;33m00:29[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.6%[0m of  275.21MiB at [0;32m   3.50MiB/s[0m ETA [0;33m00:19[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.6%[0m of  275.21MiB at [0;32m   4.52MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.6%[0m of  275.21MiB at [0;32m   5.96MiB/s[0m ETA [0;33m00:11[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.7%[0m of  275.21MiB at [0;32m   8.04MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:43] [download] [0;94m 74.9%[0m of  275.21MiB at [0;32m  11.37MiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:37:43] [download] [0;94m 75.3%[0m of  275.21MiB at [0;32m  14.79MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:44] [download] [0;94m 76.0%[0m of  275.21MiB at [0;32m  17.14MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:44] [download] [0;94m 77.4%[0m of  275.21MiB at [0;32m  18.73MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.0%[0m of  275.21MiB at [0;32m  19.12MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.0%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.0%[0m of  275.21MiB at [0;32m1006.15KiB/s[0m ETA [0;33m01:01[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.0%[0m of  275.21MiB at [0;32m1009.46KiB/s[0m ETA [0;33m01:01[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.0%[0m of  275.21MiB at [0;32m   1.55MiB/s[0m ETA [0;33m00:38[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.1%[0m of  275.21MiB at [0;32m   2.44MiB/s[0m ETA [0;33m00:24[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.1%[0m of  275.21MiB at [0;32m   4.20MiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.1%[0m of  275.21MiB at [0;32m   6.27MiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.1%[0m of  275.21MiB at [0;32m   8.06MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.2%[0m of  275.21MiB at [0;32m  10.97MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.4%[0m of  275.21MiB at [0;32m  13.83MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:44] [download] [0;94m 78.8%[0m of  275.21MiB at [0;32m  15.92MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:44] [download] [0;94m 79.5%[0m of  275.21MiB at [0;32m  16.45MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:44] [download] [0;94m 80.9%[0m of  275.21MiB at [0;32m  17.19MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.7%[0m of  275.21MiB at [0;32m  17.57MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.7%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.7%[0m of  275.21MiB at [0;32m   1.14MiB/s[0m ETA [0;33m00:44[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.7%[0m of  275.21MiB at [0;32m   1.13MiB/s[0m ETA [0;33m00:44[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.7%[0m of  275.21MiB at [0;32m   1.55MiB/s[0m ETA [0;33m00:32[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.7%[0m of  275.21MiB at [0;32m   2.25MiB/s[0m ETA [0;33m00:22[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.7%[0m of  275.21MiB at [0;32m   3.55MiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.7%[0m of  275.21MiB at [0;32m   6.20MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.8%[0m of  275.21MiB at [0;32m   6.99MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:44] [download] [0;94m 81.8%[0m of  275.21MiB at [0;32m   9.85MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:44] [download] [0;94m 82.0%[0m of  275.21MiB at [0;32m  12.92MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:45] [download] [0;94m 82.4%[0m of  275.21MiB at [0;32m  15.88MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:45] [download] [0;94m 83.1%[0m of  275.21MiB at [0;32m  18.09MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:45] [download] [0;94m 84.6%[0m of  275.21MiB at [0;32m  19.16MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m  19.57MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m 989.46KiB/s[0m ETA [0;33m00:42[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m   1.10MiB/s[0m ETA [0;33m00:37[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m   1.57MiB/s[0m ETA [0;33m00:26[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m   2.60MiB/s[0m ETA [0;33m00:15[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m   2.82MiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m   5.02MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.2%[0m of  275.21MiB at [0;32m   6.38MiB/s[0m ETA [0;33m00:06[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.3%[0m of  275.21MiB at [0;32m   8.08MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.5%[0m of  275.21MiB at [0;32m  11.55MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:45] [download] [0;94m 85.9%[0m of  275.21MiB at [0;32m  14.89MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:45] [download] [0;94m 86.6%[0m of  275.21MiB at [0;32m  17.19MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:45] [download] [0;94m 88.1%[0m of  275.21MiB at [0;32m  18.48MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:45] [download] [0;94m 88.6%[0m of  275.21MiB at [0;32m  18.56MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:45] [download] [0;94m 88.6%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:45] [download] [0;94m 88.6%[0m of  275.21MiB at [0;32m   1.04MiB/s[0m ETA [0;33m00:30[0m
+[2026-09-08 13:37:45] [download] [0;94m 88.6%[0m of  275.21MiB at [0;32m   1.05MiB/s[0m ETA [0;33m00:29[0m
+[2026-09-08 13:37:45] [download] [0;94m 88.6%[0m of  275.21MiB at [0;32m   1.60MiB/s[0m ETA [0;33m00:19[0m
+[2026-09-08 13:37:46] [download] [0;94m 88.6%[0m of  275.21MiB at [0;32m   2.36MiB/s[0m ETA [0;33m00:13[0m
+[2026-09-08 13:37:46] [download] [0;94m 88.6%[0m of  275.21MiB at [0;32m   4.06MiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:46] [download] [0;94m 88.7%[0m of  275.21MiB at [0;32m   6.11MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:46] [download] [0;94m 88.7%[0m of  275.21MiB at [0;32m   7.00MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:46] [download] [0;94m 88.8%[0m of  275.21MiB at [0;32m   9.28MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:46] [download] [0;94m 89.0%[0m of  275.21MiB at [0;32m  12.05MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:46] [download] [0;94m 89.3%[0m of  275.21MiB at [0;32m  15.37MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:46] [download] [0;94m 90.1%[0m of  275.21MiB at [0;32m  17.74MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:46] [download] [0;94m 91.5%[0m of  275.21MiB at [0;32m  19.27MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.2%[0m of  275.21MiB at [0;32m  19.63MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.2%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.2%[0m of  275.21MiB at [0;32m   1.02MiB/s[0m ETA [0;33m00:20[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.2%[0m of  275.21MiB at [0;32m   1.07MiB/s[0m ETA [0;33m00:19[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.2%[0m of  275.21MiB at [0;32m   1.49MiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.3%[0m of  275.21MiB at [0;32m   2.38MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.3%[0m of  275.21MiB at [0;32m   3.94MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.3%[0m of  275.21MiB at [0;32m   5.27MiB/s[0m ETA [0;33m00:04[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.3%[0m of  275.21MiB at [0;32m   6.45MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.4%[0m of  275.21MiB at [0;32m   8.74MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:46] [download] [0;94m 92.6%[0m of  275.21MiB at [0;32m  12.36MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:46] [download] [0;94m 93.0%[0m of  275.21MiB at [0;32m  15.52MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:46] [download] [0;94m 93.7%[0m of  275.21MiB at [0;32m  17.14MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:46] [download] [0;94m 95.2%[0m of  275.21MiB at [0;32m  18.77MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.8%[0m of  275.21MiB at [0;32m  19.23MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.8%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.8%[0m of  275.21MiB at [0;32m 884.81KiB/s[0m ETA [0;33m00:13[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.8%[0m of  275.21MiB at [0;32m 966.33KiB/s[0m ETA [0;33m00:12[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.8%[0m of  275.21MiB at [0;32m   1.42MiB/s[0m ETA [0;33m00:08[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.8%[0m of  275.21MiB at [0;32m   2.04MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.8%[0m of  275.21MiB at [0;32m   3.58MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.8%[0m of  275.21MiB at [0;32m   5.48MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:47] [download] [0;94m 95.9%[0m of  275.21MiB at [0;32m   6.62MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:47] [download] [0;94m 96.0%[0m of  275.21MiB at [0;32m   8.82MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:47] [download] [0;94m 96.2%[0m of  275.21MiB at [0;32m  12.47MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 96.5%[0m of  275.21MiB at [0;32m  15.69MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 97.2%[0m of  275.21MiB at [0;32m  17.98MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 98.7%[0m of  275.21MiB at [0;32m  19.10MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.3%[0m of  275.21MiB at [0;32m  19.61MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.3%[0m of  275.21MiB at [0;32m Unknown B/s[0m ETA [0;33mUnknown[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.3%[0m of  275.21MiB at [0;32m   1.09MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.3%[0m of  275.21MiB at [0;32m   1.22MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.3%[0m of  275.21MiB at [0;32m   1.51MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.3%[0m of  275.21MiB at [0;32m   2.55MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.3%[0m of  275.21MiB at [0;32m   3.31MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.4%[0m of  275.21MiB at [0;32m   4.29MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.4%[0m of  275.21MiB at [0;32m   4.99MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.5%[0m of  275.21MiB at [0;32m   7.32MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 99.7%[0m of  275.21MiB at [0;32m  10.65MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m100.0%[0m of  275.21MiB at [0;32m  14.21MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] 100% of  275.21MiB in [1;37m00:00:16[0m at [0;32m16.92MiB/s[0m
+[2026-09-08 13:37:47] [download] Destination: C:\Users\sota2\Documents\動画ダウンロード\鈴木雅之 - め組のひと ⧸ REAL TIME THE FIRST TAKE [S1hA-1d6rd8].f251.webm
+[2026-09-08 13:37:47] [download] [0;94m  0.0%[0m of    5.80MiB at [0;32m 411.73KiB/s[0m ETA [0;33m00:14[0m
+[2026-09-08 13:37:47] [download] [0;94m  0.1%[0m of    5.80MiB at [0;32m 744.82KiB/s[0m ETA [0;33m00:07[0m
+[2026-09-08 13:37:47] [download] [0;94m  0.1%[0m of    5.80MiB at [0;32m 624.63KiB/s[0m ETA [0;33m00:09[0m
+[2026-09-08 13:37:47] [download] [0;94m  0.3%[0m of    5.80MiB at [0;32m   1.11MiB/s[0m ETA [0;33m00:05[0m
+[2026-09-08 13:37:47] [download] [0;94m  0.5%[0m of    5.80MiB at [0;32m   1.71MiB/s[0m ETA [0;33m00:03[0m
+[2026-09-08 13:37:47] [download] [0;94m  1.1%[0m of    5.80MiB at [0;32m   2.86MiB/s[0m ETA [0;33m00:02[0m
+[2026-09-08 13:37:47] [download] [0;94m  2.1%[0m of    5.80MiB at [0;32m   3.97MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:47] [download] [0;94m  4.3%[0m of    5.80MiB at [0;32m   5.46MiB/s[0m ETA [0;33m00:01[0m
+[2026-09-08 13:37:47] [download] [0;94m  8.6%[0m of    5.80MiB at [0;32m   7.63MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 17.2%[0m of    5.80MiB at [0;32m  11.13MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:47] [download] [0;94m 34.5%[0m of    5.80MiB at [0;32m  14.60MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:48] [download] [0;94m 69.0%[0m of    5.80MiB at [0;32m   9.05MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:48] [download] [0;94m100.0%[0m of    5.80MiB at [0;32m  10.49MiB/s[0m ETA [0;33m00:00[0m
+[2026-09-08 13:37:48] [download] 100% of    5.80MiB in [1;37m00:00:00[0m at [0;32m9.63MiB/s[0m
+[2026-09-08 13:37:48] [Merger] Merging formats into "C:\Users\sota2\Documents\動画ダウンロード\鈴木雅之 - め組のひと ⧸ REAL TIME THE FIRST TAKE [S1hA-1d6rd8].mp4"
+[2026-09-08 13:37:48] Deleting original file C:\Users\sota2\Documents\動画ダウンロード\鈴木雅之 - め組のひと ⧸ REAL TIME THE FIRST TAKE [S1hA-1d6rd8].f251.webm (pass -k to keep)
+[2026-09-08 13:37:48] Deleting original file C:\Users\sota2\Documents\動画ダウンロード\鈴木雅之 - め組のひと ⧸ REAL TIME THE FIRST TAKE [S1hA-1d6rd8].f401.mp4 (pass -k to keep)
+[2026-09-08 13:37:48] [Metadata] Adding metadata to "C:\Users\sota2\Documents\動画ダウンロード\鈴木雅之 - め組のひと ⧸ REAL TIME THE FIRST TAKE [S1hA-1d6rd8].mp4"
+[2026-09-08 13:38:45] [警告] [youtube] Preferring "ja" translated fields. Note that some metadata extraction may fail or be incorrect.
+[2026-09-08 13:38:45] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:38:45] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:38:45] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:38:45] [youtube] gTKS8SAwUzE: Downloading visionos player API JSON
+[2026-09-08 13:38:45] [youtube] gTKS8SAwUzE: Downloading m3u8 information
+[2026-09-08 13:38:46] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:38:46] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:38:47] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:38:47] [youtube] gTKS8SAwUzE: Downloading visionos player API JSON
+[2026-09-08 13:38:47] [youtube] gTKS8SAwUzE: Downloading m3u8 information
+[2026-09-08 13:38:48] [info] gTKS8SAwUzE: Downloading 1 format(s): 401+251-21
+[2026-09-08 13:38:48] [info] gTKS8SAwUzE: Downloading 1 time ranges: 0.0-99.0
+[2026-09-08 13:38:48] [download] Destination: C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4
+[2026-09-08 13:43:54] [警告] Overwriting params from "color" with "no_color"
+[2026-09-08 13:43:54] [警告] [youtube] Preferring "ja" translated fields. Note that some metadata extraction may fail or be incorrect.
+[2026-09-08 13:43:54] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:43:54] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:43:55] [youtube] gTKS8SAwUzE: Downloading mweb client config
+[2026-09-08 13:43:55] [youtube] gTKS8SAwUzE: Downloading mweb player API JSON
+[2026-09-08 13:43:55] [youtube] gTKS8SAwUzE: Downloading android player API JSON
+[2026-09-08 13:43:57] [警告] [youtube] gTKS8SAwUzE: n challenge solving failed: Some formats may be missing. Ensure you have a supported JavaScript runtime and challenge solver script distribution installed. Review any warnings presented before this message. For more details, refer to  https://github.com/yt-dlp/yt-dlp/wiki/EJS
+[2026-09-08 13:43:57] [警告] [youtube] gTKS8SAwUzE: mweb client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args "youtube:po_token=mweb.gvs+XXX". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+[2026-09-08 13:43:57] [警告] [youtube] gTKS8SAwUzE: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+[2026-09-08 13:43:58] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:43:58] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:43:58] [youtube] gTKS8SAwUzE: Downloading mweb client config
+[2026-09-08 13:43:58] [youtube] gTKS8SAwUzE: Downloading mweb player API JSON
+[2026-09-08 13:43:59] [youtube] gTKS8SAwUzE: Downloading android player API JSON
+[2026-09-08 13:44:00] [警告] [youtube] gTKS8SAwUzE: n challenge solving failed: Some formats may be missing. Ensure you have a supported JavaScript runtime and challenge solver script distribution installed. Review any warnings presented before this message. For more details, refer to  https://github.com/yt-dlp/yt-dlp/wiki/EJS
+[2026-09-08 13:44:00] [警告] [youtube] gTKS8SAwUzE: mweb client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args "youtube:po_token=mweb.gvs+XXX". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+[2026-09-08 13:44:01] [警告] [youtube] gTKS8SAwUzE: Some android client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+[2026-09-08 13:44:01] [info] gTKS8SAwUzE: Downloading 1 format(s): 18
+[2026-09-08 13:44:01] [info] gTKS8SAwUzE: Downloading 1 time ranges: 0.0-49.0
+[2026-09-08 13:44:01] [download] Destination: C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4
+[2026-09-08 13:44:05] [download] 100% of    5.23MiB in 00:00:03 at 1.39MiB/s
+[2026-09-08 13:44:05] [Metadata] Adding metadata to "C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4"
+[2026-09-08 13:49:51] [警告] Overwriting params from "color" with "no_color"
+[2026-09-08 13:49:51] [警告] [youtube] Preferring "ja" translated fields. Note that some metadata extraction may fail or be incorrect.
+[2026-09-08 13:49:51] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:49:51] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:49:52] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:49:52] [youtube] gTKS8SAwUzE: Downloading visionos player API JSON
+[2026-09-08 13:49:52] [youtube] gTKS8SAwUzE: Downloading m3u8 information
+[2026-09-08 13:49:52] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:49:52] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:49:53] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:49:53] [youtube] gTKS8SAwUzE: Downloading visionos player API JSON
+[2026-09-08 13:49:53] [youtube] gTKS8SAwUzE: Downloading m3u8 information
+[2026-09-08 13:49:54] [info] gTKS8SAwUzE: Downloading 1 format(s): 401+251-21
+[2026-09-08 13:49:54] [info] gTKS8SAwUzE: Downloading 1 time ranges: 0.0-54.0
+[2026-09-08 13:49:54] [download] C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4 has already been downloaded
+[2026-09-08 13:49:54] [Metadata] Adding metadata to "C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4"
+[2026-09-08 13:50:08] [警告] Overwriting params from "color" with "no_color"
+[2026-09-08 13:50:08] [警告] [youtube] Preferring "ja" translated fields. Note that some metadata extraction may fail or be incorrect.
+[2026-09-08 13:50:08] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:50:08] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:50:09] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:50:09] [youtube] gTKS8SAwUzE: Downloading visionos player API JSON
+[2026-09-08 13:50:09] [youtube] gTKS8SAwUzE: Downloading m3u8 information
+[2026-09-08 13:50:10] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:50:10] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:50:10] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:50:10] [youtube] gTKS8SAwUzE: Downloading visionos player API JSON
+[2026-09-08 13:50:11] [youtube] gTKS8SAwUzE: Downloading m3u8 information
+[2026-09-08 13:50:11] [info] gTKS8SAwUzE: Downloading 1 format(s): 401+251-21
+[2026-09-08 13:50:11] [info] gTKS8SAwUzE: Downloading 1 time ranges: 0.0-54.0
+[2026-09-08 13:50:11] [download] Destination: C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4
+[2026-09-08 13:52:35] [download] 100% of  130.30MiB in 00:02:24 at 924.40KiB/s
+[2026-09-08 13:52:36] [Metadata] Adding metadata to "C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4"
+[2026-09-08 13:54:48] [警告] Overwriting params from "color" with "no_color"
+[2026-09-08 13:54:48] [警告] [youtube] Preferring "ja" translated fields. Note that some metadata extraction may fail or be incorrect.
+[2026-09-08 13:54:48] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:54:48] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:54:49] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:54:49] [youtube] gTKS8SAwUzE: Downloading visionos player API JSON
+[2026-09-08 13:54:49] [youtube] gTKS8SAwUzE: Downloading m3u8 information
+[2026-09-08 13:54:49] [youtube] Extracting URL: https://youtu.be/gTKS8SAwUzE?si=4mekJ-LOePwMUSXG
+[2026-09-08 13:54:49] [youtube] gTKS8SAwUzE: Downloading webpage
+[2026-09-08 13:54:50] [警告] [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
+[2026-09-08 13:54:50] [youtube] gTKS8SAwUzE: Downloading visionos player API JSON
+[2026-09-08 13:54:50] [youtube] gTKS8SAwUzE: Downloading m3u8 information
+[2026-09-08 13:54:51] [info] gTKS8SAwUzE: Downloading 1 format(s): 399+251-21
+[2026-09-08 13:54:51] [info] gTKS8SAwUzE: Downloading 1 time ranges: 0.0-27.0
+[2026-09-08 13:54:51] [download] Destination: C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4
+[2026-09-08 13:55:12] [download] 100% of   19.93MiB in 00:00:20 at 985.59KiB/s
+[2026-09-08 13:55:12] [Metadata] Adding metadata to "C:\Users\sota2\Documents\動画ダウンロード\I Survived The Most Extreme Places On Earth [gTKS8SAwUzE].mp4"

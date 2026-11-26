@@ -20,13 +20,15 @@ class ParseWorker(QThread):
     parsed_signal = Signal(dict)
     error_signal = Signal(str)
 
-    def __init__(self, url: str, parent=None):
+    def __init__(self, url: str, lang: Optional[str] = None, cookie_opts: Optional[Dict[str, Any]] = None, parent=None):
         super().__init__(parent)
         self.url = url
+        self.lang = lang
+        self.cookie_opts = cookie_opts or {}
 
     def run(self):
         try:
-            metadata = VideoMetadataParser.parse_url(self.url)
+            metadata = VideoMetadataParser.parse_url(self.url, lang=self.lang, cookie_opts=self.cookie_opts)
             self.parsed_signal.emit(metadata)
         except Exception as e:
             self.error_signal.emit(str(e))
@@ -57,10 +59,21 @@ class SingleDownloadTab(QWidget):
     """単体ダウンロードタブのUIとロジック"""
     log_signal = Signal(str)
 
-    def __init__(self, get_output_folder_func, get_bin_dir_func, parent=None):
+    def __init__(
+        self,
+        get_output_folder_func,
+        get_bin_dir_func,
+        get_setting_func=None,
+        set_setting_func=None,
+        get_cookie_opts_func=None,
+        parent=None
+    ):
         super().__init__(parent)
         self.get_output_folder = get_output_folder_func
         self.get_bin_dir = get_bin_dir_func
+        self.get_setting = get_setting_func
+        self.set_setting = set_setting_func
+        self.get_cookie_opts = get_cookie_opts_func or (lambda: {})
         
         self.current_metadata: Optional[Dict[str, Any]] = None
         self.download_worker: Optional[DownloadWorker] = None
@@ -160,20 +173,62 @@ class SingleDownloadTab(QWidget):
         self.combo_ext.addItems(["mp4", "webm"])
         grid.addWidget(self.combo_ext, 0, 1)
 
-        grid.addWidget(QLabel("画質 (解像度):"), 0, 2)
+        grid.addWidget(QLabel("最高画質:"), 0, 2)
         self.combo_quality = QComboBox()
-        self.combo_quality.addItems(["最高画質"])
+        self.combo_quality.addItem("最高画質")
         grid.addWidget(self.combo_quality, 0, 3)
 
-        grid.addWidget(QLabel("フレームレート:"), 1, 0)
+        grid.addWidget(QLabel("FPS (フレームレート):"), 1, 0)
         self.combo_fps = QComboBox()
-        self.combo_fps.addItems(["指定なし"])
+        self.combo_fps.addItem("指定なし")
         grid.addWidget(self.combo_fps, 1, 1)
 
-        grid.addWidget(QLabel("音質 (ビットレート):"), 1, 2)
+        grid.addWidget(QLabel("音声ビットレート:"), 1, 2)
         self.combo_audio_bitrate = QComboBox()
-        self.combo_audio_bitrate.addItems(["最高音質"])
+        self.combo_audio_bitrate.addItem("最高音質")
         grid.addWidget(self.combo_audio_bitrate, 1, 3)
+
+        grid.addWidget(QLabel("タイトルの言語:"), 2, 0)
+        self.combo_lang = QComboBox()
+        lang_options = [
+            ("デフォルト (自動)", ""),
+            ("日本語 (ja)", "ja"),
+            ("英語 (en)", "en"),
+            ("韓国語 (ko)", "ko"),
+            ("繁体字中国語 (zh-TW)", "zh-TW"),
+            ("簡体字中国語 (zh-CN)", "zh-CN"),
+            ("スペイン語 (es)", "es"),
+            ("フランス語 (fr)", "fr"),
+            ("ドイツ語 (de)", "de"),
+        ]
+        for label, code in lang_options:
+            self.combo_lang.addItem(label, userData=code)
+        self.combo_lang.currentIndexChanged.connect(self._on_lang_changed)
+        grid.addWidget(self.combo_lang, 2, 1)
+
+        grid.addWidget(QLabel("並列分割数:"), 2, 2)
+        self.combo_concurrent = QComboBox()
+        concurrent_options = [
+            ("1 (分割なし / 通常)", 1),
+            ("2 (2分割並列)", 2),
+            ("4 (4分割並列 - 推奨)", 4),
+            ("8 (8分割並列 - 高速)", 8),
+            ("16 (16分割並列 - 最高速)", 16)
+        ]
+        default_cf = 4
+        if self.get_setting:
+            try:
+                default_cf = int(self.get_setting("default_concurrent_fragments", 4))
+            except Exception:
+                default_cf = 4
+
+        for idx, (label, val) in enumerate(concurrent_options):
+            self.combo_concurrent.addItem(label, userData=val)
+            if val == default_cf:
+                self.combo_concurrent.setCurrentIndex(idx)
+
+        self.combo_concurrent.currentIndexChanged.connect(self._on_concurrent_changed)
+        grid.addWidget(self.combo_concurrent, 2, 3)
 
         settings_layout.addLayout(grid)
         layout.addWidget(settings_box)
@@ -262,7 +317,9 @@ class SingleDownloadTab(QWidget):
         self.open_trim_dialog_btn.setEnabled(False)
         self.clear_trim_btn.setEnabled(False)
 
-        self.parse_worker = ParseWorker(url)
+        lang = self.combo_lang.currentData()
+        cookie_opts = self.get_cookie_opts()
+        self.parse_worker = ParseWorker(url, lang=lang, cookie_opts=cookie_opts)
         self.parse_worker.parsed_signal.connect(self._on_parsed)
         self.parse_worker.error_signal.connect(self._on_parse_error)
         self.parse_worker.start()
@@ -357,13 +414,62 @@ class SingleDownloadTab(QWidget):
             self.combo_quality.setEnabled(False)
             self.combo_fps.setEnabled(False)
 
+    def _on_lang_changed(self):
+        url = self.url_input.text().strip()
+        if url and self.current_metadata:
+            self._start_parse()
+
+    def _on_concurrent_changed(self):
+        val = self.combo_concurrent.currentData()
+        if val is not None and self.set_setting:
+            try:
+                self.set_setting("default_concurrent_fragments", int(val))
+                self.log_signal.emit(f"デフォルト並列分割数を {val} に設定しました。")
+            except Exception as e:
+                pass
+
     def _start_download(self):
         url = self.url_input.text().strip()
         out_dir = self.get_output_folder()
 
+        if not url:
+            QMessageBox.warning(self, "エラー", "URLを入力してください。")
+            return
+
         if not out_dir or not os.path.exists(out_dir):
             QMessageBox.warning(self, "エラー", "有効な保存先フォルダを選択してください。")
             return
+
+        self.download_btn.setEnabled(False)
+        self.parse_btn.setEnabled(False)
+        self.progress_bar.setValue(0)
+        self.status_label.setText("ダウンロード設定に沿ったURL解析を実行中...")
+        self.log_signal.emit("ダウンロード開始前の事前URL解析を実行中...")
+
+        lang = self.combo_lang.currentData()
+        cookie_opts = self.get_cookie_opts()
+
+        # ダウンロードの前にダウンロード設定に沿ったURL解析を挟む
+        self.parse_worker = ParseWorker(url, lang=lang, cookie_opts=cookie_opts)
+        self.parse_worker.parsed_signal.connect(self._on_pre_download_parsed)
+        self.parse_worker.error_signal.connect(self._on_pre_download_parse_error)
+        self.parse_worker.start()
+
+    def _on_pre_download_parsed(self, metadata: Dict[str, Any]):
+        self.current_metadata = metadata
+        self.title_label.setText(f"タイトル: {metadata['title']}")
+        self.uploader_label.setText(f"チャンネル: {metadata['uploader']}")
+        self.duration_label.setText(f"再生時間: {metadata['duration_str']}")
+        self.log_signal.emit(f"最新設定で解析完了: {metadata['title']}")
+        self._execute_actual_download()
+
+    def _on_pre_download_parse_error(self, err_msg: str):
+        self.log_signal.emit(f"事前URL解析スキップ（現在の設定で続行）: {err_msg}")
+        self._execute_actual_download()
+
+    def _execute_actual_download(self):
+        url = self.url_input.text().strip()
+        out_dir = self.get_output_folder()
 
         mode = "video" if self.radio_video.isChecked() else "audio"
         ext = self.combo_ext.currentText()
@@ -373,9 +479,10 @@ class SingleDownloadTab(QWidget):
 
         start_time = self.trim_start
         end_time = self.trim_end
+        lang = self.combo_lang.currentData()
+        concurrent_fragments = int(self.combo_concurrent.currentData() or 4)
+        cookie_opts = self.get_cookie_opts()
 
-        self.download_btn.setEnabled(False)
-        self.progress_bar.setValue(0)
         self.status_label.setText("ダウンロード準備中...")
 
         self.download_worker = DownloadWorker(
@@ -388,7 +495,11 @@ class SingleDownloadTab(QWidget):
             audio_bitrate=bitrate,
             section_start=start_time,
             section_end=end_time,
-            bin_dir=self.get_bin_dir()
+            bin_dir=self.get_bin_dir(),
+            lang=lang,
+            concurrent_fragments=concurrent_fragments,
+            cookie_opts=cookie_opts,
+            parent=self
         )
         self.download_worker.progress_signal.connect(self._on_download_progress)
         self.download_worker.log_signal.connect(self.log_signal.emit)
@@ -405,6 +516,7 @@ class SingleDownloadTab(QWidget):
 
     def _on_download_finished(self, success: bool, msg: str):
         self.download_btn.setEnabled(True)
+        self.parse_btn.setEnabled(True)
         if success:
             self.progress_bar.setValue(100)
             self.status_label.setText("ダウンロード完了！")

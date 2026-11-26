@@ -620,6 +620,7 @@ imported by:
  &#8226;   <a href="#core.downloader">core.downloader</a>
  &#8226;   <a href="#ui.batch_download_tab">ui.batch_download_tab</a>
  &#8226;   <a href="#ui.main_window">ui.main_window</a>
+ &#8226;   <a href="#ui.rename_tab">ui.rename_tab</a>
  &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
  &#8226;   <a href="#ui.trimming_dialog">ui.trimming_dialog</a>
 
@@ -753,6 +754,7 @@ imported by:
  &#8226;   <a href="#main.py">main.py</a>
  &#8226;   <a href="#ui.batch_download_tab">ui.batch_download_tab</a>
  &#8226;   <a href="#ui.main_window">ui.main_window</a>
+ &#8226;   <a href="#ui.rename_tab">ui.rename_tab</a>
  &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
  &#8226;   <a href="#ui.trimming_dialog">ui.trimming_dialog</a>
 
@@ -4147,6 +4149,7 @@ imported by:
 imported by:
     <a href="#core.downloader">core.downloader</a>
  &#8226;   <a href="#core.parser">core.parser</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#core.updater">core.updater</a>
 
   </div>
@@ -4160,10 +4163,34 @@ imported by:
 imports:
     <a href="#PySide6.QtCore">PySide6.QtCore</a>
  &#8226;   <a href="#core">core</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#datetime">datetime</a>
  &#8226;   <a href="#logging">logging</a>
  &#8226;   <a href="#os">os</a>
+ &#8226;   <a href="#re">re</a>
  &#8226;   <a href="#sys">sys</a>
+ &#8226;   <a href="#typing">typing</a>
+ &#8226;   <a href="#yt_dlp">yt_dlp</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#ui.batch_download_tab">ui.batch_download_tab</a>
+ &#8226;   <a href="#ui.main_window">ui.main_window</a>
+ &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="core.parser"></a>
+  <a target="code" href="///D:/Projects/1_Git-Repositry/yt-dlp_gui/core/parser.py" type="text/plain"><tt>core.parser</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#core">core</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
+ &#8226;   <a href="#logging">logging</a>
  &#8226;   <a href="#typing">typing</a>
  &#8226;   <a href="#yt_dlp">yt_dlp</a>
 
@@ -4178,20 +4205,27 @@ imported by:
 </div>
 
 <div class="node">
-  <a name="core.parser"></a>
-  <a target="code" href="///D:/Projects/1_Git-Repositry/yt-dlp_gui/core/parser.py" type="text/plain"><tt>core.parser</tt></a>
+  <a name="core.renamer"></a>
+  <a target="code" href="///D:/Projects/1_Git-Repositry/yt-dlp_gui/core/renamer.py" type="text/plain"><tt>core.renamer</tt></a>
 <span class="moduletype">SourceModule</span>  <div class="import">
 imports:
     <a href="#core">core</a>
+ &#8226;   <a href="#json">json</a>
  &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#os">os</a>
+ &#8226;   <a href="#re">re</a>
+ &#8226;   <a href="#subprocess">subprocess</a>
+ &#8226;   <a href="#sys">sys</a>
  &#8226;   <a href="#typing">typing</a>
+ &#8226;   <a href="#urllib.request">urllib.request</a>
  &#8226;   <a href="#yt_dlp">yt_dlp</a>
 
   </div>
   <div class="import">
 imported by:
-    <a href="#ui.batch_download_tab">ui.batch_download_tab</a>
- &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
+    <a href="#core.downloader">core.downloader</a>
+ &#8226;   <a href="#core.parser">core.parser</a>
+ &#8226;   <a href="#ui.rename_tab">ui.rename_tab</a>
 
   </div>
 
@@ -9174,7 +9208,8 @@ imports:
   </div>
   <div class="import">
 imported by:
-    <a href="#core.updater">core.updater</a>
+    <a href="#core.renamer">core.renamer</a>
+ &#8226;   <a href="#core.updater">core.updater</a>
  &#8226;   <a href="#importlib.metadata">importlib.metadata</a>
  &#8226;   <a href="#json.decoder">json.decoder</a>
  &#8226;   <a href="#json.encoder">json.encoder</a>
@@ -9527,11 +9562,13 @@ imported by:
  &#8226;   <a href="#concurrent.futures._base">concurrent.futures._base</a>
  &#8226;   <a href="#core.downloader">core.downloader</a>
  &#8226;   <a href="#core.parser">core.parser</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#core.updater">core.updater</a>
  &#8226;   <a href="#hashlib">hashlib</a>
  &#8226;   <a href="#http.cookiejar">http.cookiejar</a>
  &#8226;   <a href="#main.py">main.py</a>
  &#8226;   <a href="#multiprocessing.util">multiprocessing.util</a>
+ &#8226;   <a href="#ui.rename_tab">ui.rename_tab</a>
  &#8226;   <a href="#yt_dlp.networking._requests">yt_dlp.networking._requests</a>
  &#8226;   <a href="#yt_dlp.networking._websockets">yt_dlp.networking._websockets</a>
 
@@ -10690,6 +10727,7 @@ imported by:
  &#8226;   <a href="#concurrent.futures.thread">concurrent.futures.thread</a>
  &#8226;   <a href="#contextlib">contextlib</a>
  &#8226;   <a href="#core.downloader">core.downloader</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#core.updater">core.updater</a>
  &#8226;   <a href="#ctypes">ctypes</a>
  &#8226;   <a href="#email.utils">email.utils</a>
@@ -10760,6 +10798,7 @@ imported by:
  &#8226;   <a href="#threading">threading</a>
  &#8226;   <a href="#ui.batch_download_tab">ui.batch_download_tab</a>
  &#8226;   <a href="#ui.main_window">ui.main_window</a>
+ &#8226;   <a href="#ui.rename_tab">ui.rename_tab</a>
  &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
  &#8226;   <a href="#urllib.request">urllib.request</a>
  &#8226;   <a href="#uuid">uuid</a>
@@ -11300,6 +11339,8 @@ imported by:
  &#8226;   <a href="#_strptime">_strptime</a>
  &#8226;   <a href="#argparse">argparse</a>
  &#8226;   <a href="#ast">ast</a>
+ &#8226;   <a href="#core.downloader">core.downloader</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#csv">csv</a>
  &#8226;   <a href="#dataclasses">dataclasses</a>
  &#8226;   <a href="#difflib">difflib</a>
@@ -12532,6 +12573,7 @@ imported by:
  &#8226;   <a href="#asyncio.subprocess">asyncio.subprocess</a>
  &#8226;   <a href="#asyncio.unix_events">asyncio.unix_events</a>
  &#8226;   <a href="#asyncio.windows_utils">asyncio.windows_utils</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#core.updater">core.updater</a>
  &#8226;   <a href="#http.server">http.server</a>
  &#8226;   <a href="#multiprocessing.popen_spawn_win32">multiprocessing.popen_spawn_win32</a>
@@ -12598,6 +12640,7 @@ imported by:
  &#8226;   <a href="#concurrent.futures.process">concurrent.futures.process</a>
  &#8226;   <a href="#contextlib">contextlib</a>
  &#8226;   <a href="#core.downloader">core.downloader</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#core.updater">core.updater</a>
  &#8226;   <a href="#ctypes">ctypes</a>
  &#8226;   <a href="#ctypes._endian">ctypes._endian</a>
@@ -13289,6 +13332,7 @@ imported by:
  &#8226;   <a href="#copyreg">copyreg</a>
  &#8226;   <a href="#core.downloader">core.downloader</a>
  &#8226;   <a href="#core.parser">core.parser</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#core.updater">core.updater</a>
  &#8226;   <a href="#dataclasses">dataclasses</a>
  &#8226;   <a href="#functools">functools</a>
@@ -13299,6 +13343,7 @@ imported by:
  &#8226;   <a href="#shiboken6">shiboken6</a>
  &#8226;   <a href="#ui.batch_download_tab">ui.batch_download_tab</a>
  &#8226;   <a href="#ui.main_window">ui.main_window</a>
+ &#8226;   <a href="#ui.rename_tab">ui.rename_tab</a>
  &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
  &#8226;   <a href="#ui.trimming_dialog">ui.trimming_dialog</a>
  &#8226;   <a href="#yt_dlp.extractor.youtube.jsc._director">yt_dlp.extractor.youtube.jsc._director</a>
@@ -13326,6 +13371,7 @@ imported by:
 imported by:
     <a href="#ui.batch_download_tab">ui.batch_download_tab</a>
  &#8226;   <a href="#ui.main_window">ui.main_window</a>
+ &#8226;   <a href="#ui.rename_tab">ui.rename_tab</a>
  &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
  &#8226;   <a href="#ui.trimming_dialog">ui.trimming_dialog</a>
 
@@ -13362,18 +13408,42 @@ imported by:
 imports:
     <a href="#PySide6.QtCore">PySide6.QtCore</a>
  &#8226;   <a href="#PySide6.QtWidgets">PySide6.QtWidgets</a>
+ &#8226;   <a href="#core.downloader">core.downloader</a>
  &#8226;   <a href="#core.updater">core.updater</a>
  &#8226;   <a href="#json">json</a>
  &#8226;   <a href="#os">os</a>
  &#8226;   <a href="#typing">typing</a>
  &#8226;   <a href="#ui">ui</a>
  &#8226;   <a href="#ui.batch_download_tab">ui.batch_download_tab</a>
+ &#8226;   <a href="#ui.rename_tab">ui.rename_tab</a>
  &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
 
   </div>
   <div class="import">
 imported by:
     <a href="#main.py">main.py</a>
+
+  </div>
+
+</div>
+
+<div class="node">
+  <a name="ui.rename_tab"></a>
+  <a target="code" href="///D:/Projects/1_Git-Repositry/yt-dlp_gui/ui/rename_tab.py" type="text/plain"><tt>ui.rename_tab</tt></a>
+<span class="moduletype">SourceModule</span>  <div class="import">
+imports:
+    <a href="#PySide6.QtCore">PySide6.QtCore</a>
+ &#8226;   <a href="#PySide6.QtWidgets">PySide6.QtWidgets</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
+ &#8226;   <a href="#logging">logging</a>
+ &#8226;   <a href="#os">os</a>
+ &#8226;   <a href="#typing">typing</a>
+ &#8226;   <a href="#ui">ui</a>
+
+  </div>
+  <div class="import">
+imported by:
+    <a href="#ui.main_window">ui.main_window</a>
 
   </div>
 
@@ -13742,7 +13812,8 @@ imports:
   </div>
   <div class="import">
 imported by:
-    <a href="#core.updater">core.updater</a>
+    <a href="#core.renamer">core.renamer</a>
+ &#8226;   <a href="#core.updater">core.updater</a>
  &#8226;   <a href="#http.cookiejar">http.cookiejar</a>
  &#8226;   <a href="#pathlib">pathlib</a>
  &#8226;   <a href="#ui.single_download_tab">ui.single_download_tab</a>
@@ -14449,6 +14520,7 @@ imports:
 imported by:
     <a href="#core.downloader">core.downloader</a>
  &#8226;   <a href="#core.parser">core.parser</a>
+ &#8226;   <a href="#core.renamer">core.renamer</a>
  &#8226;   <a href="#yt_dlp">yt_dlp</a>
  &#8226;   <a href="#yt_dlp.YoutubeDL">yt_dlp.YoutubeDL</a>
  &#8226;   <a href="#yt_dlp.aes">yt_dlp.aes</a>

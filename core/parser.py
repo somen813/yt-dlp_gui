@@ -8,31 +8,72 @@ class VideoMetadataParser:
     """yt-dlp を使用して動画のメタデータ（解像度、FPS、音質、サムネイル等）を解析・取得するモジュール"""
     
     @staticmethod
-    def parse_url(url: str, custom_ytdlp_path: Optional[str] = None) -> Dict[str, Any]:
+    def parse_url(
+        url: str,
+        custom_ytdlp_path: Optional[str] = None,
+        lang: Optional[str] = None,
+        cookie_opts: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         """
         URL から動画情報を抽出する。
         yt-dlp の dump-json 相当の情報を dict で返す。
         """
-        ydl_opts = {
+        from core.cookie_helper import clean_ansi_codes, format_friendly_error
+
+        ydl_opts: Dict[str, Any] = {
             'quiet': True,
             'no_warnings': True,
             'extract_flat': False,
             'skip_download': True,
         }
+
+        # Cookie オプションの適用
+        if cookie_opts:
+            ydl_opts.update(cookie_opts)
+
+        from core.renamer import build_accept_language_header, detect_site_from_url_or_id, FileRenamer
+
+        site_type, _ = detect_site_from_url_or_id(url)
+
+        if lang and lang.strip():
+            lang_code = lang.strip()
+            ydl_opts['http_headers'] = {
+                'Accept-Language': build_accept_language_header(lang_code)
+            }
+            if site_type == 'youtube':
+                ydl_opts['extractor_args'] = {
+                    'youtube': {
+                        'lang': [lang_code]
+                    }
+                }
         
         if custom_ytdlp_path:
             ydl_opts['ffmpeg_location'] = custom_ytdlp_path
             
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-            if info is None:
-                raise ValueError("動画情報を取得できませんでした。")
-            
-            # プレイリスト等の複数要素の場合
-            if 'entries' in info:
-                raise ValueError("プレイリストURLが入力されました。単体ダウンロードタブでは1動画のみ指定可能です。")
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(url, download=False)
+                if info is None:
+                    raise ValueError("動画情報を取得できませんでした。")
+                
+                # プレイリスト等の複数要素の場合
+                if 'entries' in info:
+                    raise ValueError("プレイリストURLが入力されました。単体ダウンロードタブでは1動画のみ指定可能です。")
+
+            # サイト種別の再確認 (info['extractor_key'] などのメタデータも利用)
+            extractor_key = str(info.get('extractor_key', '')).lower()
+            is_youtube = (site_type == 'youtube') or ('youtube' in extractor_key)
+
+            # YouTube の場合のみ公式ローカライズタイトル取得を試みる
+            if is_youtube and lang and lang.strip() and info.get('id'):
+                loc_title = FileRenamer.fetch_youtube_localized_title(info['id'], lang.strip())
+                if loc_title:
+                    info['title'] = loc_title
                 
             return VideoMetadataParser._extract_summary(info)
+        except Exception as e:
+            err_msg = format_friendly_error(str(e))
+            raise ValueError(err_msg) from e
             
     @staticmethod
     def _extract_summary(info: Dict[str, Any]) -> Dict[str, Any]:
@@ -161,17 +202,41 @@ class VideoMetadataParser:
         return f"{m:02d}:{s:02d}"
 
     @staticmethod
-    def expand_urls(urls: List[str], custom_ytdlp_path: Optional[str] = None, log_callback: Optional[Callable[[str], None]] = None) -> List[Dict[str, str]]:
+    def expand_urls(
+        urls: List[str],
+        custom_ytdlp_path: Optional[str] = None,
+        log_callback: Optional[Callable[[str], None]] = None,
+        lang: Optional[str] = None,
+        cookie_opts: Optional[Dict[str, Any]] = None
+    ) -> List[Dict[str, str]]:
         """
         与えられた URL リストを解析し、プレイリストやチャンネルの場合は内部の全動画（Videos/Shorts問わず）に再帰的に展開して返す。
         戻り値: [{'url': '...', 'title': '...', 'playlist_title': '...', 'type_tag': '...'}, ...]
         """
-        ydl_opts = {
+        from core.cookie_helper import clean_ansi_codes, format_friendly_error
+
+        ydl_opts: Dict[str, Any] = {
             'quiet': True,
             'no_warnings': True,
             'extract_flat': 'in_playlist',
             'skip_download': True,
         }
+
+        # Cookie オプションの適用
+        if cookie_opts:
+            ydl_opts.update(cookie_opts)
+
+        if lang and lang.strip():
+            lang_code = lang.strip()
+            ydl_opts['http_headers'] = {
+                'Accept-Language': f'{lang_code},ja;q=0.9,en-US;q=0.8,en;q=0.7'
+            }
+            ydl_opts['extractor_args'] = {
+                'youtube': {
+                    'lang': [lang_code]
+                }
+            }
+
         if custom_ytdlp_path:
             ydl_opts['ffmpeg_location'] = custom_ytdlp_path
 
@@ -244,9 +309,10 @@ class VideoMetadataParser:
                             'type_tag': type_tag
                         })
             except Exception as e:
-                logger.warning(f"URL解析エラー ({target_url}): {e}")
+                clean_err = clean_ansi_codes(str(e))
+                logger.warning(f"URL解析エラー ({target_url}): {clean_err}")
                 if log_callback:
-                    log_callback(f"[解析エラー] {target_url}: {e}")
+                    log_callback(f"[解析エラー] {target_url}: {clean_err}")
                 if target_url not in seen_urls:
                     seen_urls.add(target_url)
                     expanded_items.append({

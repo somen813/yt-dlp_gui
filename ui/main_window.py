@@ -6,12 +6,14 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QTabWidget, QTextEdit, QFileDialog, QMessageBox,
-    QFrame, QDialog, QComboBox, QGroupBox, QSplitter
+    QFrame, QDialog, QComboBox, QGroupBox, QSplitter, QRadioButton, QButtonGroup
 )
 
 from core.updater import YtdlpUpdater
+from core.cookie_helper import get_cookie_ydl_opts, test_youtube_connection, clean_ansi_codes
 from ui.single_download_tab import SingleDownloadTab
 from ui.batch_download_tab import BatchDownloadTab
+from ui.rename_tab import RenameTab
 
 
 class VersionCheckThread(QThread):
@@ -80,7 +82,187 @@ class VersionManagementDialog(QDialog):
             QMessageBox.critical(self, "エラー", msg)
 
 
-APP_VERSION = "1.1.0"
+class CookieTestThread(QThread):
+    """Cookie設定の接続テストを非同期で実行するスレッド"""
+    test_result_signal = Signal(bool, str)
+
+    def __init__(self, cookie_opts: Dict[str, Any], parent=None):
+        super().__init__(parent)
+        self.cookie_opts = cookie_opts
+
+    def run(self):
+        succ, msg = test_youtube_connection(self.cookie_opts)
+        self.test_result_signal.emit(succ, msg)
+
+
+class CookieSettingsDialog(QDialog):
+    """YouTube等のBot判定回避用 Cookie設定ダイアログ"""
+
+    def __init__(self, settings: Dict[str, Any], parent=None):
+        super().__init__(parent)
+        self.settings = settings
+        self.test_thread: Optional[CookieTestThread] = None
+        self.setWindowTitle("Cookie設定（YouTube認証・Bot判定回避）")
+        self.setMinimumWidth(500)
+        self._init_ui()
+
+    def _init_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setSpacing(12)
+
+        # 説明文
+        desc_label = QLabel(
+            "YouTubeで「Sign in to confirm you’re not a bot」等のBot判定エラーが\n"
+            "発生する場合に、ブラウザの認証CookieやCookieファイルを連携して回避します。"
+        )
+        desc_label.setStyleSheet("color: #ccc; font-size: 12px;")
+        layout.addWidget(desc_label)
+
+        # モード選択グループ
+        group = QGroupBox("認証方式")
+        group_layout = QVBoxLayout(group)
+
+        self.btn_group = QButtonGroup(self)
+
+        self.radio_none = QRadioButton("Cookieを使用しない（通常）")
+        self.btn_group.addButton(self.radio_none, 0)
+        group_layout.addWidget(self.radio_none)
+
+        # ブラウザから取得
+        self.radio_browser = QRadioButton("ブラウザからCookieを自動取得:")
+        self.btn_group.addButton(self.radio_browser, 1)
+        
+        browser_layout = QHBoxLayout()
+        browser_layout.setContentsMargins(20, 0, 0, 0)
+        browser_layout.addWidget(self.radio_browser)
+        self.combo_browser = QComboBox()
+        self.combo_browser.addItems(["Chrome", "Edge", "Firefox", "Brave", "Opera", "Vivaldi"])
+        saved_browser = self.settings.get("cookie_browser", "Chrome")
+        idx = self.combo_browser.findText(saved_browser, Qt.MatchFixedString)
+        if idx >= 0:
+            self.combo_browser.setCurrentIndex(idx)
+        browser_layout.addWidget(self.combo_browser)
+        browser_layout.addStretch()
+        group_layout.addLayout(browser_layout)
+
+        # Cookieファイルから取得
+        self.radio_file = QRadioButton("Cookieファイル (.txt) を指定:")
+        self.btn_group.addButton(self.radio_file, 2)
+        
+        file_layout = QHBoxLayout()
+        file_layout.setContentsMargins(20, 0, 0, 0)
+        file_layout.addWidget(self.radio_file)
+        self.file_input = QLineEdit()
+        self.file_input.setPlaceholderText("C:/path/to/cookies.txt")
+        self.file_input.setText(self.settings.get("cookie_file_path", ""))
+        file_layout.addWidget(self.file_input)
+
+        browse_btn = QPushButton("参照...")
+        browse_btn.clicked.connect(self._browse_cookie_file)
+        file_layout.addWidget(browse_btn)
+        group_layout.addLayout(file_layout)
+
+        # ヒントラベル
+        hint_label = QLabel(
+            "※ 最新のChrome/EdgeではOSの暗号化保護により直接取得できない場合があります。\n"
+            "   その場合はブラウザ拡張機能（Get cookies.txt LOCALLY 等）で書き出した\n"
+            "   cookies.txt ファイルを指定すると最も確実に動作します。"
+        )
+        hint_label.setStyleSheet("color: #888; font-size: 11px;")
+        group_layout.addWidget(hint_label)
+
+        layout.addWidget(group)
+
+        # 現在のモードを反映
+        current_mode = self.settings.get("cookie_mode", "none")
+        if current_mode == "browser":
+            self.radio_browser.setChecked(True)
+        elif current_mode == "file":
+            self.radio_file.setChecked(True)
+        else:
+            self.radio_none.setChecked(True)
+
+        # テスト接続エリア
+        test_group = QGroupBox("接続テスト")
+        test_layout = QVBoxLayout(test_group)
+
+        test_btn_layout = QHBoxLayout()
+        self.test_btn = QPushButton("設定をテスト（YouTubeへの接続確認）")
+        self.test_btn.clicked.connect(self._run_connection_test)
+        test_btn_layout.addWidget(self.test_btn)
+        test_layout.addLayout(test_btn_layout)
+
+        self.test_result_label = QLabel("テスト未実行")
+        self.test_result_label.setWordWrap(True)
+        self.test_result_label.setStyleSheet("color: #aaa; padding: 4px;")
+        test_layout.addWidget(self.test_result_label)
+
+        layout.addWidget(test_group)
+
+        # 保存・キャンセルボタン
+        btn_layout = QHBoxLayout()
+        btn_layout.addStretch()
+
+        cancel_btn = QPushButton("キャンセル")
+        cancel_btn.clicked.connect(self.reject)
+        btn_layout.addWidget(cancel_btn)
+
+        save_btn = QPushButton("設定を保存")
+        save_btn.setStyleSheet("background-color: #007acc; color: white; font-weight: bold; padding: 6px 16px;")
+        save_btn.clicked.connect(self._save_and_close)
+        btn_layout.addWidget(save_btn)
+
+        layout.addLayout(btn_layout)
+
+    def _browse_cookie_file(self):
+        self.radio_file.setChecked(True)
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Cookieファイル（cookies.txt）の選択",
+            os.path.expanduser("~"), "Text Files (*.txt);;All Files (*.*)"
+        )
+        if path:
+            self.file_input.setText(path)
+
+    def _get_current_dialog_settings(self) -> Dict[str, Any]:
+        temp_settings = dict(self.settings)
+        if self.radio_browser.isChecked():
+            temp_settings["cookie_mode"] = "browser"
+            temp_settings["cookie_browser"] = self.combo_browser.currentText()
+        elif self.radio_file.isChecked():
+            temp_settings["cookie_mode"] = "file"
+            temp_settings["cookie_file_path"] = self.file_input.text().strip()
+        else:
+            temp_settings["cookie_mode"] = "none"
+        return temp_settings
+
+    def _run_connection_test(self):
+        temp_settings = self._get_current_dialog_settings()
+        cookie_opts = get_cookie_ydl_opts(temp_settings)
+
+        self.test_btn.setEnabled(False)
+        self.test_result_label.setText("YouTubeへ接続テスト中...")
+        self.test_result_label.setStyleSheet("color: #ffa500;")
+
+        self.test_thread = CookieTestThread(cookie_opts)
+        self.test_thread.test_result_signal.connect(self._on_test_result)
+        self.test_thread.start()
+
+    def _on_test_result(self, success: bool, message: str):
+        self.test_btn.setEnabled(True)
+        if success:
+            self.test_result_label.setText(f"✓ {message}")
+            self.test_result_label.setStyleSheet("color: #4CAF50; font-weight: bold;")
+        else:
+            self.test_result_label.setText(f"✗ {message}")
+            self.test_result_label.setStyleSheet("color: #ff5252;")
+
+    def _save_and_close(self):
+        new_settings = self._get_current_dialog_settings()
+        self.settings.update(new_settings)
+        self.accept()
+
+
+APP_VERSION = "1.3.0"
 
 class MainWindow(QMainWindow):
     """メインウィンドウ"""
@@ -116,7 +298,11 @@ class MainWindow(QMainWindow):
             "last_output_folder": os.path.expanduser("~/Downloads"),
             "default_video_ext": "mp4",
             "default_audio_ext": "mp3",
-            "kept_ytdlp_versions": 5
+            "kept_ytdlp_versions": 5,
+            "default_concurrent_fragments": 4,
+            "cookie_mode": "none",
+            "cookie_browser": "Chrome",
+            "cookie_file_path": ""
         }
 
     def _save_settings(self):
@@ -157,7 +343,7 @@ class MainWindow(QMainWindow):
         self.banner.setVisible(False)
         main_layout.addWidget(self.banner)
 
-        # --- 2. 上部ヘッダー（保存先フォルダ＆バージョン管理） ---
+        # --- 2. 上部ヘッダー（保存先フォルダ＆バージョン管理＆Cookie設定） ---
         header_box = QGroupBox("共通設定")
         header_layout = QHBoxLayout(header_box)
 
@@ -175,6 +361,11 @@ class MainWindow(QMainWindow):
         browse_btn.clicked.connect(self._browse_output_folder)
         header_layout.addWidget(browse_btn)
 
+        self.cookie_btn = QPushButton("Cookie設定")
+        self.cookie_btn.clicked.connect(self._open_cookie_settings)
+        self._update_cookie_btn_text()
+        header_layout.addWidget(self.cookie_btn)
+
         ver_mgr_btn = QPushButton("バージョン管理")
         ver_mgr_btn.clicked.connect(self._open_version_mgr)
         header_layout.addWidget(ver_mgr_btn)
@@ -186,17 +377,31 @@ class MainWindow(QMainWindow):
         
         self.single_tab = SingleDownloadTab(
             get_output_folder_func=self.get_output_folder,
-            get_bin_dir_func=self.get_bin_dir
+            get_bin_dir_func=self.get_bin_dir,
+            get_setting_func=self.get_setting,
+            set_setting_func=self.set_setting,
+            get_cookie_opts_func=self.get_cookie_opts
         )
         self.single_tab.log_signal.connect(self.log)
         self.tab_widget.addTab(self.single_tab, "単体ダウンロード")
 
         self.batch_tab = BatchDownloadTab(
             get_output_folder_func=self.get_output_folder,
-            get_bin_dir_func=self.get_bin_dir
+            get_bin_dir_func=self.get_bin_dir,
+            get_setting_func=self.get_setting,
+            set_setting_func=self.set_setting,
+            get_cookie_opts_func=self.get_cookie_opts
         )
         self.batch_tab.log_signal.connect(self.log)
         self.tab_widget.addTab(self.batch_tab, "複数ダウンロード")
+
+        self.rename_tab = RenameTab(
+            get_output_folder_func=self.get_output_folder,
+            get_bin_dir_func=self.get_bin_dir,
+            get_cookie_opts_func=self.get_cookie_opts
+        )
+        self.rename_tab.log_signal.connect(self.log)
+        self.tab_widget.addTab(self.rename_tab, "タイトル変更")
 
         main_layout.addWidget(self.tab_widget, stretch=1)
 
@@ -214,6 +419,42 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(log_box)
 
         self.log(f"アプリ起動完了 (yt-dlpバージョン: {self.updater.get_current_version()})")
+
+    def get_cookie_opts(self) -> Dict[str, Any]:
+        return get_cookie_ydl_opts(self.settings)
+
+    def _update_cookie_btn_text(self):
+        mode = self.settings.get("cookie_mode", "none")
+        if mode == "browser":
+            b = self.settings.get("cookie_browser", "Chrome")
+            self.cookie_btn.setText(f"Cookie設定 ({b})")
+            self.cookie_btn.setStyleSheet("color: #4CAF50; font-weight: bold;")
+        elif mode == "file":
+            self.cookie_btn.setText("Cookie設定 (File)")
+            self.cookie_btn.setStyleSheet("color: #4CAF50; font-weight: bold;")
+        else:
+            self.cookie_btn.setText("Cookie設定")
+            self.cookie_btn.setStyleSheet("")
+
+    def _open_cookie_settings(self):
+        dlg = CookieSettingsDialog(self.settings, self)
+        if dlg.exec() == QDialog.Accepted:
+            self._save_settings()
+            self._update_cookie_btn_text()
+            mode = self.settings.get("cookie_mode", "none")
+            if mode == "browser":
+                self.log(f"Cookie設定更新: ブラウザ ({self.settings.get('cookie_browser')})")
+            elif mode == "file":
+                self.log(f"Cookie設定更新: ファイル ({self.settings.get('cookie_file_path')})")
+            else:
+                self.log("Cookie設定更新: 使用しない")
+
+    def get_setting(self, key: str, default: Any = None) -> Any:
+        return self.settings.get(key, default)
+
+    def set_setting(self, key: str, value: Any):
+        self.settings[key] = value
+        self._save_settings()
 
     def get_output_folder(self) -> str:
         return self.output_folder_input.text().strip()
@@ -268,7 +509,10 @@ class MainWindow(QMainWindow):
             self.log(msg)
 
     def log(self, text: str):
-        self.log_text.append(text)
+        from core.cookie_helper import clean_ansi_codes
+        cleaned = clean_ansi_codes(text).strip()
+        if cleaned:
+            self.log_text.append(cleaned)
 
     def _apply_dark_theme(self):
         dark_stylesheet = """
