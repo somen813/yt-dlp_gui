@@ -1,7 +1,8 @@
 import logging
 from typing import Dict, Any, List, Optional, Callable
 from urllib.parse import urlparse
-import yt_dlp
+
+from core.ytdlp_cli import dump_json, YtDlpCancelled, YtDlpCliError, common_extract_args
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +41,8 @@ class VideoMetadataParser:
         url: str,
         custom_ytdlp_path: Optional[str] = None,
         lang: Optional[str] = None,
-        cookie_opts: Optional[Dict[str, Any]] = None
+        cookie_opts: Optional[Dict[str, Any]] = None,
+        is_cancelled: Optional[Callable[[], bool]] = None
     ) -> Dict[str, Any]:
         """
         URL から動画情報を抽出する。
@@ -48,45 +50,31 @@ class VideoMetadataParser:
         """
         from core.cookie_helper import clean_ansi_codes, format_friendly_error
 
-        ydl_opts: Dict[str, Any] = {
-            'quiet': True,
-            'no_warnings': True,
-            'extract_flat': False,
-            'skip_download': True,
-        }
-
-        # Cookie オプションの適用
-        if cookie_opts:
-            ydl_opts.update(cookie_opts)
-
         from core.renamer import build_accept_language_header, detect_site_from_url_or_id, FileRenamer
 
         site_type, _ = detect_site_from_url_or_id(url)
 
+        bin_dir = custom_ytdlp_path or None
+        accept_header = None
         if lang and lang.strip():
-            lang_code = lang.strip()
-            ydl_opts['http_headers'] = {
-                'Accept-Language': build_accept_language_header(lang_code)
-            }
-            if site_type == 'youtube':
-                ydl_opts['extractor_args'] = {
-                    'youtube': {
-                        'lang': [lang_code]
-                    }
-                }
-        
-        if custom_ytdlp_path:
-            ydl_opts['ffmpeg_location'] = custom_ytdlp_path
-            
+            accept_header = f"Accept-Language: {build_accept_language_header(lang.strip())}"
+
+        extra_args = common_extract_args(
+            lang=lang,
+            site_type=site_type,
+            cookie_opts=cookie_opts,
+            ffmpeg_location=bin_dir,
+            accept_language_header=accept_header,
+        )
+
         try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(url, download=False)
-                if info is None:
-                    raise ValueError("動画情報を取得できませんでした。")
-                
-                # プレイリスト等の複数要素の場合
-                if 'entries' in info:
-                    raise ValueError("プレイリストURLが入力されました。単体ダウンロードタブでは1動画のみ指定可能です。")
+            info = dump_json(url, extra_args=extra_args, bin_dir=bin_dir, is_cancelled=is_cancelled)
+            if info is None:
+                raise ValueError("動画情報を取得できませんでした。")
+
+            # プレイリスト等の複数要素の場合
+            if 'entries' in info:
+                raise ValueError("プレイリストURLが入力されました。単体ダウンロードタブでは1動画のみ指定可能です。")
 
             # サイト種別の再確認 (info['extractor_key'] などのメタデータも利用)
             extractor_key = str(info.get('extractor_key', '')).lower()
@@ -101,6 +89,8 @@ class VideoMetadataParser:
                     info['title'] = loc_title
                 
             return VideoMetadataParser._extract_summary(info)
+        except YtDlpCancelled:
+            raise
         except Exception as e:
             err_msg = format_friendly_error(str(e))
             raise ValueError(err_msg) from e
@@ -258,42 +248,36 @@ class VideoMetadataParser:
             if is_cancelled and is_cancelled():
                 raise UrlExpansionCancelled("URL 展開がキャンセルされました。")
 
-        ydl_opts: Dict[str, Any] = {
-            'quiet': True,
-            'no_warnings': True,
-            'extract_flat': 'in_playlist',
-            'skip_download': True,
-        }
-
-        # Cookie オプションの適用
-        if cookie_opts:
-            ydl_opts.update(cookie_opts)
-
+        bin_dir = custom_ytdlp_path or None
+        accept_header = None
         if lang and lang.strip():
-            lang_code = lang.strip()
-            ydl_opts['http_headers'] = {
-                'Accept-Language': build_accept_language_header(lang_code)
-            }
-            ydl_opts['extractor_args'] = {
-                'youtube': {
-                    'lang': [lang_code]
-                }
-            }
+            accept_header = f"Accept-Language: {build_accept_language_header(lang.strip())}"
 
-        if custom_ytdlp_path:
-            ydl_opts['ffmpeg_location'] = custom_ytdlp_path
+        extra_args = common_extract_args(
+            lang=lang,
+            site_type="youtube",
+            cookie_opts=cookie_opts,
+            ffmpeg_location=bin_dir,
+            accept_language_header=accept_header,
+        )
+        extra_args.append("--flat-playlist")
 
         expanded_items: List[Dict[str, str]] = []
         seen_urls = set()
 
-        def _fetch_entries(ydl, target_url: str, depth: int = 0):
+        def _fetch_entries(target_url: str, depth: int = 0):
             _check_cancel()
             if depth > 3:
                 return
             if log_callback:
                 log_callback(f"URL解析中: {target_url}")
             try:
-                info = ydl.extract_info(target_url, download=False)
+                info = dump_json(
+                    target_url,
+                    extra_args=extra_args,
+                    bin_dir=bin_dir,
+                    is_cancelled=is_cancelled,
+                )
                 _check_cancel()
                 if not info:
                     return
@@ -321,7 +305,7 @@ class VideoMetadataParser:
                             sub_target = entry_url or target_url
                             if sub_target not in seen_urls:
                                 seen_urls.add(sub_target)
-                                _fetch_entries(ydl, sub_target, depth + 1)
+                                _fetch_entries(sub_target, depth + 1)
                         else:
                             v_url = entry.get('url') or entry.get('webpage_url')
                             v_id = entry.get('id')
@@ -362,6 +346,8 @@ class VideoMetadataParser:
                         })
             except UrlExpansionCancelled:
                 raise
+            except YtDlpCancelled:
+                raise UrlExpansionCancelled("URL 展開がキャンセルされました。")
             except Exception as e:
                 if is_cancelled and is_cancelled():
                     raise UrlExpansionCancelled("URL 展開がキャンセルされました。")
@@ -379,10 +365,9 @@ class VideoMetadataParser:
                     })
 
         _check_cancel()
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            for raw_url in urls:
-                _check_cancel()
-                _fetch_entries(ydl, raw_url, depth=0)
+        for raw_url in urls:
+            _check_cancel()
+            _fetch_entries(raw_url, depth=0)
 
         return expanded_items
 

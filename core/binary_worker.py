@@ -3,55 +3,8 @@ from typing import Optional, Dict, Any, List
 from PySide6.QtCore import QThread, Signal
 
 from core.binary_manager import BinaryManager
-from core.updater import (
-    fetch_latest_ytdlp_version,
-    get_ytdlp_library_version,
-    update_ytdlp_library,
-)
 
 logger = logging.getLogger(__name__)
-
-
-class YtDlpLibraryWorker(QThread):
-    """
-    yt-dlp Python ライブラリの最新版確認・pip 更新を行う非同期ワーカー。
-    op: 'check' | 'update'
-    """
-    progress = Signal(int, str)          # pct, message
-    check_finished = Signal(str, str)    # latest_version, current_version
-    update_finished = Signal(str)        # message
-    error = Signal(str)
-
-    def __init__(self, op: str, parent=None):
-        super().__init__(parent)
-        self.op = op
-        self._is_cancelled = False
-
-    def cancel(self):
-        self._is_cancelled = True
-
-    def run(self):
-        try:
-            if self.op == "check":
-                self.progress.emit(10, "yt-dlp の最新版を確認中...")
-                latest = fetch_latest_ytdlp_version()
-                current = get_ytdlp_library_version()
-                if self._is_cancelled:
-                    self.error.emit("確認処理がキャンセルされました。")
-                    return
-                self.progress.emit(100, f"最新版: {latest}")
-                self.check_finished.emit(latest, current)
-            elif self.op == "update":
-                def prog_cb(pct: int, msg: str):
-                    self.progress.emit(pct, msg)
-
-                msg = update_ytdlp_library(progress_cb=prog_cb)
-                self.update_finished.emit(msg)
-            else:
-                raise ValueError(f"未知の操作: {self.op}")
-        except Exception as e:
-            logger.error(f"YtDlpLibraryWorker エラー ({self.op}): {e}")
-            self.error.emit(str(e))
 
 
 class BinaryWorker(QThread):

@@ -2,7 +2,6 @@ import os
 import re
 import logging
 from typing import Dict, Any, Optional, Tuple
-import yt_dlp
 
 logger = logging.getLogger(__name__)
 
@@ -101,26 +100,22 @@ def get_cookie_ydl_opts(settings: Optional[Dict[str, Any]] = None) -> Dict[str, 
             
     return opts
 
-def test_youtube_connection(cookie_opts: Dict[str, Any], test_url: str = YOUTUBE_TEST_VIDEO_URL) -> Tuple[bool, str]:
+def test_youtube_connection(cookie_opts: Dict[str, Any], test_url: str = YOUTUBE_TEST_VIDEO_URL, is_cancelled=None) -> Tuple[bool, str]:
     """
     指定された Cookie オプションを用いて YouTube への疎通・情報取得をテストする。
     戻り値: (成功フラグ, メッセージ)
     """
-    ydl_opts = {
-        'quiet': True,
-        'no_warnings': True,
-        'skip_download': True,
-        'extract_flat': True,
-    }
-    ydl_opts.update(cookie_opts)
-    
+    from core.ytdlp_cli import dump_json, cookie_opts_to_args, YtDlpCancelled
+
+    extra_args = cookie_opts_to_args(cookie_opts) + ["--flat-playlist"]
     try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(test_url, download=False)
-            if info:
-                title = info.get('title', '取得成功')
-                return True, f"接続・認証に成功しました！\n動画タイトル: {title}"
-            return False, "動画情報の取得に失敗しました。"
+        info = dump_json(test_url, extra_args=extra_args, timeout=60, is_cancelled=is_cancelled)
+        if info:
+            title = info.get('title', '取得成功')
+            return True, f"接続・認証に成功しました！\n動画タイトル: {title}"
+        return False, "動画情報の取得に失敗しました。"
+    except YtDlpCancelled:
+        return False, "接続テストがキャンセルされました。"
     except Exception as e:
         err = clean_ansi_codes(str(e))
         return False, f"接続テスト失敗:\n{err}"

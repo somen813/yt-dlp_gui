@@ -34,7 +34,10 @@ class ParseWorker(QThread):
 
     def run(self):
         try:
-            metadata = VideoMetadataParser.parse_url(self.url, lang=self.lang, cookie_opts=self.cookie_opts)
+            metadata = VideoMetadataParser.parse_url(
+                self.url, lang=self.lang, cookie_opts=self.cookie_opts,
+                is_cancelled=lambda: self._is_cancelled,
+            )
             if self._is_cancelled:
                 return
             self.parsed_signal.emit(metadata)

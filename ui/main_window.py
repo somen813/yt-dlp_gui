@@ -21,7 +21,7 @@ from core.cookie_helper import (
     clean_ansi_codes,
     validate_cookie_settings,
 )
-from core.updater import get_ytdlp_library_version, fetch_latest_ytdlp_version, normalize_version
+from core.ytdlp_cli import resolve_ytdlp_command
 from ui.single_download_tab import SingleDownloadTab
 from ui.batch_download_tab import BatchDownloadTab
 from ui.rename_tab import RenameTab
@@ -368,8 +368,8 @@ class StartupCheckWorker(QThread):
 
     def run(self):
         results: Dict[str, Any] = {}
-        # ffmpeg バイナリの最新版確認
-        for name in ["ffmpeg"]:
+        # yt-dlp / ffmpeg バイナリの最新版確認（共通比較）
+        for name in ["yt-dlp", "ffmpeg"]:
             if self._is_cancelled:
                 return
             try:
@@ -392,22 +392,6 @@ class StartupCheckWorker(QThread):
             except Exception as e:
                 logger.warning(f"起動時バージョン確認エラー ({name}): {e}")
 
-        # yt-dlp Python ライブラリの最新版確認
-        if not self._is_cancelled:
-            try:
-                cur_lib = get_ytdlp_library_version()
-                latest_lib = fetch_latest_ytdlp_version()
-                if self._is_cancelled:
-                    return
-                results["yt-dlp"] = {
-                    "has_update": bool(latest_lib) and normalize_version(latest_lib) != normalize_version(cur_lib),
-                    "current": cur_lib,
-                    "latest_tag": latest_lib,
-                    "release": None
-                }
-            except Exception as e:
-                logger.warning(f"起動時バージョン確認エラー (yt-dlp): {e}")
-
         if not self._is_cancelled:
             self.check_finished.emit(results)
 
@@ -426,12 +410,14 @@ class MainWindow(QMainWindow):
 
         self._is_binary_updating = False
         self._ffmpeg_worker: Optional[BinaryWorker] = None
+        self._ytdlp_worker: Optional[BinaryWorker] = None
         self.startup_worker: Optional[StartupCheckWorker] = None
         self._init_ui()
         self._apply_dark_theme()
 
-        # 起動時 ffmpeg 検出（未検出なら警告バナー＋自動取得を提案）
+        # 起動時 ffmpeg / yt-dlp 検出（未検出なら警告バナー＋自動取得を提案）
         self._check_ffmpeg_on_startup()
+        self._check_ytdlp_on_startup()
 
         # 起動時バージョンチェック
         bin_settings = self.settings.get("binaries", {})
@@ -541,6 +527,32 @@ class MainWindow(QMainWindow):
         self.ffmpeg_banner.setVisible(False)
         main_layout.addWidget(self.ffmpeg_banner)
 
+        # --- 1.6 yt-dlp 未検出警告バナー ---
+        self.ytdlp_banner = QFrame()
+        self.ytdlp_banner.setStyleSheet("background-color: #7e4a2b; border-radius: 4px; padding: 4px;")
+        ytdlp_banner_layout = QHBoxLayout(self.ytdlp_banner)
+        ytdlp_banner_layout.setContentsMargins(10, 4, 10, 4)
+
+        self.ytdlp_banner_label = QLabel(
+            "yt-dlp 実行ファイル（yt-dlp.exe）が見つかりません。ダウンロード機能に必要です。"
+        )
+        self.ytdlp_banner_label.setStyleSheet("color: white; font-weight: bold;")
+        self.ytdlp_banner_label.setWordWrap(True)
+        ytdlp_banner_layout.addWidget(self.ytdlp_banner_label, stretch=1)
+
+        self.ytdlp_install_btn = QPushButton("自動取得する")
+        self.ytdlp_install_btn.setStyleSheet("background-color: #008cba; color: white; padding: 4px 12px;")
+        self.ytdlp_install_btn.clicked.connect(self._install_ytdlp_from_banner)
+        ytdlp_banner_layout.addWidget(self.ytdlp_install_btn)
+
+        ytdlp_close_btn = QPushButton("✕")
+        ytdlp_close_btn.setFixedWidth(24)
+        ytdlp_close_btn.clicked.connect(lambda: self.ytdlp_banner.setVisible(False))
+        ytdlp_banner_layout.addWidget(ytdlp_close_btn)
+
+        self.ytdlp_banner.setVisible(False)
+        main_layout.addWidget(self.ytdlp_banner)
+
         # --- 2. 上部ヘッダー（保存先フォルダ＆設定） ---
         header_box = QGroupBox("共通設定")
         header_layout = QHBoxLayout(header_box)
@@ -612,7 +624,7 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(log_box)
 
-        ytdlp_v = get_ytdlp_library_version()
+        ytdlp_v = self.binary_manager.current_version("yt-dlp") or "未検出"
         ffmpeg_v = self.binary_manager.current_version("ffmpeg") or "未検出"
         self.log(f"アプリ起動完了 (yt-dlp: {ytdlp_v}, ffmpeg: {ffmpeg_v})")
 
@@ -620,7 +632,7 @@ class MainWindow(QMainWindow):
         """ダウンロード・リネーム・解析・サムネイル・バイナリ操作等の実行中判定"""
         if self._is_binary_updating:
             return True
-        for worker in (self._ffmpeg_worker, self.startup_worker):
+        for worker in (self._ffmpeg_worker, self._ytdlp_worker, self.startup_worker):
             if worker is not None and worker.isRunning():
                 return True
         for tab in (self.single_tab, self.batch_tab, self.rename_tab):
@@ -632,7 +644,8 @@ class MainWindow(QMainWindow):
     def _refresh_action_states(self):
         """排他状態に応じて実行系ボタンの有効/無効を再計算する"""
         blocked_by_binary = self._is_binary_updating or (
-            self._ffmpeg_worker is not None and self._ffmpeg_worker.isRunning()
+            (self._ffmpeg_worker is not None and self._ffmpeg_worker.isRunning())
+            or (self._ytdlp_worker is not None and self._ytdlp_worker.isRunning())
         )
         single_busy = self.single_tab.has_running_workers() or getattr(
             self.single_tab, "_is_downloading", False
@@ -658,6 +671,55 @@ class MainWindow(QMainWindow):
         if not self.binary_manager.has_ffmpeg():
             self.ffmpeg_banner.setVisible(True)
             self.log("警告: ffmpeg / ffprobe が見つかりません。設定または自動取得でインストールしてください。")
+
+    def _check_ytdlp_on_startup(self):
+        """起動時に yt-dlp 実行ファイルの有無を確認し、無ければ警告バナーを表示する"""
+        if resolve_ytdlp_command() is None:
+            self.ytdlp_banner.setVisible(True)
+            self.log("警告: yt-dlp 実行ファイルが見つかりません。設定または自動取得でインストールしてください。")
+
+    def _install_ytdlp_from_banner(self):
+        """バナーから yt-dlp を自動取得する"""
+        if self._ytdlp_worker and self._ytdlp_worker.isRunning():
+            return
+        bin_settings = self.settings.get("binaries", {})
+        self.ytdlp_install_btn.setEnabled(False)
+        self.ytdlp_install_btn.setText("取得中...")
+        self.on_binary_operation_state_changed(True)
+        self.log("yt-dlp の自動取得を開始します...")
+
+        self._ytdlp_worker = BinaryWorker(
+            manager=self.binary_manager,
+            name="yt-dlp",
+            op="update",
+            include_prerelease=bin_settings.get("include_prerelease", False),
+            keep_generations=bin_settings.get("keep_generations", 3),
+            parent=self
+        )
+        self._ytdlp_worker.progress.connect(lambda pct, msg: self.log(f"[yt-dlp] {msg}"))
+        self._ytdlp_worker.finished.connect(self._on_ytdlp_install_finished)
+        self._ytdlp_worker.error.connect(self._on_ytdlp_install_error)
+        self._ytdlp_worker.start()
+
+    def _on_ytdlp_install_finished(self, name: str, msg: str):
+        self._is_binary_updating = False
+        self._refresh_action_states()
+        self.ytdlp_install_btn.setEnabled(True)
+        self.ytdlp_install_btn.setText("自動取得する")
+        self.log(f"[yt-dlp] 完了: {msg}")
+        if self.binary_manager.has_ytdlp():
+            self.ytdlp_banner.setVisible(False)
+        QMessageBox.information(self, "完了", f"yt-dlp の取得が完了しました。\n{msg}")
+
+    def _on_ytdlp_install_error(self, name: str, err: str):
+        self._is_binary_updating = False
+        self._refresh_action_states()
+        self.ytdlp_install_btn.setEnabled(True)
+        self.ytdlp_install_btn.setText("自動取得する")
+        self.log(f"[yt-dlp] エラー: {err}")
+        if "キャンセル" in str(err):
+            return
+        QMessageBox.critical(self, "エラー", f"yt-dlp の自動取得に失敗しました:\n\n{err}")
 
     def _install_ffmpeg_from_banner(self):
         """バナーから ffmpeg / ffprobe を自動取得する"""
@@ -786,11 +848,14 @@ class MainWindow(QMainWindow):
         self.rename_tab.shutdown()
         if self._ffmpeg_worker is not None and self._ffmpeg_worker.isRunning():
             self._ffmpeg_worker.cancel()
+        if self._ytdlp_worker is not None and self._ytdlp_worker.isRunning():
+            self._ytdlp_worker.cancel()
         if self.startup_worker is not None and self.startup_worker.isRunning():
             self.startup_worker.cancel()
 
         workers = [
             self._ffmpeg_worker,
+            self._ytdlp_worker,
             self.startup_worker,
             self.single_tab.download_worker,
             *getattr(self.single_tab, "_parse_workers", []),

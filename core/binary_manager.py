@@ -7,6 +7,7 @@ import shutil
 import hashlib
 import zipfile
 import logging
+import platform
 import subprocess
 import urllib.request
 from abc import ABC, abstractmethod
@@ -20,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 # リリース取得元URL定数
 FFMPEG_RELEASES_API = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases"
+YTDLP_RELEASES_API = "https://api.github.com/repos/yt-dlp/yt-dlp/releases"
 RELEASE_CACHE_FILE = TEMP_DIR / "release_cache.json"
 CACHE_EXPIRY_SECONDS = 3600  # 1時間
 
@@ -333,15 +335,142 @@ class FfmpegSpec(BinarySpec):
         return (ver is not None, ver)
 
 
+def yt_dlp_asset_name() -> str:
+    """現在のプラットフォーム向け yt-dlp リリースアセット名を返す"""
+    machine = (platform.machine() or "").lower()
+    if sys.platform == "win32":
+        if "arm64" in machine:
+            return "yt-dlp_arm64.exe"
+        if machine in ("x86", "i386", "i686"):
+            return "yt-dlp_x86.exe"
+        return "yt-dlp.exe"
+    if sys.platform == "darwin":
+        return "yt-dlp_macos"
+    if "aarch64" in machine or "arm64" in machine:
+        return "yt-dlp_linux_aarch64"
+    return "yt-dlp_linux"
+
+
+YTDLP_VERSION_RE = re.compile(r"\d{4}\.\d{1,2}\.\d{1,2}")
+
+
+class YtDlpSpec(BinarySpec):
+    """yt-dlp 単体実行ファイル（GitHub Releases）の仕様"""
+
+    name = "yt-dlp"
+    files = ["yt-dlp.exe"] if sys.platform == "win32" else ["yt-dlp"]
+
+    def current_version(self, target_dir: Optional[Path] = None) -> Optional[str]:
+        base_dir = target_dir or BIN_DIR
+        exe_path = base_dir / self.files[0]
+        if exe_path.exists():
+            try:
+                res = _run_subprocess_no_window([str(exe_path), "--version"], timeout=15)
+                if res.returncode == 0:
+                    for line in (res.stdout or "").splitlines():
+                        m = YTDLP_VERSION_RE.search(line)
+                        if m:
+                            return m.group(0)
+                    text = (res.stdout or "").strip()
+                    if text:
+                        return text.splitlines()[0].strip()
+            except Exception as e:
+                logger.warning(f"yt-dlp バージョン確認エラー: {e}")
+            return None
+        # exe が無い場合は pip 版（ソース実行時のフォールバック）の版を表示する
+        if target_dir is None:
+            try:
+                from importlib import metadata
+                return metadata.version("yt-dlp")
+            except Exception:
+                return None
+        return None
+
+    def list_remote(self, include_prerelease: bool = False, **kwargs) -> List[Dict[str, Any]]:
+        releases = _fetch_json_with_cache(YTDLP_RELEASES_API, "yt-dlp")
+        results = []
+        for r in releases:
+            if r.get("draft", False):
+                continue
+            if not include_prerelease and r.get("prerelease", False):
+                continue
+            tag = r.get("tag_name", "").strip()
+            if not tag:
+                continue
+            results.append({
+                "tag": tag,
+                "name": r.get("name") or tag,
+                "prerelease": r.get("prerelease", False),
+                "published_at": r.get("published_at", ""),
+                "raw": r
+            })
+        return results
+
+    def get_asset_info(self, release: Dict[str, Any], variant: str = "", **kwargs) -> Dict[str, Any]:
+        raw = release.get("raw", release)
+        assets = raw.get("assets", [])
+        target_name = yt_dlp_asset_name()
+        chosen_asset = None
+        sha256_url = None
+        for a in assets:
+            name = a.get("name", "")
+            if name == target_name:
+                chosen_asset = a
+            elif name == "SHA2-256SUMS":
+                sha256_url = a.get("browser_download_url")
+        if not chosen_asset:
+            raise ValueError(f"yt-dlp のアセット ({target_name}) が見つかりませんでした。")
+        download_url = chosen_asset.get("browser_download_url", "")
+        if not download_url.startswith("https://github.com/"):
+            raise ValueError(f"不正なダウンロードURLです: {download_url}")
+        return {
+            "name": chosen_asset.get("name", ""),
+            "url": download_url,
+            "size": chosen_asset.get("size", 0),
+            "checksum_url": sha256_url
+        }
+
+    def extract(self, download_file: Path, extract_dir: Path) -> List[Path]:
+        """単一実行ファイルを配置する（zipアセットの場合も展開対応）"""
+        extract_dir.mkdir(parents=True, exist_ok=True)
+        dest_file = extract_dir / self.files[0]
+        if zipfile.is_zipfile(download_file):
+            with zipfile.ZipFile(download_file, 'r') as zf:
+                matched = None
+                for member_name in zf.namelist():
+                    normalized = os.path.normpath(member_name)
+                    if normalized.startswith("..") or os.path.isabs(normalized):
+                        continue
+                    if os.path.basename(normalized) in (self.files[0], yt_dlp_asset_name()):
+                        matched = member_name
+                        break
+                if not matched:
+                    raise ValueError("アーカイブ内に yt-dlp 実行ファイルが見つかりませんでした。")
+                with zf.open(matched) as source, open(dest_file, "wb") as target:
+                    shutil.copyfileobj(source, target)
+        else:
+            shutil.copy2(download_file, dest_file)
+        if sys.platform != "win32":
+            dest_file.chmod(0o755)
+        return [dest_file]
+
+    def verify(self, target_dir: Path) -> Tuple[bool, Optional[str]]:
+        exe_path = target_dir / self.files[0]
+        if not exe_path.exists():
+            return False, None
+        ver = self.current_version(target_dir)
+        return (ver is not None, ver)
+
+
 class BinaryManager:
     """
-    外部バイナリ（ffmpeg / ffprobe）の更新、バックアップ、ロールバック、検証を一括管理するマネージャー。
-    yt-dlp は Python パッケージとして実行されるため、ここでは管理しない。
+    外部バイナリ（yt-dlp / ffmpeg / ffprobe）の更新、バックアップ、ロールバック、検証を一括管理するマネージャー。
     """
 
     def __init__(self):
         self.specs: Dict[str, BinarySpec] = {
-            "ffmpeg": FfmpegSpec()
+            "ffmpeg": FfmpegSpec(),
+            "yt-dlp": YtDlpSpec()
         }
         BIN_DIR.mkdir(parents=True, exist_ok=True)
         BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -354,6 +483,14 @@ class BinaryManager:
             if valid:
                 return True
         return bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+
+    def has_ytdlp(self) -> bool:
+        """bin/yt-dlp(.exe) が利用可能か判定する"""
+        spec = self.get_spec("yt-dlp")
+        if (BIN_DIR / spec.files[0]).exists():
+            valid, _ = spec.verify(BIN_DIR)
+            return valid
+        return bool(shutil.which("yt-dlp"))
 
     def get_spec(self, name: str) -> BinarySpec:
         if name not in self.specs:

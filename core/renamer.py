@@ -5,8 +5,8 @@ import json
 import logging
 import subprocess
 from typing import Optional, Dict, Any, Tuple, List
-import yt_dlp
 from core.paths import BIN_DIR
+from core.ytdlp_cli import dump_json, common_extract_args
 
 logger = logging.getLogger(__name__)
 
@@ -369,7 +369,8 @@ class FileRenamer:
         lang: Optional[str] = None,
         bin_dir: Optional[str] = None,
         source_url: Optional[str] = None,
-        cookie_opts: Optional[Dict[str, Any]] = None
+        cookie_opts: Optional[Dict[str, Any]] = None,
+        is_cancelled=None
     ) -> Optional[str]:
         """
         ファイルIDまたは元URLから、指定された言語で最新の動画タイトルを取得する。
@@ -387,44 +388,33 @@ class FileRenamer:
                 if loc_title:
                     return loc_title
 
-        # 2. yt-dlp による汎用メタデータ取得
-        ydl_opts: Dict[str, Any] = {
-            'quiet': True,
-            'no_warnings': True,
-            'skip_download': True,
-            'extract_flat': False,
-        }
-
-        # Cookie オプションの適用
-        if cookie_opts:
-            ydl_opts.update(cookie_opts)
-
+        # 2. yt-dlp CLI による汎用メタデータ取得
+        accept_header = None
         if lang and lang.strip():
-            lang_code = lang.strip()
-            ydl_opts['http_headers'] = {
-                'Accept-Language': build_accept_language_header(lang_code)
-            }
-            if site_type == 'youtube':
-                ydl_opts['extractor_args'] = {
-                    'youtube': {
-                        'lang': [lang_code]
-                    }
-                }
+            accept_header = f"Accept-Language: {build_accept_language_header(lang.strip())}"
 
+        ffmpeg_location = None
         if bin_dir:
             ffmpeg_bin = os.path.join(bin_dir, "ffmpeg.exe") if sys.platform == "win32" else os.path.join(bin_dir, "ffmpeg")
             if os.path.exists(ffmpeg_bin):
-                ydl_opts['ffmpeg_location'] = bin_dir
+                ffmpeg_location = bin_dir
+
+        extra_args = common_extract_args(
+            lang=lang,
+            site_type=site_type,
+            cookie_opts=cookie_opts,
+            ffmpeg_location=ffmpeg_location,
+            accept_language_header=accept_header,
+        )
 
         try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(target_url, download=False)
-                if info:
-                    # 言語付きタイトルやalt_title等の多言語候補を検査
-                    if 'title' in info and info['title']:
-                        return info['title']
-                    elif 'alt_title' in info and info['alt_title']:
-                        return info['alt_title']
+            info = dump_json(target_url, extra_args=extra_args, bin_dir=bin_dir, is_cancelled=is_cancelled)
+            if info:
+                # 言語付きタイトルやalt_title等の多言語候補を検査
+                if 'title' in info and info['title']:
+                    return info['title']
+                elif 'alt_title' in info and info['alt_title']:
+                    return info['alt_title']
         except Exception as e:
             from core.cookie_helper import clean_ansi_codes
             logger.error(f"Failed to fetch title for {target_url} (Site: {site_type}): {clean_ansi_codes(str(e))}")
@@ -467,23 +457,25 @@ class FileRenamer:
         if title:
             set_tag("title", str(title))
 
-        if file_id:
-            fid = str(file_id).strip()
-            if fid:
-                existing_comment = get_tag("comment")
-                parts: List[str] = []
-                working = existing_comment
-                yt_tag = f"yt_id:{fid}"
-                if yt_tag.lower() not in working.lower():
-                    parts.append(yt_tag)
-                if url and url.strip() and url.strip().lower() not in working.lower() and url.strip().lower() not in " ".join(parts).lower():
-                    parts.append(url.strip())
-                if parts:
-                    if existing_comment.strip():
-                        set_tag("comment", f"{existing_comment} | {' | '.join(parts)}")
-                    else:
-                        set_tag("comment", " | ".join(parts))
-        elif url and url.strip():
+        def _is_http_url(value: Optional[str]) -> bool:
+            return bool(value and re.match(r'^https?://', str(value).strip(), re.IGNORECASE))
+
+        fid = str(file_id).strip() if file_id else ""
+        if fid and fid.upper() not in ("NA", "N/A") and is_valid_media_id(fid):
+            existing_comment = get_tag("comment")
+            parts: List[str] = []
+            working = existing_comment
+            yt_tag = f"yt_id:{fid}"
+            if yt_tag.lower() not in working.lower():
+                parts.append(yt_tag)
+            if _is_http_url(url) and url.strip().lower() not in working.lower() and url.strip().lower() not in " ".join(parts).lower():
+                parts.append(url.strip())
+            if parts:
+                if existing_comment.strip():
+                    set_tag("comment", f"{existing_comment} | {' | '.join(parts)}")
+                else:
+                    set_tag("comment", " | ".join(parts))
+        elif _is_http_url(url):
             existing_comment = get_tag("comment")
             clean_url = url.strip()
             if clean_url.lower() not in existing_comment.lower():
@@ -493,10 +485,9 @@ class FileRenamer:
                     set_tag("comment", clean_url)
 
         clean_url = (url or "").strip()
-        if clean_url and re.match(r'^https?://', clean_url, re.IGNORECASE):
+        if _is_http_url(clean_url):
             set_tag("purl", clean_url)
 
-        if clean_url:
             existing_desc = get_tag("description")
             if not existing_desc.strip():
                 set_tag("description", clean_url)

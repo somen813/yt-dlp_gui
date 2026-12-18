@@ -66,7 +66,8 @@ class FetchTitlesWorker(QThread):
                         lang=self.lang,
                         bin_dir=self.bin_dir,
                         source_url=source_url,
-                        cookie_opts=self.cookie_opts
+                        cookie_opts=self.cookie_opts,
+                        is_cancelled=lambda: self._is_cancelled
                     )
                     if self._is_cancelled:
                         break

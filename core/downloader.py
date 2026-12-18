@@ -7,11 +7,18 @@ from datetime import datetime
 from typing import Dict, Any, Optional, List
 
 from PySide6.QtCore import QThread, Signal
-import yt_dlp
 
 from core.paths import BIN_DIR, LOGS_DIR
 from core.cookie_helper import clean_ansi_codes, format_friendly_error
 from core.renamer import FileRenamer, build_accept_language_header, detect_site_from_url_or_id
+from core.ytdlp_cli import (
+    run_cli_process,
+    resolve_ytdlp_command,
+    parse_progress_line,
+    cookie_opts_to_args,
+    YtDlpCancelled,
+    YtDlpCliError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -79,9 +86,6 @@ def build_yt_dlp_opts(
             'add_metadata': True,
         }]
     }
-    if progress_hook:
-        ydl_opts['progress_hooks'] = [progress_hook]
-
     if cookie_opts:
         ydl_opts.update(cookie_opts)
 
@@ -190,10 +194,92 @@ def build_yt_dlp_opts(
                 raise ValueError("終了位置は 0 秒以上を指定してください。")
         if start_sec >= end_sec:
             raise ValueError("開始位置は終了位置より前に指定してください。")
-        ydl_opts['download_ranges'] = yt_dlp.utils.download_range_func(None, [(start_sec, end_sec)])
+        ydl_opts['download_sections'] = (start_sec, end_sec)
         ydl_opts['force_keyframes_at_cuts'] = True
 
     return ydl_opts
+
+
+def opts_to_cli_args(opts: Dict[str, Any]) -> List[str]:
+    """build_yt_dlp_opts() の辞書を yt-dlp CLI 引数リストへ変換する"""
+    args: List[str] = []
+    if opts.get('noplaylist'):
+        args.append('--no-playlist')
+    if opts.get('no_color'):
+        args.append('--no-color')
+    if opts.get('outtmpl'):
+        args += ['-o', str(opts['outtmpl'])]
+    if opts.get('format'):
+        args += ['-f', str(opts['format'])]
+    if opts.get('merge_output_format'):
+        args += ['--merge-output-format', str(opts['merge_output_format'])]
+    if opts.get('concurrent_fragment_downloads'):
+        args += ['--concurrent-fragments', str(int(opts['concurrent_fragment_downloads']))]
+    if opts.get('ffmpeg_location'):
+        args += ['--ffmpeg-location', str(opts['ffmpeg_location'])]
+
+    # Cookie
+    args += cookie_opts_to_args(opts)
+
+    # HTTPヘッダー
+    for key, value in (opts.get('http_headers') or {}).items():
+        args += ['--add-header', f"{key}: {value}"]
+
+    # extractor-args（例: youtube:lang=ja）
+    for extractor, params in (opts.get('extractor_args') or {}).items():
+        parts = []
+        for pk, pv in (params or {}).items():
+            if isinstance(pv, (list, tuple)):
+                parts.extend(f"{pk}={v}" for v in pv)
+            else:
+                parts.append(f"{pk}={pv}")
+        if parts:
+            args += ['--extractor-args', f"{extractor}:" + ";".join(parts)]
+
+    # ポストプロセッサ
+    for pp in opts.get('postprocessors') or []:
+        if not isinstance(pp, dict):
+            continue
+        key = pp.get('key')
+        if key == 'FFmpegMetadata':
+            args.append('--embed-metadata')
+            if pp.get('add_chapters'):
+                args.append('--embed-chapters')
+        elif key == 'FFmpegExtractAudio':
+            args.append('--extract-audio')
+            if pp.get('preferredcodec'):
+                args += ['--audio-format', str(pp['preferredcodec'])]
+            quality = pp.get('preferredquality')
+            if quality:
+                q = str(quality)
+                if q.isdigit() and int(q) > 10:
+                    q = f"{q}K"
+                args += ['--audio-quality', q]
+
+    # 外部ダウンローダ (aria2c)
+    external = opts.get('external_downloader') or {}
+    if isinstance(external, dict) and external.get('http'):
+        downloader_name = os.path.basename(str(external['http'])).rsplit('.', 1)[0]
+        args += ['--external-downloader', str(external['http'])]
+        ed_args = (opts.get('external_downloader_args') or {}).get(downloader_name.lower())
+        if ed_args:
+            args += ['--external-downloader-args', f"{downloader_name}:" + " ".join(str(a) for a in ed_args)]
+
+    # トリミング範囲
+    sections = opts.get('download_sections')
+    if sections:
+        start_sec, end_sec = sections
+        start_str = str(int(start_sec)) if float(start_sec) == int(start_sec) else str(start_sec)
+        if end_sec is None or end_sec == float('inf'):
+            section_str = f"*{start_str}-inf"
+        else:
+            end_str = str(int(end_sec)) if float(end_sec) == int(end_sec) else str(end_sec)
+            section_str = f"*{start_str}-{end_str}"
+        args += ['--download-sections', section_str]
+    if opts.get('force_keyframes_at_cuts'):
+        args.append('--force-keyframes-at-cuts')
+
+    return args
 
 
 def _build_progress_info(d: Dict[str, Any]) -> Dict[str, Any]:
@@ -224,7 +310,6 @@ def _build_progress_info(d: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _resolve_downloaded_file(
-    ydl,
     info: Optional[Dict[str, Any]],
     finished_files: List[str],
     output_dir: str,
@@ -256,33 +341,28 @@ def _resolve_downloaded_file(
         if is_existing_final(path):
             return path
 
-    # フォールバック: prepare_filename から拡張子候補を探索（.mkv フォールバック含む）
-    base_path: Optional[str] = None
-    if isinstance(info, dict) and ydl is not None:
-        try:
-            prepared = ydl.prepare_filename(info)
-            if prepared:
-                base_path = os.path.splitext(prepared)[0]
-        except Exception:
-            base_path = None
-
-    fallback_paths: List[str] = []
-    if base_path:
+    # フォールバック: 出力先で [id] を含む最終ファイル（拡張子候補）を探索する
+    # IDが不明な場合は無関係な既存ファイルを拾わないよう探索しない
+    video_id = str(info.get('id') or '') if isinstance(info, dict) else ''
+    if video_id and video_id.upper() not in ("NA", "N/A") and output_dir and os.path.isdir(output_dir):
         exts: List[str] = []
         for candidate_ext in (
             ext, 'mp4', 'mkv', 'webm', 'm4a', 'mp3', 'wav', 'opus', 'ogg', 'flac', 'aac'
         ):
             if candidate_ext and candidate_ext not in exts:
                 exts.append(candidate_ext)
-        fallback_paths = [f"{base_path}.{candidate_ext}" for candidate_ext in exts]
-        if isinstance(info, dict):
-            orig = info.get('_filename')
-            if isinstance(orig, str):
-                fallback_paths.insert(0, orig)
-
-    for path in fallback_paths:
-        if is_existing_final(path):
-            return path
+        try:
+            names = os.listdir(output_dir)
+        except OSError:
+            names = []
+        for name in names:
+            if f"[{video_id}]" not in name:
+                continue
+            full = os.path.join(output_dir, name)
+            if is_existing_final(full):
+                cand_ext = os.path.splitext(name)[1].lstrip('.').lower()
+                if cand_ext in [e.lower() for e in exts]:
+                    return full
 
     return None
 
@@ -318,33 +398,43 @@ def execute_download(
         return bool(is_cancelled and is_cancelled())
 
     finished_files: List[str] = []
+    collected_info: Dict[str, Any] = {}
 
-    def progress_hook(d: Dict[str, Any]):
+    def on_cli_line(source: str, line: str):
         if cancelled():
-            raise DownloadCancelled("ユーザーによってキャンセルされました。")
-        status = d.get('status')
-        info = _build_progress_info(d)
-        if progress_cb:
-            progress_cb(info)
-        if status == 'finished':
-            fn = d.get('filename')
-            if fn:
-                finished_files.append(fn)
-            emit_log(f"ダウンロード完了: {fn}")
-
-    class CustomLogger:
-        def debug(self, msg):
-            if not str(msg).startswith('[debug] '):
-                emit_log(msg)
-
-        def info(self, msg):
-            emit_log(msg)
-
-        def warning(self, msg):
-            emit_log(f"[警告] {msg}")
-
-        def error(self, msg):
-            emit_log(f"[エラー] {msg}")
+            raise YtDlpCancelled("ユーザーによってキャンセルされました。")
+        text = line.rstrip("\r\n")
+        stripped = text.strip()
+        if stripped.startswith("YTDLP_PROGRESS:"):
+            parsed = parse_progress_line(stripped)
+            if parsed is not None and progress_cb:
+                progress_cb(parsed)
+            return
+        if stripped.startswith("YTDLP_FILE:"):
+            path = stripped[len("YTDLP_FILE:"):].strip()
+            if path:
+                finished_files.append(path)
+            return
+        if stripped.startswith("YTDLP_INFO:"):
+            payload = stripped[len("YTDLP_INFO:"):]
+            parts = payload.split("|", 2)
+            if len(parts) == 3:
+                def _clean(v: str) -> Optional[str]:
+                    value = v.strip()
+                    return None if value in ("", "NA", "N/A") else value
+                collected_info.update({
+                    'id': _clean(parts[0]),
+                    'webpage_url': _clean(parts[1]),
+                    'extractor_key': _clean(parts[2]) or '',
+                })
+            return
+        parsed = parse_progress_line(text)
+        if parsed is not None:
+            if progress_cb:
+                progress_cb(parsed)
+            return
+        if stripped and not stripped.startswith("[debug] "):
+            emit_log(text)
 
     emit_log(f"ダウンロード開始: {url}")
     file_path: Optional[str] = None
@@ -369,67 +459,107 @@ def execute_download(
             lang=lang,
             concurrent_fragments=concurrent_fragments,
             cookie_opts=cookie_opts,
-            progress_hook=progress_hook,
         )
-        opts['logger'] = CustomLogger()
 
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            # 事前の extract_info は行わず、1回の extract_info(download=True) に統一
-            info = ydl.extract_info(url, download=True)
-            if cancelled():
-                return DownloadResult(False, "ダウンロードがキャンセルされました。", cancelled=True)
+        command = resolve_ytdlp_command(bin_path)
+        if command is None:
+            return DownloadResult(
+                False,
+                "エラーが発生しました:\nyt-dlp 実行ファイルが見つかりません。設定の『バイナリ管理』から yt-dlp を取得してください。",
+            )
 
-            video_id = info.get('id') if isinstance(info, dict) else None
-            webpage_url = (info.get('webpage_url') if isinstance(info, dict) else None) or url
-            file_path = _resolve_downloaded_file(ydl, info, finished_files, output_dir, ext, mode)
+        cli_args = opts_to_cli_args(opts)
+        cli_args += [
+            '--newline',
+            '--progress',
+            '--progress-template',
+            'download:YTDLP_PROGRESS:%(progress._percent_str)s|%(progress.speed)s|%(progress.eta)s|%(progress.filename)s',
+            '--print', 'after_move:YTDLP_FILE:%(filepath)s',
+            '--print', 'before_dl:YTDLP_INFO:%(id)s|%(webpage_url)s|%(extractor_key)s',
+            url,
+        ]
 
-            if info and file_path:
-                loc_title = None
-                site_type, _ = detect_site_from_url_or_id(url)
-                extractor_key = str(info.get('extractor_key', '')).lower()
-                is_youtube = (site_type == 'youtube') or ('youtube' in extractor_key)
-                if is_youtube and lang and lang.strip() and video_id:
-                    loc_title = FileRenamer.fetch_youtube_localized_title(
-                        video_id, lang.strip(), cookie_opts=cookie_opts
-                    )
+        result = run_cli_process(
+            command + cli_args,
+            on_line=on_cli_line,
+            is_cancelled=cancelled,
+        )
+        if result.cancelled or cancelled():
+            return DownloadResult(False, "ダウンロードがキャンセルされました。", cancelled=True, file_path=file_path)
+        if result.timed_out:
+            raise YtDlpCliError("ダウンロードがタイムアウトしました。")
+        if result.returncode != 0:
+            detail = (result.stderr_text or "").strip()
+            if not detail:
+                # stdout側に混ざったエラーメッセージ末尾を使う
+                tail_lines = [ln.strip() for ln in result.stdout_lines
+                              if ln.strip() and not ln.strip().startswith("YTDLP_")]
+                detail = "\n".join(tail_lines[-10:])
+            raise YtDlpCliError(detail or f"yt-dlp がエラーコード {result.returncode} で終了しました。")
 
-                metadata_attempted = False
-                if loc_title:
-                    succ_rn, new_p, msg_rn = FileRenamer.rename_file(
-                        file_path=file_path,
-                        new_title=loc_title,
-                        file_id=video_id,
-                        bin_dir=bin_path,
-                        source_url=webpage_url,
-                    )
-                    if succ_rn:
-                        emit_log(f"タイトルの言語反映: {loc_title}")
-                        file_path = new_p
-                        metadata_attempted = True
-                        if "メタデータ更新は失敗" in msg_rn:
-                            emit_log("[警告] メタデータの書き込みに失敗しました。")
-                    else:
-                        emit_log(f"[警告] タイトルの言語反映に失敗しました: {msg_rn}")
+        info: Dict[str, Any] = dict(collected_info)
+        if finished_files:
+            info['filepath'] = finished_files[-1]
 
-                if not metadata_attempted:
-                    succ = FileRenamer.write_metadata_to_file(
-                        file_path=file_path,
-                        file_id=video_id,
-                        url=webpage_url,
-                        title=loc_title,
-                        bin_dir=bin_path,
-                    )
-                    if succ:
-                        emit_log(f"メタデータ書き込み完了 (ID: {video_id}, URL: {webpage_url})")
-                    else:
+        video_id = info.get('id') or None
+        webpage_url = info.get('webpage_url') or url
+        file_path = _resolve_downloaded_file(info, finished_files, output_dir, ext, mode)
+
+        if info and file_path:
+            loc_title = None
+            site_type, _ = detect_site_from_url_or_id(url)
+            extractor_key = str(info.get('extractor_key', '')).lower()
+            is_youtube = (site_type == 'youtube') or ('youtube' in extractor_key)
+            if is_youtube and lang and lang.strip() and video_id:
+                loc_title = FileRenamer.fetch_youtube_localized_title(
+                    video_id, lang.strip(), cookie_opts=cookie_opts
+                )
+
+            metadata_attempted = False
+            if loc_title:
+                succ_rn, new_p, msg_rn = FileRenamer.rename_file(
+                    file_path=file_path,
+                    new_title=loc_title,
+                    file_id=video_id,
+                    bin_dir=bin_path,
+                    source_url=webpage_url,
+                )
+                if succ_rn:
+                    emit_log(f"タイトルの言語反映: {loc_title}")
+                    file_path = new_p
+                    metadata_attempted = True
+                    if "メタデータ更新は失敗" in msg_rn:
                         emit_log("[警告] メタデータの書き込みに失敗しました。")
-            elif info:
-                emit_log("[警告] ダウンロード後の出力ファイルを特定できませんでした。")
+                else:
+                    emit_log(f"[警告] タイトルの言語反映に失敗しました: {msg_rn}")
+
+            if not metadata_attempted:
+                succ = FileRenamer.write_metadata_to_file(
+                    file_path=file_path,
+                    file_id=video_id,
+                    url=webpage_url,
+                    title=loc_title,
+                    bin_dir=bin_path,
+                )
+                if succ:
+                    emit_log(f"メタデータ書き込み完了 (ID: {video_id}, URL: {webpage_url})")
+                else:
+                    emit_log("[警告] メタデータの書き込みに失敗しました。")
+        elif info:
+            emit_log("[警告] ダウンロード後の出力ファイルを特定できませんでした。")
 
         if cancelled():
             return DownloadResult(False, "ダウンロードがキャンセルされました。", cancelled=True)
+        if not file_path:
+            return DownloadResult(
+                False,
+                "エラーが発生しました:\nダウンロードは終了しましたが、出力ファイルを特定できませんでした。",
+                file_path=None,
+            )
         return DownloadResult(True, "ダウンロードが完了しました。", file_path=file_path)
 
+    except YtDlpCancelled:
+        return DownloadResult(False, "ダウンロードがキャンセルされました。", cancelled=True, file_path=file_path)
     except DownloadCancelled:
         return DownloadResult(False, "ダウンロードがキャンセルされました。", cancelled=True, file_path=file_path)
     except Exception as e:

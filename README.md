@@ -23,7 +23,7 @@ Python (PySide6) と `yt-dlp` を使用したポータブル動画・音声ダ�
    - 自動バックアップ世代管理（`bin_versions/` 配下）、SHA-256 チェックサム照合、展開時のパストラバーサル防止。
    - 起動時に ffmpeg/ffprobe 未検出を検知した場合は警告バナーから自動取得を提案。
    - 起動時の自動最新バージョンチェック・通知バナー機能。
-   - ※ `yt-dlp` は Python ライブラリとして動作します（更新は `requirements.txt` / pip で実施）。
+   - `yt-dlp`（単体実行ファイル `bin/yt-dlp.exe`）も同様に確認・更新・ロールバック可能（exe版でも更新可能）。
 5. **Cookie連携によるBot判定回避**:
    - Chrome / Edge / Firefox等の各種ブラウザからのCookie自動取得、または `cookies.txt` ファイル指定、YouTube疎通テスト機能。
    - 単体ダウンロード・一括ダウンロード・タイトル変更のすべてでCookie設定を利用可能。
