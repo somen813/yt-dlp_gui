@@ -1,4 +1,6 @@
 import os
+import sys
+import subprocess
 import urllib.request
 from typing import Dict, Any, Optional
 
@@ -25,32 +27,49 @@ class ParseWorker(QThread):
         self.url = url
         self.lang = lang
         self.cookie_opts = cookie_opts or {}
+        self._is_cancelled = False
+
+    def cancel(self):
+        self._is_cancelled = True
 
     def run(self):
         try:
             metadata = VideoMetadataParser.parse_url(self.url, lang=self.lang, cookie_opts=self.cookie_opts)
+            if self._is_cancelled:
+                return
             self.parsed_signal.emit(metadata)
         except Exception as e:
-            self.error_signal.emit(str(e))
+            if not self._is_cancelled:
+                self.error_signal.emit(str(e))
 
 
 class ThumbnailWorker(QThread):
     """サムネイル画像を取得するスレッド"""
-    loaded_signal = Signal(QPixmap)
+    loaded_signal = Signal(QPixmap, int)  # pixmap, request_id
 
-    def __init__(self, url: str, parent=None):
+    def __init__(self, url: str, request_id: int = 0, parent=None):
         super().__init__(parent)
         self.url = url
+        self.request_id = request_id
+        self._is_cancelled = False
+
+    def cancel(self):
+        self._is_cancelled = True
 
     def run(self):
         try:
+            if self._is_cancelled:
+                return
             req = urllib.request.Request(self.url, headers={'User-Agent': 'Mozilla/5.0'})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 data = resp.read()
+                if self._is_cancelled:
+                    return
                 img = QImage()
                 if img.loadFromData(data):
                     pixmap = QPixmap.fromImage(img)
-                    self.loaded_signal.emit(pixmap)
+                    if not self._is_cancelled:
+                        self.loaded_signal.emit(pixmap, self.request_id)
         except Exception:
             pass
 
@@ -58,6 +77,7 @@ class ThumbnailWorker(QThread):
 class SingleDownloadTab(QWidget):
     """単体ダウンロードタブのUIとロジック"""
     log_signal = Signal(str)
+    action_state_changed = Signal()
 
     def __init__(
         self,
@@ -87,6 +107,9 @@ class SingleDownloadTab(QWidget):
         self._is_downloading: bool = False
         self._parse_request_id: int = 0
         self._parse_workers: list = []
+        self._thumb_workers: list = []
+        self._current_mode: str = "video"
+        self._last_thumb_url: str = ""
 
         self._init_ui()
 
@@ -285,6 +308,11 @@ class SingleDownloadTab(QWidget):
         self.download_btn.clicked.connect(self._start_download)
         exec_layout.addWidget(self.download_btn)
 
+        self.cancel_download_btn = QPushButton("キャンセル")
+        self.cancel_download_btn.setEnabled(False)
+        self.cancel_download_btn.clicked.connect(self._cancel_download)
+        exec_layout.addWidget(self.cancel_download_btn)
+
         self.open_folder_btn = QPushButton("保存先フォルダを開く")
         self.open_folder_btn.clicked.connect(self._open_output_folder)
         exec_layout.addWidget(self.open_folder_btn)
@@ -330,13 +358,22 @@ class SingleDownloadTab(QWidget):
         self.download_btn.setEnabled(False)
         self.open_trim_dialog_btn.setEnabled(False)
         self.clear_trim_btn.setEnabled(False)
+        self.action_state_changed.emit()
+
+        # 進行中の旧解析はキャンセルし、結果は request_id で破棄する
+        for old_worker in list(self._parse_workers):
+            if old_worker.isRunning():
+                old_worker.cancel()
+        for old_thumb in list(self._thumb_workers):
+            if old_thumb.isRunning():
+                old_thumb.cancel()
 
         lang = self.combo_lang.currentData()
         cookie_opts = self.get_cookie_opts()
         self._parse_request_id += 1
         request_id = self._parse_request_id
 
-        worker = ParseWorker(url, lang=lang, cookie_opts=cookie_opts)
+        worker = ParseWorker(url, lang=lang, cookie_opts=cookie_opts, parent=self)
         worker.parsed_signal.connect(lambda md, rid=request_id: self._on_parsed(md, rid))
         worker.error_signal.connect(lambda err, rid=request_id: self._on_parse_error(err, rid))
         worker.finished.connect(lambda w=worker: self._remove_parse_worker(w))
@@ -347,6 +384,12 @@ class SingleDownloadTab(QWidget):
     def _remove_parse_worker(self, worker):
         if worker in self._parse_workers:
             self._parse_workers.remove(worker)
+
+    def _remove_thumb_worker(self, worker):
+        if worker in self._thumb_workers:
+            self._thumb_workers.remove(worker)
+        if self.thumb_worker is worker:
+            self.thumb_worker = None
 
     def _on_parsed(self, metadata: Dict[str, Any], request_id: Optional[int] = None):
         if request_id is not None and request_id != self._parse_request_id:
@@ -368,18 +411,26 @@ class SingleDownloadTab(QWidget):
         self.combo_audio_bitrate.clear()
         self.combo_audio_bitrate.addItems(metadata['audio_options'])
 
-        # サムネイル取得
-        if metadata.get('thumbnail'):
-            self.thumb_worker = ThumbnailWorker(metadata['thumbnail'])
-            self.thumb_worker.loaded_signal.connect(self._on_thumb_loaded)
-            self.thumb_worker.start()
+        # サムネイル取得（request_id が一致する結果のみ反映する）
+        thumb_url = metadata.get('thumbnail') or ""
+        if thumb_url:
+            self._last_thumb_url = thumb_url
+            thumb_worker = ThumbnailWorker(thumb_url, request_id=self._parse_request_id, parent=self)
+            thumb_worker.loaded_signal.connect(self._on_thumb_loaded)
+            thumb_worker.finished.connect(lambda w=thumb_worker: self._remove_thumb_worker(w))
+            self._thumb_workers.append(thumb_worker)
+            self.thumb_worker = thumb_worker
+            thumb_worker.start()
 
         self.open_trim_dialog_btn.setEnabled(True)
         self.download_btn.setEnabled(True)
         self.status_label.setText("解析完了。トリミング設定およびダウンロードが可能です。")
         self.log_signal.emit(f"URL解析成功: {metadata['title']}")
+        self.action_state_changed.emit()
 
-    def _on_thumb_loaded(self, pixmap: QPixmap):
+    def _on_thumb_loaded(self, pixmap: QPixmap, request_id: int = -1):
+        if request_id is not None and request_id != self._parse_request_id:
+            return
         scaled = pixmap.scaled(self.thumb_label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.thumb_label.setPixmap(scaled)
 
@@ -401,6 +452,7 @@ class SingleDownloadTab(QWidget):
         self.status_label.setText(f"解析失敗: {err_msg}")
         QMessageBox.critical(self, "解析エラー", f"URLの解析に失敗しました:\n{err_msg}")
         self.log_signal.emit(f"URL解析失敗: {err_msg}")
+        self.action_state_changed.emit()
 
     # --- 別ウィンドウ（ダイアログ）呼び出し ---
     def _open_trimming_dialog(self):
@@ -441,7 +493,11 @@ class SingleDownloadTab(QWidget):
             self.log_signal.emit("トリミング設定解除")
 
     def _on_mode_changed(self):
-        if self.radio_video.isChecked():
+        mode = "video" if self.radio_video.isChecked() else "audio"
+        if mode == self._current_mode:
+            return
+        self._current_mode = mode
+        if mode == "video":
             self.combo_ext.clear()
             self.combo_ext.addItems(["mp4", "webm"])
             self.combo_quality.setEnabled(True)
@@ -490,6 +546,14 @@ class SingleDownloadTab(QWidget):
             QMessageBox.warning(self, "エラー", "URLを入力してください。")
             return
 
+        if not self.current_metadata:
+            QMessageBox.warning(self, "エラー", "先にURLを解析してください。")
+            return
+
+        if self._parsed_url != url:
+            QMessageBox.warning(self, "エラー", "URLが変更されています。再度URL解析を実行してください。")
+            return
+
         if not out_dir or not os.path.exists(out_dir):
             QMessageBox.warning(self, "エラー", "有効な保存先フォルダを選択してください。")
             return
@@ -501,28 +565,6 @@ class SingleDownloadTab(QWidget):
         self.clear_trim_btn.setEnabled(False)
         self._set_settings_enabled(False)
         self.progress_bar.setValue(0)
-        self.status_label.setText("ダウンロード設定に沿ったURL解析を実行中...")
-        self.log_signal.emit("ダウンロード開始前の事前URL解析を実行中...")
-
-        lang = self.combo_lang.currentData()
-        cookie_opts = self.get_cookie_opts()
-
-        # ダウンロードの前にダウンロード設定に沿ったURL解析を挟む
-        self.parse_worker = ParseWorker(url, lang=lang, cookie_opts=cookie_opts)
-        self.parse_worker.parsed_signal.connect(self._on_pre_download_parsed)
-        self.parse_worker.error_signal.connect(self._on_pre_download_parse_error)
-        self.parse_worker.start()
-
-    def _on_pre_download_parsed(self, metadata: Dict[str, Any]):
-        self.current_metadata = metadata
-        self.title_label.setText(f"タイトル: {metadata['title']}")
-        self.uploader_label.setText(f"チャンネル: {metadata['uploader']}")
-        self.duration_label.setText(f"再生時間: {metadata['duration_str']}")
-        self.log_signal.emit(f"最新設定で解析完了: {metadata['title']}")
-        self._execute_actual_download()
-
-    def _on_pre_download_parse_error(self, err_msg: str):
-        self.log_signal.emit(f"事前URL解析スキップ（現在の設定で続行）: {err_msg}")
         self._execute_actual_download()
 
     def _execute_actual_download(self):
@@ -542,6 +584,7 @@ class SingleDownloadTab(QWidget):
         cookie_opts = self.get_cookie_opts()
 
         self.status_label.setText("ダウンロード準備中...")
+        self.cancel_download_btn.setEnabled(True)
 
         self.download_worker = DownloadWorker(
             url=url,
@@ -563,6 +606,13 @@ class SingleDownloadTab(QWidget):
         self.download_worker.log_signal.connect(self.log_signal.emit)
         self.download_worker.finished_signal.connect(self._on_download_finished)
         self.download_worker.start()
+        self.action_state_changed.emit()
+
+    def _cancel_download(self):
+        if self.download_worker and self.download_worker.isRunning():
+            self.download_worker.cancel()
+            self.cancel_download_btn.setEnabled(False)
+            self.status_label.setText("キャンセル要求を送信中...")
 
     def _on_download_progress(self, info: Dict[str, Any]):
         pct = info.get('percent', 0.0)
@@ -574,6 +624,7 @@ class SingleDownloadTab(QWidget):
 
     def _on_download_finished(self, success: bool, msg: str):
         self._is_downloading = False
+        self.cancel_download_btn.setEnabled(False)
         self.download_btn.setEnabled(True)
         self.parse_btn.setEnabled(True)
         if self.current_metadata:
@@ -587,13 +638,48 @@ class SingleDownloadTab(QWidget):
             self.progress_bar.setValue(100)
             self.status_label.setText("ダウンロード完了！")
             QMessageBox.information(self, "完了", msg)
+        elif "キャンセル" in (msg or ""):
+            self.status_label.setText("ダウンロードを中断しました")
         else:
             self.status_label.setText("ダウンロード失敗")
             QMessageBox.critical(self, "エラー", msg)
+        self.action_state_changed.emit()
+
+    def _has_running_worker(self, worker) -> bool:
+        return worker is not None and worker.isRunning()
+
+    def has_running_workers(self) -> bool:
+        if self._has_running_worker(self.download_worker):
+            return True
+        if any(w.isRunning() for w in self._parse_workers):
+            return True
+        if any(w.isRunning() for w in self._thumb_workers):
+            return True
+        return False
+
+    def shutdown(self):
+        """アプリ終了時に実行中の処理へキャンセルを要求する"""
+        for worker in list(self._parse_workers):
+            if worker.isRunning():
+                worker.cancel()
+        for thumb in list(self._thumb_workers):
+            if thumb.isRunning():
+                thumb.cancel()
+        if self.download_worker and self.download_worker.isRunning():
+            self.download_worker.cancel()
+        self.cancel_download_btn.setEnabled(False)
 
     def _open_output_folder(self):
         folder = self.get_output_folder()
-        if folder and os.path.exists(folder):
-            os.startfile(folder)
-        else:
+        if not folder or not os.path.exists(folder):
             QMessageBox.warning(self, "エラー", "保存先フォルダが存在しません。")
+            return
+        try:
+            if sys.platform == "win32":
+                os.startfile(folder)
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", folder])
+            else:
+                subprocess.Popen(["xdg-open", folder])
+        except Exception as e:
+            QMessageBox.warning(self, "エラー", f"フォルダを開けませんでした:\n{e}")

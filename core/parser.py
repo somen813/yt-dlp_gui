@@ -1,8 +1,36 @@
 import logging
 from typing import Dict, Any, List, Optional, Callable
+from urllib.parse import urlparse
 import yt_dlp
 
 logger = logging.getLogger(__name__)
+
+
+class UrlExpansionCancelled(Exception):
+    """URL 展開処理がユーザーによってキャンセルされたことを示す例外"""
+
+
+def _is_channel_tab_url(url: Optional[str]) -> bool:
+    """チャンネル内のタブ URL（/videos, /shorts 等）かどうかを判定する。
+
+    個別動画の Shorts URL (/shorts/<video_id>) はタブとみなさない。
+    """
+    if not url:
+        return False
+    try:
+        path = urlparse(url).path.rstrip('/')
+    except Exception:
+        return False
+    parts = [p for p in path.split('/') if p]
+    if not parts:
+        return False
+    last = parts[-1].lower()
+    if last in ('videos', 'streams', 'playlists'):
+        return True
+    # /@channel/shorts や /channel/UC.../shorts はタブ、/shorts/<id> は動画
+    if last == 'shorts' and len(parts) >= 2:
+        return True
+    return False
 
 class VideoMetadataParser:
     """yt-dlp を使用して動画のメタデータ（解像度、FPS、音質、サムネイル等）を解析・取得するモジュール"""
@@ -66,7 +94,9 @@ class VideoMetadataParser:
 
             # YouTube の場合のみ公式ローカライズタイトル取得を試みる
             if is_youtube and lang and lang.strip() and info.get('id'):
-                loc_title = FileRenamer.fetch_youtube_localized_title(info['id'], lang.strip())
+                loc_title = FileRenamer.fetch_youtube_localized_title(
+                    info['id'], lang.strip(), cookie_opts=cookie_opts
+                )
                 if loc_title:
                     info['title'] = loc_title
                 
@@ -191,11 +221,17 @@ class VideoMetadataParser:
         }
 
     @staticmethod
-    def _format_duration(seconds: int) -> str:
-        """秒数を hh:mm:ss または mm:ss に整形"""
-        if not seconds:
+    def _format_duration(seconds) -> str:
+        """秒数を hh:mm:ss または mm:ss に整形（float・文字列にも耐性を持たせる）"""
+        if seconds is None or seconds == "":
             return "00:00"
-        m, s = divmod(seconds, 60)
+        try:
+            total = int(round(float(seconds)))
+        except (TypeError, ValueError):
+            return "00:00"
+        if total < 0:
+            total = 0
+        m, s = divmod(total, 60)
         h, m = divmod(m, 60)
         if h > 0:
             return f"{h:02d}:{m:02d}:{s:02d}"
@@ -207,13 +243,20 @@ class VideoMetadataParser:
         custom_ytdlp_path: Optional[str] = None,
         log_callback: Optional[Callable[[str], None]] = None,
         lang: Optional[str] = None,
-        cookie_opts: Optional[Dict[str, Any]] = None
+        cookie_opts: Optional[Dict[str, Any]] = None,
+        is_cancelled: Optional[Callable[[], bool]] = None,
     ) -> List[Dict[str, str]]:
         """
         与えられた URL リストを解析し、プレイリストやチャンネルの場合は内部の全動画（Videos/Shorts問わず）に再帰的に展開して返す。
         戻り値: [{'url': '...', 'title': '...', 'playlist_title': '...', 'type_tag': '...'}, ...]
+        キャンセルされた場合は UrlExpansionCancelled を送出する。
         """
-        from core.cookie_helper import clean_ansi_codes, format_friendly_error
+        from core.cookie_helper import clean_ansi_codes
+        from core.renamer import build_accept_language_header
+
+        def _check_cancel():
+            if is_cancelled and is_cancelled():
+                raise UrlExpansionCancelled("URL 展開がキャンセルされました。")
 
         ydl_opts: Dict[str, Any] = {
             'quiet': True,
@@ -229,7 +272,7 @@ class VideoMetadataParser:
         if lang and lang.strip():
             lang_code = lang.strip()
             ydl_opts['http_headers'] = {
-                'Accept-Language': f'{lang_code},ja;q=0.9,en-US;q=0.8,en;q=0.7'
+                'Accept-Language': build_accept_language_header(lang_code)
             }
             ydl_opts['extractor_args'] = {
                 'youtube': {
@@ -244,12 +287,14 @@ class VideoMetadataParser:
         seen_urls = set()
 
         def _fetch_entries(ydl, target_url: str, depth: int = 0):
+            _check_cancel()
             if depth > 3:
                 return
             if log_callback:
                 log_callback(f"URL解析中: {target_url}")
             try:
                 info = ydl.extract_info(target_url, download=False)
+                _check_cancel()
                 if not info:
                     return
 
@@ -261,11 +306,18 @@ class VideoMetadataParser:
                         log_callback(f"プレイリスト/チャンネル検出: {playlist_title} ({len(entries)}項目)")
 
                     for entry in entries:
+                        _check_cancel()
                         entry_type = entry.get('_type', '')
                         entry_url = entry.get('url') or entry.get('webpage_url')
                         
-                        # サブプレイリスト / タブ（/videos, /shorts 等）の検出
-                        if entry_type in ('playlist', 'multi_video') or (entry.get('entries') is not None) or (entry_url and any(path in entry_url for path in ['/videos', '/shorts', '/streams', '/playlists', 'list='])):
+                        # サブプレイリスト / チャンネルタブ（/videos, /shorts 等）の検出。
+                        # 通常動画 URL に付与された list= パラメータでは再帰しない。
+                        is_sub_container = (
+                            entry_type in ('playlist', 'multi_video')
+                            or entry.get('entries') is not None
+                            or _is_channel_tab_url(entry_url)
+                        )
+                        if is_sub_container:
                             sub_target = entry_url or target_url
                             if sub_target not in seen_urls:
                                 seen_urls.add(sub_target)
@@ -308,7 +360,11 @@ class VideoMetadataParser:
                             'playlist_title': '',
                             'type_tag': type_tag
                         })
+            except UrlExpansionCancelled:
+                raise
             except Exception as e:
+                if is_cancelled and is_cancelled():
+                    raise UrlExpansionCancelled("URL 展開がキャンセルされました。")
                 clean_err = clean_ansi_codes(str(e))
                 logger.warning(f"URL解析エラー ({target_url}): {clean_err}")
                 if log_callback:
@@ -322,8 +378,10 @@ class VideoMetadataParser:
                         'type_tag': ''
                     })
 
+        _check_cancel()
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             for raw_url in urls:
+                _check_cancel()
                 _fetch_entries(ydl, raw_url, depth=0)
 
         return expanded_items

@@ -15,19 +15,26 @@ def seconds_to_hhmmss(seconds: int) -> str:
     return f"{h:02d}:{m:02d}:{s:02d}"
 
 
-def hhmmss_to_seconds(time_str: str) -> int:
-    parts = time_str.strip().split(':')
-    try:
-        parts = [int(p) for p in parts if p.strip()]
-        if len(parts) == 3:
-            return parts[0] * 3600 + parts[1] * 60 + parts[2]
-        elif len(parts) == 2:
-            return parts[0] * 60 + parts[1]
-        elif len(parts) == 1:
-            return parts[0]
-    except Exception:
-        pass
-    return 0
+def hhmmss_to_seconds(time_str: str) -> Optional[int]:
+    """'hh:mm:ss' / 'mm:ss' / 'ss' を秒数へ変換する。不正な入力は None を返す。"""
+    if not time_str or not isinstance(time_str, str):
+        return None
+    raw_parts = time_str.strip().split(':')
+    if not 1 <= len(raw_parts) <= 3:
+        return None
+    parts: list[int] = []
+    for part in raw_parts:
+        token = part.strip()
+        if not token or not token.isdigit():
+            return None
+        parts.append(int(token))
+    if len(parts) > 1 and any(v >= 60 for v in parts[1:]):
+        return None
+    if len(parts) == 3:
+        return parts[0] * 3600 + parts[1] * 60 + parts[2]
+    if len(parts) == 2:
+        return parts[0] * 60 + parts[1]
+    return parts[0]
 
 
 class TrimmingDialog(QDialog):
@@ -199,6 +206,9 @@ class TrimmingDialog(QDialog):
         text = self.trim_start_edit.text().strip()
         if text:
             sec = hhmmss_to_seconds(text)
+            if sec is None:
+                QMessageBox.warning(self, "時刻形式エラー", "開始位置は hh:mm:ss / mm:ss / 秒 の形式で入力してください。")
+                return
             self.video_player.setPosition(sec * 1000)
             if self.audio_url:
                 self.audio_player.setPosition(sec * 1000)
@@ -207,6 +217,9 @@ class TrimmingDialog(QDialog):
         text = self.trim_end_edit.text().strip()
         if text:
             sec = hhmmss_to_seconds(text)
+            if sec is None:
+                QMessageBox.warning(self, "時刻形式エラー", "終了位置は hh:mm:ss / mm:ss / 秒 の形式で入力してください。")
+                return
             self.video_player.setPosition(sec * 1000)
             if self.audio_url:
                 self.audio_player.setPosition(sec * 1000)
@@ -215,13 +228,27 @@ class TrimmingDialog(QDialog):
         self.result_start = self.trim_start_edit.text().strip()
         self.result_end = self.trim_end_edit.text().strip()
 
-        # 簡単なバリデーション
-        if self.result_start and self.result_end:
+        start_sec: Optional[int] = None
+        end_sec: Optional[int] = None
+        if self.result_start:
             start_sec = hhmmss_to_seconds(self.result_start)
-            end_sec = hhmmss_to_seconds(self.result_end)
-            if start_sec >= end_sec:
-                QMessageBox.warning(self, "警告", "開始位置は終了位置より前である必要があります。")
+            if start_sec is None:
+                QMessageBox.warning(
+                    self, "時刻形式エラー",
+                    "開始位置は hh:mm:ss / mm:ss / 秒 の形式で入力してください。"
+                )
                 return
+        if self.result_end:
+            end_sec = hhmmss_to_seconds(self.result_end)
+            if end_sec is None:
+                QMessageBox.warning(
+                    self, "時刻形式エラー",
+                    "終了位置は hh:mm:ss / mm:ss / 秒 の形式で入力してください。"
+                )
+                return
+        if start_sec is not None and end_sec is not None and start_sec >= end_sec:
+            QMessageBox.warning(self, "警告", "開始位置は終了位置より前である必要があります。")
+            return
 
         self._stop_players()
         self.accept()
@@ -230,6 +257,10 @@ class TrimmingDialog(QDialog):
         self.video_player.stop()
         if self.audio_url:
             self.audio_player.stop()
+
+    def reject(self):
+        self._stop_players()
+        super().reject()
 
     def closeEvent(self, event):
         self._stop_players()

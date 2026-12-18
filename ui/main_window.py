@@ -1,4 +1,5 @@
 import os
+import copy
 import json
 import logging
 from typing import Dict, Any, Optional, List, Tuple
@@ -14,8 +15,13 @@ from PySide6.QtWidgets import (
 from core.paths import APP_DIR, BIN_DIR, SETTINGS_PATH, get_app_version
 from core.binary_manager import BinaryManager
 from core.binary_worker import BinaryWorker
-from core.cookie_helper import get_cookie_ydl_opts, test_youtube_connection, clean_ansi_codes
-from core.updater import get_ytdlp_library_version
+from core.cookie_helper import (
+    get_cookie_ydl_opts,
+    test_youtube_connection,
+    clean_ansi_codes,
+    validate_cookie_settings,
+)
+from core.updater import get_ytdlp_library_version, fetch_latest_ytdlp_version, normalize_version
 from ui.single_download_tab import SingleDownloadTab
 from ui.batch_download_tab import BatchDownloadTab
 from ui.rename_tab import RenameTab
@@ -52,7 +58,8 @@ class SettingsDialog(QDialog):
         parent=None
     ):
         super().__init__(parent)
-        self.settings = settings
+        # 編集は作業コピーに対して行い、OK時のみ本体へ反映する
+        self.settings = copy.deepcopy(settings)
         self.binary_manager = binary_manager
         self.is_busy_with_tasks = is_busy_with_tasks_func
         self.test_thread: Optional[CookieTestThread] = None
@@ -270,20 +277,35 @@ class SettingsDialog(QDialog):
         else:
             self.settings["cookie_mode"] = "none"
 
+    def _has_running_workers(self) -> bool:
+        test_running = self.test_thread is not None and self.test_thread.isRunning()
+        return test_running or self.binary_widget.is_busy()
+
     def _run_connection_test(self):
         self._save_cookie_settings()
+        problem = validate_cookie_settings(self.settings)
+        if problem:
+            self.test_result_label.setText(f"✗ {problem}")
+            self.test_result_label.setStyleSheet("color: #ff5252;")
+            QMessageBox.warning(self, "Cookie設定の確認", problem)
+            return
+        if self.test_thread is not None and self.test_thread.isRunning():
+            return
         cookie_opts = get_cookie_ydl_opts(self.settings)
 
         self.test_btn.setEnabled(False)
         self.test_result_label.setText("YouTubeへ接続テスト中...")
         self.test_result_label.setStyleSheet("color: #ffa500;")
 
-        self.test_thread = CookieTestThread(cookie_opts)
+        self.test_thread = CookieTestThread(cookie_opts, parent=self)
         self.test_thread.test_result_signal.connect(self._on_test_result)
+        self.test_thread.finished.connect(self._on_test_thread_finished)
         self.test_thread.start()
 
-    def _on_test_result(self, success: bool, message: str):
+    def _on_test_thread_finished(self):
         self.test_btn.setEnabled(True)
+
+    def _on_test_result(self, success: bool, message: str):
         if success:
             self.test_result_label.setText(f"✓ {message}")
             self.test_result_label.setStyleSheet("color: #4CAF50; font-weight: bold;")
@@ -293,15 +315,42 @@ class SettingsDialog(QDialog):
 
     def showEvent(self, event):
         super().showEvent(event)
-        # タスク実行中ならバイナリ操作ボタンを無効化
+        # タスク実行中ならバイナリ操作ボタンを無効化（表示のたびに再取得はしない）
         is_busy = self.is_busy_with_tasks()
         self.binary_widget.set_controls_enabled(not is_busy)
-        self.binary_widget.refresh_panels()
+
+    def _confirm_close_while_busy(self) -> bool:
+        if not self._has_running_workers():
+            return True
+        QMessageBox.warning(
+            self,
+            "処理実行中",
+            "バイナリ操作または接続テストが実行中です。\n完了してから閉じてください。",
+        )
+        return False
 
     def accept(self):
+        if not self._confirm_close_while_busy():
+            return
         self._save_cookie_settings()
+        problem = validate_cookie_settings(self.settings)
+        if problem:
+            self.tab_widget.setCurrentWidget(self.cookie_tab_widget)
+            QMessageBox.warning(self, "Cookie設定の確認", problem)
+            return
         self._on_bin_config_changed()
         super().accept()
+
+    def reject(self):
+        if not self._confirm_close_while_busy():
+            return
+        super().reject()
+
+    def closeEvent(self, event):
+        if not self._confirm_close_while_busy():
+            event.ignore()
+            return
+        super().closeEvent(event)
 
 
 class StartupCheckWorker(QThread):
@@ -312,18 +361,28 @@ class StartupCheckWorker(QThread):
         super().__init__(parent)
         self.manager = manager
         self.include_prerelease = include_prerelease
+        self._is_cancelled = False
+
+    def cancel(self):
+        self._is_cancelled = True
 
     def run(self):
         results: Dict[str, Any] = {}
-        # yt-dlp は Python ライブラリのため管理対象は ffmpeg のみ
+        # ffmpeg バイナリの最新版確認
         for name in ["ffmpeg"]:
+            if self._is_cancelled:
+                return
             try:
                 cur = self.manager.current_version(name)
                 remotes = self.manager.list_remote(name, include_prerelease=self.include_prerelease)
+                if self._is_cancelled:
+                    return
                 if remotes:
                     latest = remotes[0]
                     tag = latest.get("tag", "").strip()
-                    has_update = (cur is None) or (tag and tag != cur and tag not in cur)
+                    has_update = self.manager.is_update_available(
+                        name, tag, current_version=cur
+                    )
                     results[name] = {
                         "has_update": has_update,
                         "current": cur,
@@ -332,7 +391,25 @@ class StartupCheckWorker(QThread):
                     }
             except Exception as e:
                 logger.warning(f"起動時バージョン確認エラー ({name}): {e}")
-        self.check_finished.emit(results)
+
+        # yt-dlp Python ライブラリの最新版確認
+        if not self._is_cancelled:
+            try:
+                cur_lib = get_ytdlp_library_version()
+                latest_lib = fetch_latest_ytdlp_version()
+                if self._is_cancelled:
+                    return
+                results["yt-dlp"] = {
+                    "has_update": bool(latest_lib) and normalize_version(latest_lib) != normalize_version(cur_lib),
+                    "current": cur_lib,
+                    "latest_tag": latest_lib,
+                    "release": None
+                }
+            except Exception as e:
+                logger.warning(f"起動時バージョン確認エラー (yt-dlp): {e}")
+
+        if not self._is_cancelled:
+            self.check_finished.emit(results)
 
 
 class MainWindow(QMainWindow):
@@ -349,6 +426,7 @@ class MainWindow(QMainWindow):
 
         self._is_binary_updating = False
         self._ffmpeg_worker: Optional[BinaryWorker] = None
+        self.startup_worker: Optional[StartupCheckWorker] = None
         self._init_ui()
         self._apply_dark_theme()
 
@@ -473,7 +551,7 @@ class MainWindow(QMainWindow):
         if not folder or not os.path.exists(folder):
             folder = os.path.expanduser("~/Downloads")
         self.output_folder_input.setText(folder)
-        self.output_folder_input.textChanged.connect(self._on_folder_changed)
+        self.output_folder_input.editingFinished.connect(self._on_folder_edited)
         header_layout.addWidget(self.output_folder_input, stretch=1)
 
         browse_btn = QPushButton("参照...")
@@ -517,6 +595,7 @@ class MainWindow(QMainWindow):
         self.rename_tab.log_signal.connect(self.log)
         self.tab_widget.addTab(self.rename_tab, "タイトル変更")
 
+        self.single_tab.action_state_changed.connect(self._refresh_action_states)
         main_layout.addWidget(self.tab_widget, stretch=1)
 
         # --- 4. ログエリア ---
@@ -527,6 +606,7 @@ class MainWindow(QMainWindow):
         self.log_text = QTextEdit()
         self.log_text.setReadOnly(True)
         self.log_text.setMaximumHeight(120)
+        self.log_text.document().setMaximumBlockCount(2000)
         self.log_text.setStyleSheet("background-color: #1e1e1e; color: #00ff00; font-family: Consolas, monospace;")
         log_layout.addWidget(self.log_text)
 
@@ -537,32 +617,39 @@ class MainWindow(QMainWindow):
         self.log(f"アプリ起動完了 (yt-dlp: {ytdlp_v}, ffmpeg: {ffmpeg_v})")
 
     def is_busy_with_tasks(self) -> bool:
-        """ダウンロード・リネーム・Cookieテスト等の実行中判定"""
-        # 単体ダウンロード
-        if hasattr(self.single_tab, "download_worker") and self.single_tab.download_worker and self.single_tab.download_worker.isRunning():
+        """ダウンロード・リネーム・解析・サムネイル・バイナリ操作等の実行中判定"""
+        if self._is_binary_updating:
             return True
-        # 一括ダウンロード
-        if hasattr(self.batch_tab, "runner_worker") and self.batch_tab.runner_worker and self.batch_tab.runner_worker.isRunning():
-            return True
-        if hasattr(self.batch_tab, "prepare_worker") and self.batch_tab.prepare_worker and self.batch_tab.prepare_worker.isRunning():
-            return True
-        # リネーム
-        if hasattr(self.rename_tab, "fetch_worker") and self.rename_tab.fetch_worker and self.rename_tab.fetch_worker.isRunning():
-            return True
-        if hasattr(self.rename_tab, "rename_worker") and self.rename_tab.rename_worker and self.rename_tab.rename_worker.isRunning():
-            return True
+        for worker in (self._ffmpeg_worker, self.startup_worker):
+            if worker is not None and worker.isRunning():
+                return True
+        for tab in (self.single_tab, self.batch_tab, self.rename_tab):
+            checker = getattr(tab, "has_running_workers", None)
+            if callable(checker) and checker():
+                return True
         return False
+
+    def _refresh_action_states(self):
+        """排他状態に応じて実行系ボタンの有効/無効を再計算する"""
+        blocked_by_binary = self._is_binary_updating or (
+            self._ffmpeg_worker is not None and self._ffmpeg_worker.isRunning()
+        )
+        single_busy = self.single_tab.has_running_workers() or getattr(
+            self.single_tab, "_is_downloading", False
+        )
+        can_download = (
+            not blocked_by_binary
+            and not single_busy
+            and bool(self.single_tab.current_metadata)
+        )
+        self.single_tab.download_btn.setEnabled(can_download)
+        batch_busy = self.batch_tab.has_running_workers()
+        self.batch_tab.start_batch_btn.setEnabled(not blocked_by_binary and not batch_busy)
 
     def on_binary_operation_state_changed(self, is_busy: bool):
         """バイナリ更新中はダウンロード開始等を無効化"""
         self._is_binary_updating = is_busy
-        can_download = (
-            not is_busy
-            and bool(self.single_tab.current_metadata)
-            and not getattr(self.single_tab, "_is_downloading", False)
-        )
-        self.single_tab.download_btn.setEnabled(can_download)
-        self.batch_tab.start_batch_btn.setEnabled(not is_busy)
+        self._refresh_action_states()
         if is_busy:
             self.log("バイナリ更新処理が実行されています。ダウンロード開始は一時的に制限されます。")
 
@@ -597,7 +684,8 @@ class MainWindow(QMainWindow):
         self._ffmpeg_worker.start()
 
     def _on_ffmpeg_install_finished(self, name: str, msg: str):
-        self.on_binary_operation_state_changed(False)
+        self._is_binary_updating = False
+        self._refresh_action_states()
         self.ffmpeg_install_btn.setEnabled(True)
         self.ffmpeg_install_btn.setText("自動取得する")
         self.log(f"[ffmpeg] 完了: {msg}")
@@ -606,13 +694,18 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "完了", f"ffmpeg の取得が完了しました。\n{msg}")
 
     def _on_ffmpeg_install_error(self, name: str, err: str):
-        self.on_binary_operation_state_changed(False)
+        self._is_binary_updating = False
+        self._refresh_action_states()
         self.ffmpeg_install_btn.setEnabled(True)
         self.ffmpeg_install_btn.setText("自動取得する")
         self.log(f"[ffmpeg] エラー: {err}")
+        if "キャンセル" in str(err):
+            return
         QMessageBox.critical(self, "エラー", f"ffmpeg の自動取得に失敗しました:\n\n{err}")
 
     def _check_versions_on_startup(self):
+        if self.startup_worker is not None and self.startup_worker.isRunning():
+            return
         bin_settings = self.settings.get("binaries", {})
         inc_pre = bin_settings.get("include_prerelease", False)
         self.startup_worker = StartupCheckWorker(self.binary_manager, include_prerelease=inc_pre, parent=self)
@@ -642,6 +735,8 @@ class MainWindow(QMainWindow):
         dlg.log_signal.connect(self.log)
         dlg.binary_operation_state_changed.connect(self.on_binary_operation_state_changed)
         if dlg.exec() == QDialog.Accepted:
+            self.settings.clear()
+            self.settings.update(dlg.settings)
             self._save_settings()
 
     def _open_settings_dialog_binary_tab(self):
@@ -668,10 +763,60 @@ class MainWindow(QMainWindow):
         chosen = QFileDialog.getExistingDirectory(self, "保存先フォルダの選択", curr)
         if chosen:
             self.output_folder_input.setText(chosen)
+            self._on_folder_edited()
 
-    def _on_folder_changed(self, text: str):
-        self.settings["last_output_folder"] = text
-        self._save_settings()
+    def _on_folder_edited(self):
+        folder = self.output_folder_input.text().strip()
+        if folder != self.settings.get("last_output_folder"):
+            self.settings["last_output_folder"] = folder
+            self._save_settings()
+
+    def _wait_worker(self, worker, timeout_ms: int = 10000):
+        if worker is None or not worker.isRunning():
+            return
+        if not worker.wait(timeout_ms):
+            logger.warning("終了待機がタイムアウトしたためワーカーを強制停止します")
+            worker.terminate()
+            worker.wait(1000)
+
+    def _shutdown_workers(self):
+        """実行中の全ワーカーへキャンセルを要求し、停止を待機する"""
+        self.single_tab.shutdown()
+        self.batch_tab.shutdown()
+        self.rename_tab.shutdown()
+        if self._ffmpeg_worker is not None and self._ffmpeg_worker.isRunning():
+            self._ffmpeg_worker.cancel()
+        if self.startup_worker is not None and self.startup_worker.isRunning():
+            self.startup_worker.cancel()
+
+        workers = [
+            self._ffmpeg_worker,
+            self.startup_worker,
+            self.single_tab.download_worker,
+            *getattr(self.single_tab, "_parse_workers", []),
+            *getattr(self.single_tab, "_thumb_workers", []),
+            self.batch_tab.prepare_worker,
+            self.batch_tab.runner_worker,
+            self.rename_tab.fetch_worker,
+            self.rename_tab.rename_worker,
+        ]
+        for worker in workers:
+            self._wait_worker(worker)
+
+    def closeEvent(self, event):
+        if self.is_busy_with_tasks():
+            ret = QMessageBox.question(
+                self,
+                "終了確認",
+                "処理が実行中です。\nキャンセルして終了しますか？",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            if ret != QMessageBox.Yes:
+                event.ignore()
+                return
+        self._shutdown_workers()
+        super().closeEvent(event)
 
     def log(self, text: str):
         cleaned = clean_ansi_codes(text).strip()

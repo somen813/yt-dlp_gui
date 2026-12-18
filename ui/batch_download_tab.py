@@ -9,14 +9,16 @@ from PySide6.QtWidgets import (
     QFileDialog
 )
 
-from core.downloader import DownloadWorker
-from core.parser import VideoMetadataParser
+from core.downloader import execute_download
+from core.parser import VideoMetadataParser, UrlExpansionCancelled
 
 
 class BatchPrepareWorker(QThread):
     """入力されたURL群を解析し、プレイリストやチャンネルを全動画リストに展開するワーカー"""
     log_signal = Signal(str)
     prepare_finished_signal = Signal(list)  # list of Dict[str, str]
+    error_signal = Signal(str)
+    cancelled_signal = Signal()
 
     def __init__(self, raw_urls: List[str], bin_dir: str, lang: Optional[str] = None,
                  cookie_opts: Optional[Dict[str, Any]] = None, parent=None):
@@ -31,20 +33,32 @@ class BatchPrepareWorker(QThread):
         self._is_cancelled = True
 
     def run(self):
-        self.log_signal.emit("URLの事前解析を開始します（プレイリスト/チャンネルの動画本数を取得中...）")
-        def log_cb(msg):
-            if not self._is_cancelled:
-                self.log_signal.emit(msg)
+        try:
+            self.log_signal.emit("URLの事前解析を開始します（プレイリスト/チャンネルの動画本数を取得中...）")
+            def log_cb(msg):
+                if not self._is_cancelled:
+                    self.log_signal.emit(msg)
 
-        expanded_items = VideoMetadataParser.expand_urls(
-            urls=self.raw_urls,
-            custom_ytdlp_path=self.bin_dir,
-            log_callback=log_cb,
-            lang=self.lang,
-            cookie_opts=self.cookie_opts
-        )
-        if not self._is_cancelled:
+            expanded_items = VideoMetadataParser.expand_urls(
+                urls=self.raw_urls,
+                custom_ytdlp_path=self.bin_dir,
+                log_callback=log_cb,
+                lang=self.lang,
+                cookie_opts=self.cookie_opts,
+                is_cancelled=lambda: self._is_cancelled,
+            )
+            if self._is_cancelled:
+                self.cancelled_signal.emit()
+                return
             self.prepare_finished_signal.emit(expanded_items)
+        except UrlExpansionCancelled:
+            self.cancelled_signal.emit()
+        except Exception as e:
+            if self._is_cancelled:
+                self.cancelled_signal.emit()
+            else:
+                self.log_signal.emit(f"URL事前解析エラー: {e}")
+                self.error_signal.emit(str(e))
 
 
 class BatchRunnerWorker(QThread):
@@ -52,7 +66,7 @@ class BatchRunnerWorker(QThread):
     url_started_signal = Signal(int, dict)  # index, item
     url_progress_signal = Signal(int, dict)  # index, info
     url_completed_signal = Signal(int, bool, str)  # index, success, msg
-    batch_finished_signal = Signal(int, int)  # total_success, total_failed
+    batch_finished_signal = Signal(int, int, bool)  # total_success, total_failed, cancelled
     log_signal = Signal(str)
 
     def __init__(self, items: List[Dict[str, str]], output_dir: str, mode: str, ext: str,
@@ -71,19 +85,18 @@ class BatchRunnerWorker(QThread):
         self.concurrent_fragments = concurrent_fragments
         self.cookie_opts = cookie_opts or {}
         self._is_cancelled = False
-        self.current_worker: Optional[DownloadWorker] = None
 
     def cancel(self):
         self._is_cancelled = True
-        if self.current_worker:
-            self.current_worker.cancel()
 
     def run(self):
         success_count = 0
         failed_count = 0
+        cancelled = False
 
         for idx, item in enumerate(self.items):
             if self._is_cancelled:
+                cancelled = True
                 self.log_signal.emit("一括ダウンロードがキャンセルのため中断されました。")
                 break
 
@@ -93,49 +106,48 @@ class BatchRunnerWorker(QThread):
             self.url_started_signal.emit(idx, item)
             self.log_signal.emit(f"一括ダウンロード [{idx+1}/{len(self.items)}]: {title} ({url})")
 
-            # 各URLを単体ワーカーで同期処理的に実行
-            worker = DownloadWorker(
-                url=url,
-                output_dir=self.output_dir,
-                mode=self.mode,
-                ext=self.ext,
-                height=self.height,
-                fps=self.fps,
-                audio_bitrate=self.bitrate,
-                bin_dir=self.bin_dir,
-                lang=self.lang,
-                concurrent_fragments=self.concurrent_fragments,
-                cookie_opts=self.cookie_opts
-            )
-            self.current_worker = worker
+            def on_progress(info, current_idx=idx):
+                self.url_progress_signal.emit(current_idx, info)
 
-            current_success = False
-            current_msg = ""
+            def on_log(msg):
+                self.log_signal.emit(msg)
 
-            def on_prog(info):
-                self.url_progress_signal.emit(idx, info)
+            try:
+                result = execute_download(
+                    url=url,
+                    output_dir=self.output_dir,
+                    mode=self.mode,
+                    ext=self.ext,
+                    height=self.height,
+                    fps=self.fps,
+                    audio_bitrate=self.bitrate,
+                    bin_dir=self.bin_dir,
+                    lang=self.lang,
+                    concurrent_fragments=self.concurrent_fragments,
+                    cookie_opts=self.cookie_opts,
+                    progress_cb=on_progress,
+                    log_cb=on_log,
+                    is_cancelled=lambda: self._is_cancelled,
+                )
+            except Exception as e:
+                result_error = f"予期しないエラー: {e}"
+                failed_count += 1
+                self.log_signal.emit(result_error)
+                self.url_completed_signal.emit(idx, False, result_error)
+                continue
 
-            def on_finish(succ, msg):
-                nonlocal current_success, current_msg
-                current_success = succ
-                current_msg = msg
+            if result.cancelled:
+                cancelled = True
+                self.log_signal.emit("一括ダウンロードがキャンセルされたため中断しました。")
+                break
 
-            worker.progress_signal.connect(on_prog, Qt.DirectConnection)
-            worker.log_signal.connect(self.log_signal.emit, Qt.DirectConnection)
-            worker.finished_signal.connect(on_finish, Qt.DirectConnection)
-
-            # BatchRunnerWorker スレッド内で同期的に直接実行
-            worker.run()
-            self.current_worker = None
-
-            if current_success:
+            if result.success:
                 success_count += 1
             else:
                 failed_count += 1
+            self.url_completed_signal.emit(idx, result.success, result.message)
 
-            self.url_completed_signal.emit(idx, current_success, current_msg)
-
-        self.batch_finished_signal.emit(success_count, failed_count)
+        self.batch_finished_signal.emit(success_count, failed_count, bool(cancelled or self._is_cancelled))
 
 
 class BatchDownloadTab(QWidget):
@@ -453,21 +465,36 @@ class BatchDownloadTab(QWidget):
             raw_urls=urls,
             bin_dir=self.get_bin_dir(),
             lang=lang,
-            cookie_opts=self._batch_cookie_opts
+            cookie_opts=self._batch_cookie_opts,
+            parent=self
         )
         self.prepare_worker.prepare_finished_signal.connect(self._on_prepare_finished)
         self.prepare_worker.log_signal.connect(self.log_signal.emit)
+        self.prepare_worker.error_signal.connect(self._on_prepare_error)
+        self.prepare_worker.cancelled_signal.connect(self._on_prepare_cancelled)
         self.prepare_worker.start()
+
+    def _reset_to_idle(self, status_text: str = "待機中"):
+        self.start_batch_btn.setEnabled(True)
+        self.stop_batch_btn.setEnabled(False)
+        self.overall_progress.setRange(0, 100)
+        self.overall_progress.setValue(0)
+        self.status_label.setText(status_text)
+
+    def _on_prepare_error(self, err_msg: str):
+        self._reset_to_idle("URL事前解析エラー")
+        self.log_signal.emit(f"URL事前解析エラー: {err_msg}")
+        QMessageBox.critical(self, "解析エラー", f"URLの事前解析に失敗しました:\n\n{err_msg}")
+
+    def _on_prepare_cancelled(self):
+        self._reset_to_idle("URL事前解析を中断しました")
+        self.log_signal.emit("URL事前解析を中断しました。")
 
     def _on_prepare_finished(self, items: List[Dict[str, str]]):
         self.items = items
         if not items:
             QMessageBox.warning(self, "警告", "解析の結果、対象となる動画が見つかりませんでした。")
-            self.start_batch_btn.setEnabled(True)
-            self.stop_batch_btn.setEnabled(False)
-            self.overall_progress.setRange(0, 100)
-            self.overall_progress.setValue(0)
-            self.status_label.setText("待機中")
+            self._reset_to_idle("待機中")
             return
 
         self.list_widget.clear()
@@ -502,7 +529,8 @@ class BatchDownloadTab(QWidget):
             bin_dir=self.get_bin_dir(),
             lang=lang,
             concurrent_fragments=concurrent_fragments,
-            cookie_opts=self._batch_cookie_opts
+            cookie_opts=self._batch_cookie_opts,
+            parent=self
         )
         self.runner_worker.url_started_signal.connect(self._on_url_started)
         self.runner_worker.url_progress_signal.connect(self._on_url_progress)
@@ -511,10 +539,28 @@ class BatchDownloadTab(QWidget):
         self.runner_worker.log_signal.connect(self.log_signal.emit)
         self.runner_worker.start()
 
-    def _stop_batch(self):
-        if self.prepare_worker:
+    def _has_running_worker(self, worker) -> bool:
+        return worker is not None and worker.isRunning()
+
+    def has_running_workers(self) -> bool:
+        return self._has_running_worker(self.prepare_worker) or self._has_running_worker(self.runner_worker)
+
+    def shutdown(self):
+        """アプリ終了時に実行中の処理へキャンセルを要求する"""
+        if self._has_running_worker(self.prepare_worker):
             self.prepare_worker.cancel()
-        if self.runner_worker:
+        if self._has_running_worker(self.runner_worker):
+            self.runner_worker.cancel()
+
+    def _stop_batch(self):
+        prepare_running = self._has_running_worker(self.prepare_worker)
+        runner_running = self._has_running_worker(self.runner_worker)
+        if not prepare_running and not runner_running:
+            self.stop_batch_btn.setEnabled(False)
+            return
+        if prepare_running:
+            self.prepare_worker.cancel()
+        if runner_running:
             self.runner_worker.cancel()
         self.stop_batch_btn.setEnabled(False)
         self.status_label.setText("中断処理中...")
@@ -548,10 +594,17 @@ class BatchDownloadTab(QWidget):
                 list_item.setForeground(Qt.red)
         self.overall_progress.setValue(idx + 1)
 
-    def _on_batch_finished(self, success_cnt: int, failed_cnt: int):
+    def _on_batch_finished(self, success_cnt: int, failed_cnt: int, cancelled: bool = False):
         self.start_batch_btn.setEnabled(True)
         self.stop_batch_btn.setEnabled(False)
-        
+
+        if cancelled:
+            summary = f"一括ダウンロードを中断しました (成功: {success_cnt}件, 失敗: {failed_cnt}件)"
+            self.status_label.setText(summary)
+            self.log_signal.emit(summary)
+            QMessageBox.information(self, "中断", summary)
+            return
+
         summary = f"一括ダウンロード完了 (成功: {success_cnt}件, 失敗: {failed_cnt}件)"
         self.status_label.setText(summary)
         self.log_signal.emit(summary)

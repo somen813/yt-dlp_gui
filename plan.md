@@ -45,9 +45,12 @@ YtdlpGUI/
 │   ├── yt-dlp.exe
 │   ├── ffmpeg.exe
 │   └── ffprobe.exe
-├── yt-dlp_versions/          # ダウングレード用の過去バイナリ保存
-│   ├── 2024.12.01/yt-dlp.exe
-│   └── 2025.01.15/yt-dlp.exe
+├── bin_versions/             # ダウングレード用の過去バイナリ保存
+│   ├── yt-dlp/
+│   │   ├── 2024.12.01/yt-dlp.exe
+│   │   └── 2025.01.15/yt-dlp.exe
+│   └── ffmpeg/
+│       └── 2024-09-07/ffmpeg.exe, ffprobe.exe
 ├── data/
 │   ├── settings.json         # 最終出力先フォルダ等のアプリ設定
 │   └── logs/

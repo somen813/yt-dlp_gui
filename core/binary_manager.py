@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import time
@@ -21,6 +22,91 @@ logger = logging.getLogger(__name__)
 FFMPEG_RELEASES_API = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases"
 RELEASE_CACHE_FILE = TEMP_DIR / "release_cache.json"
 CACHE_EXPIRY_SECONDS = 3600  # 1時間
+
+INSTALLED_STATE_FILENAME = "installed.json"
+BACKUP_METADATA_FILENAME = "backup.json"
+
+FFMPEG_VERSION_RE = re.compile(r'ffmpeg\s+version\s+(\S+)', re.IGNORECASE)
+DATE_SEPARATED_RE = re.compile(r'(?<!\d)(20\d{2})[-_./](\d{2})[-_./](\d{2})(?!\d)')
+DATE_COMPACT_RE = re.compile(r'(?<!\d)(20\d{2})(\d{2})(\d{2})(?!\d)')
+
+
+def extract_ffmpeg_version(version_output: Optional[str]) -> Optional[str]:
+    """`ffmpeg -version` の出力先頭行からバージョン文字列のみを抽出する。"""
+    if not version_output:
+        return None
+    for line in str(version_output).splitlines():
+        m = FFMPEG_VERSION_RE.search(line)
+        if m:
+            token = m.group(1).strip()
+            if token:
+                return token
+    return None
+
+
+def _extract_date_token(value: Optional[str]) -> Optional[str]:
+    """バージョン/タグ文字列から YYYYMMDD 形式の日付部分を抽出する。"""
+    if not value:
+        return None
+    s = str(value)
+    for match in DATE_SEPARATED_RE.finditer(s):
+        y, mo, d = match.groups()
+        if 1 <= int(mo) <= 12 and 1 <= int(d) <= 31:
+            return f"{y}{mo}{d}"
+    for match in DATE_COMPACT_RE.finditer(s):
+        y, mo, d = match.groups()
+        if 1 <= int(mo) <= 12 and 1 <= int(d) <= 31:
+            return f"{y}{mo}{d}"
+    return None
+
+
+def normalize_binary_version(value: Optional[str]) -> str:
+    """比較用にバージョン文字列を正規化する。"""
+    return (value or "").strip().lstrip("vV").lower()
+
+
+def is_update_available(
+    current_version: Optional[str],
+    latest_tag: Optional[str],
+    installed_info: Optional[Dict[str, Any]] = None
+) -> bool:
+    """現在のバイナリ版と最新リリースタグを比較し、更新が必要かを判定する。"""
+    if not latest_tag or not str(latest_tag).strip():
+        return False
+    tag = str(latest_tag).strip()
+    if not current_version or not str(current_version).strip():
+        return True
+
+    if installed_info:
+        recorded_tag = installed_info.get("release_tag")
+        recorded_ver = installed_info.get("version")
+        same_tag = bool(recorded_tag) and str(recorded_tag).strip() == tag
+        same_ver = (not recorded_ver) or str(recorded_ver).strip() == str(current_version).strip()
+        if same_tag and same_ver:
+            return False
+
+    cur_date = _extract_date_token(current_version)
+    tag_date = _extract_date_token(tag)
+    if cur_date and tag_date:
+        return tag_date > cur_date
+
+    cur_norm = normalize_binary_version(current_version)
+    tag_norm = normalize_binary_version(tag)
+    if cur_norm == tag_norm or tag_norm in cur_norm or cur_norm in tag_norm:
+        return False
+    return True
+
+
+def _safe_dir_name(value: str, max_length: int = 80) -> str:
+    """バックアップフォルダ名として安全な文字列に整形する。"""
+    sanitized = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]', "_", str(value or "")).strip(" .")
+    sanitized = re.sub(r'_+', '_', sanitized)
+    if max_length and len(sanitized) > max_length:
+        sanitized = sanitized[:max_length].rstrip(" ._")
+    reserved = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+    if sanitized.split(".", 1)[0].upper() in reserved:
+        sanitized = f"_{sanitized}"
+    return sanitized or "unknown"
 
 DEFAULT_HEADERS = {
     "User-Agent": f"YtdlpGUI-BinaryManager/{get_app_version()} (compatible; MSIE 9.0; Windows NT 10.0)"
@@ -130,10 +216,10 @@ class FfmpegSpec(BinarySpec):
         try:
             res = _run_subprocess_no_window([str(exe_path), "-version"], timeout=10)
             if res.returncode == 0:
-                first_line = res.stdout.strip().splitlines()[0].strip()
-                if first_line:
-                    # 例: "ffmpeg version 2024-09-07-git-... Copyright (c) 2000-2024" -> 1行目全体またはバージョン名
-                    return first_line
+                # 1行目全体ではなく "ffmpeg version <token>" のバージョン部分のみ返す
+                version_token = extract_ffmpeg_version(res.stdout)
+                if version_token:
+                    return version_token
         except Exception as e:
             logger.warning(f"ffmpeg バージョン確認エラー: {e}")
         return None
@@ -280,32 +366,89 @@ class BinaryManager:
     def list_remote(self, name: str, include_prerelease: bool = False) -> List[Dict[str, Any]]:
         return self.get_spec(name).list_remote(include_prerelease=include_prerelease)
 
+    def _state_dir(self, name: str) -> Path:
+        return BACKUP_DIR / name
+
+    def _installed_state_path(self, name: str) -> Path:
+        return self._state_dir(name) / INSTALLED_STATE_FILENAME
+
+    def get_installed_info(self, name: str) -> Dict[str, Any]:
+        """installed.json に記録された現在のインストール情報を返す。"""
+        path = self._installed_state_path(name)
+        if not path.exists():
+            return {}
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else {}
+        except Exception as e:
+            logger.warning(f"installed.json の読み込みに失敗しました ({path}): {e}")
+            return {}
+
+    def _save_installed_info(self, name: str, info: Dict[str, Any]):
+        state_dir = self._state_dir(name)
+        state_dir.mkdir(parents=True, exist_ok=True)
+        path = self._installed_state_path(name)
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(info, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            logger.warning(f"installed.json の保存に失敗しました ({path}): {e}")
+
+    def is_update_available(
+        self,
+        name: str,
+        latest_tag: Optional[str],
+        current_version: Optional[str] = None
+    ) -> bool:
+        """共通のバージョン比較ロジックで更新可否を判定する。"""
+        cur = current_version if current_version is not None else self.current_version(name)
+        return is_update_available(cur, latest_tag, self.get_installed_info(name))
+
     def list_backups(self, name: str) -> List[str]:
-        """bin_versions/<name>/ 配下の世代一覧を取得（新しい順）"""
-        backup_base = BACKUP_DIR / name
+        """bin_versions/<name>/ 配下の世代一覧を新しい順で取得する。"""
+        backup_base = self._state_dir(name)
         if not backup_base.exists():
             return []
-        versions = []
+        entries: List[Tuple[float, str]] = []
         for p in backup_base.iterdir():
-            if p.is_dir():
-                versions.append(p.name)
-        versions.sort(reverse=True)
-        return versions
+            if not p.is_dir():
+                continue
+            created_ts: Optional[float] = None
+            meta_path = p / BACKUP_METADATA_FILENAME
+            if meta_path.exists():
+                try:
+                    with open(meta_path, "r", encoding="utf-8") as f:
+                        meta = json.load(f)
+                    created_at = meta.get("created_at") if isinstance(meta, dict) else None
+                    if created_at:
+                        created_ts = datetime.fromisoformat(str(created_at)).timestamp()
+                except Exception:
+                    created_ts = None
+            if created_ts is None:
+                try:
+                    created_ts = p.stat().st_mtime
+                except OSError:
+                    created_ts = 0.0
+            entries.append((created_ts, p.name))
+        entries.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        return [v for _, v in entries]
 
     def prune_backups(self, name: str, keep_generations: int = 3):
         """指定世代数を超えたバックアップを削除"""
+        keep = max(1, int(keep_generations))
         versions = self.list_backups(name)
-        if len(versions) > keep_generations:
-            to_remove = versions[keep_generations:]
+        if len(versions) > keep:
+            to_remove = versions[keep:]
             for ver in to_remove:
-                target_dir = BACKUP_DIR / name / ver
+                target_dir = self._state_dir(name) / ver
                 try:
                     shutil.rmtree(target_dir, ignore_errors=True)
                     logger.info(f"古いバックアップを削除しました: {target_dir}")
                 except Exception as e:
                     logger.warning(f"バックアップ削除失敗 ({target_dir}): {e}")
 
-    def backup_current(self, name: str) -> Optional[Path]:
+    def backup_current(self, name: str, release_tag: Optional[str] = None) -> Optional[Path]:
         """
         現行ファイルを bin_versions/<name>/<version>/ にバックアップ。
         バージョン不明時は unknown_<日時> とする。
@@ -320,19 +463,38 @@ class BinaryManager:
         ver = spec.current_version()
         if not ver:
             ver = f"unknown_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        else:
-            # バージョン文字列にフォルダ名として使えない文字がある場合置換
-            ver = "".join(c if c.isalnum() or c in ".-_" else "_" for c in ver).strip()
+        safe_ver = _safe_dir_name(ver)
 
-        dest_dir = BACKUP_DIR / name / ver
+        dest_dir = self._state_dir(name) / safe_ver
         if dest_dir.exists():
             return dest_dir
 
+        if not release_tag:
+            prev_info = self.get_installed_info(name)
+            if prev_info and str(prev_info.get("version", "")).strip() == str(ver).strip():
+                release_tag = prev_info.get("release_tag")
+
         dest_dir.mkdir(parents=True, exist_ok=True)
+        copied_files: List[str] = []
         for f in spec.files:
             src = BIN_DIR / f
             if src.exists():
                 shutil.copy2(src, dest_dir / f)
+                copied_files.append(f)
+
+        # backup.json に作成日時・元バージョン・リリースタグを記録
+        try:
+            meta = {
+                "name": name,
+                "version": ver,
+                "release_tag": release_tag,
+                "created_at": datetime.now().isoformat(timespec="seconds"),
+                "files": copied_files,
+            }
+            with open(dest_dir / BACKUP_METADATA_FILENAME, "w", encoding="utf-8") as f:
+                json.dump(meta, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            logger.warning(f"backup.json の保存に失敗しました ({dest_dir}): {e}")
 
         logger.info(f"{name} の現行版バックアップを作成しました: {dest_dir}")
         return dest_dir
@@ -481,6 +643,13 @@ class BinaryManager:
 
             # 7. 再度バージョンを確認 & prune_backups
             final_ver = spec.current_version()
+            recorded_ver = final_ver or detected_ver or tag
+            self._save_installed_info(name, {
+                "name": name,
+                "version": recorded_ver,
+                "release_tag": tag,
+                "installed_at": datetime.now().isoformat(timespec="seconds"),
+            })
             self.prune_backups(name, keep_generations=keep_generations)
 
             if progress_cb:
@@ -516,8 +685,14 @@ class BinaryManager:
         対象世代を一時領域にコピー → verify → 置換。失敗時は直前の版から復元する。
         """
         spec = self.get_spec(name)
-        backup_src = BACKUP_DIR / name / target_generation
-        if not backup_src.exists():
+        if (
+            not target_generation
+            or Path(target_generation).name != target_generation
+            or target_generation in (".", "..")
+        ):
+            raise FileNotFoundError(f"不正な世代名です: {target_generation}")
+        backup_src = self._state_dir(name) / target_generation
+        if not backup_src.is_dir():
             raise FileNotFoundError(f"指定された世代 '{target_generation}' が見つかりません。")
 
         prev_backup = self.backup_current(name)
@@ -548,6 +723,24 @@ class BinaryManager:
                     raise PermissionError(
                         f"ファイル '{f}' を置換できませんでした。プロセスで使用中の可能性があります。"
                     ) from pe
+
+            # ロールバック後のバージョン情報を recorded state に保存
+            backed_up_tag = None
+            meta_path = backup_src / BACKUP_METADATA_FILENAME
+            if meta_path.exists():
+                try:
+                    with open(meta_path, "r", encoding="utf-8") as f:
+                        meta = json.load(f)
+                    if isinstance(meta, dict):
+                        backed_up_tag = meta.get("release_tag")
+                except Exception:
+                    backed_up_tag = None
+            self._save_installed_info(name, {
+                "name": name,
+                "version": ver or target_generation,
+                "release_tag": backed_up_tag,
+                "installed_at": datetime.now().isoformat(timespec="seconds"),
+            })
 
             return True, f"{name} を世代 '{target_generation}' (バージョン: {ver}) に切り替えました。"
 

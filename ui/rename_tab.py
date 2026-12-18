@@ -10,14 +10,16 @@ from PySide6.QtWidgets import (
     QAbstractItemView
 )
 
-from core.renamer import FileRenamer, sanitize_filename
+from core.renamer import FileRenamer, is_valid_media_id
+
 
 logger = logging.getLogger(__name__)
 
 
 class FetchTitlesWorker(QThread):
     """選択されたファイル群のファイルID検出および最新タイトル取得を行うスレッド"""
-    item_updated_signal = Signal(int, str, str, str, str)  # row, file_id, new_title, status, source_url
+    # row, display_id, actual_file_id, new_title, status, source_url
+    item_updated_signal = Signal(int, str, str, str, str, str)
     log_signal = Signal(str)
     finished_signal = Signal()
 
@@ -34,44 +36,52 @@ class FetchTitlesWorker(QThread):
         self._is_cancelled = True
 
     def run(self):
-        self.log_signal.emit(f"タイトル取得開始 (対象: {len(self.file_paths)}件, 言語: '{self.lang or 'デフォルト'}')")
-        
-        for row, path in enumerate(self.file_paths):
-            if self._is_cancelled:
-                self.log_signal.emit("タイトル取得がキャンセルされました。")
-                break
+        try:
+            self.log_signal.emit(f"タイトル取得開始 (対象: {len(self.file_paths)}件, 言語: '{self.lang or 'デフォルト'}')")
+            for row, path in enumerate(self.file_paths):
+                if self._is_cancelled:
+                    self.log_signal.emit("タイトル取得がキャンセルされました。")
+                    break
 
-            filename = os.path.basename(path)
-            self.item_updated_signal.emit(row, "解析中...", "取得中...", "ID検索中", "")
+                try:
+                    filename = os.path.basename(path)
+                    self.item_updated_signal.emit(row, "解析中...", "", "取得中...", "ID検索中", "")
 
-            file_id, source_url = FileRenamer.extract_source_info(path, bin_dir=self.bin_dir)
-            if not file_id:
-                file_id = FileRenamer.extract_file_id(path, bin_dir=self.bin_dir)
+                    file_id, source_url = FileRenamer.extract_source_info(path, bin_dir=self.bin_dir)
+                    if self._is_cancelled:
+                        break
 
-            if not file_id and not source_url:
-                self.log_signal.emit(f"ファイルID/URLが検出できませんでした: {filename}")
-                self.item_updated_signal.emit(row, "不明", "N/A", "ID検出失敗", "")
-                continue
+                    actual_id = file_id if is_valid_media_id(file_id) else ""
+                    if not actual_id and not source_url:
+                        self.log_signal.emit(f"ファイルID/URLが検出できませんでした: {filename}")
+                        self.item_updated_signal.emit(row, "不明", "", "N/A", "ID検出失敗", "")
+                        continue
 
-            display_id = file_id or (source_url if len(source_url) <= 30 else source_url[:27] + "...")
-            self.item_updated_signal.emit(row, display_id, "タイトル取得中...", "タイトル取得中", source_url or "")
-            self.log_signal.emit(f"ソース情報検出成功 ({filename}) -> ID: {file_id}, URL: {source_url}")
+                    display_id = actual_id or (source_url if len(source_url) <= 30 else source_url[:27] + "...")
+                    self.item_updated_signal.emit(row, display_id, actual_id, "タイトル取得中...", "タイトル取得中", source_url or "")
+                    self.log_signal.emit(f"ソース情報検出成功 ({filename}) -> ID: {actual_id or '-'}, URL: {source_url}")
 
-            new_title = FileRenamer.fetch_title_for_id(
-                file_id=file_id or "",
-                lang=self.lang,
-                bin_dir=self.bin_dir,
-                source_url=source_url,
-                cookie_opts=self.cookie_opts
-            )
-            if new_title:
-                self.log_signal.emit(f"タイトル取得完了 ({display_id}) -> {new_title}")
-                self.item_updated_signal.emit(row, display_id, new_title, "取得完了", source_url or "")
-            else:
-                self.log_signal.emit(f"タイトルの取得に失敗しました: {display_id}")
-                self.item_updated_signal.emit(row, display_id, "取得失敗", "タイトル取得失敗", source_url or "")
-
-        self.finished_signal.emit()
+                    new_title = FileRenamer.fetch_title_for_id(
+                        file_id=actual_id or "",
+                        lang=self.lang,
+                        bin_dir=self.bin_dir,
+                        source_url=source_url,
+                        cookie_opts=self.cookie_opts
+                    )
+                    if self._is_cancelled:
+                        break
+                    if new_title:
+                        self.log_signal.emit(f"タイトル取得完了 ({display_id}) -> {new_title}")
+                        self.item_updated_signal.emit(row, display_id, actual_id, new_title, "取得完了", source_url or "")
+                    else:
+                        self.log_signal.emit(f"タイトルの取得に失敗しました: {display_id}")
+                        self.item_updated_signal.emit(row, display_id, actual_id, "取得失敗", "タイトル取得失敗", source_url or "")
+                except Exception as e:
+                    logger.error(f"Title fetch failed for row {row}: {e}")
+                    self.log_signal.emit(f"タイトル取得エラー ({os.path.basename(path)}): {e}")
+                    self.item_updated_signal.emit(row, "エラー", "", "取得失敗", "エラー", "")
+        finally:
+            self.finished_signal.emit()
 
 
 class RenameExecWorker(QThread):
@@ -149,17 +159,17 @@ class RenameTab(QWidget):
         top_layout = QVBoxLayout(top_box)
 
         btn_layout = QHBoxLayout()
-        add_files_btn = QPushButton("📁 ファイルを追加...")
-        add_files_btn.clicked.connect(self._add_files)
-        btn_layout.addWidget(add_files_btn)
+        self.add_files_btn = QPushButton("📁 ファイルを追加...")
+        self.add_files_btn.clicked.connect(self._add_files)
+        btn_layout.addWidget(self.add_files_btn)
 
-        add_folder_btn = QPushButton("📂 フォルダを追加...")
-        add_folder_btn.clicked.connect(self._add_folder)
-        btn_layout.addWidget(add_folder_btn)
+        self.add_folder_btn = QPushButton("📂 フォルダを追加...")
+        self.add_folder_btn.clicked.connect(self._add_folder)
+        btn_layout.addWidget(self.add_folder_btn)
 
-        clear_btn = QPushButton("🗑️ リストをクリア")
-        clear_btn.clicked.connect(self._clear_list)
-        btn_layout.addWidget(clear_btn)
+        self.clear_btn = QPushButton("🗑️ リストをクリア")
+        self.clear_btn.clicked.connect(self._clear_list)
+        btn_layout.addWidget(self.clear_btn)
 
         btn_layout.addStretch()
         top_layout.addLayout(btn_layout)
@@ -247,7 +257,26 @@ class RenameTab(QWidget):
         self.status_label.setStyleSheet("color: #aaa;")
         layout.addWidget(self.status_label)
 
+    def _has_running_worker(self, worker) -> bool:
+        return worker is not None and worker.isRunning()
+
+    def has_running_workers(self) -> bool:
+        return self._has_running_worker(self.fetch_worker) or self._has_running_worker(self.rename_worker)
+
+    def shutdown(self):
+        if self._has_running_worker(self.fetch_worker):
+            self.fetch_worker.cancel()
+        if self._has_running_worker(self.rename_worker):
+            self.rename_worker.cancel()
+
+    def _set_editing_enabled(self, enabled: bool):
+        self.add_files_btn.setEnabled(enabled)
+        self.add_folder_btn.setEnabled(enabled)
+        self.clear_btn.setEnabled(enabled)
+
     def _add_files(self):
+        if self.has_running_workers():
+            return
         curr_folder = self.get_output_folder()
         files, _ = QFileDialog.getOpenFileNames(
             self,
@@ -262,6 +291,8 @@ class RenameTab(QWidget):
             self._update_table()
 
     def _add_folder(self):
+        if self.has_running_workers():
+            return
         curr_folder = self.get_output_folder()
         folder = QFileDialog.getExistingDirectory(self, "フォルダを選択", curr_folder)
         if folder:
@@ -279,6 +310,8 @@ class RenameTab(QWidget):
             self.log_signal.emit(f"フォルダから {added} 件のメディアファイルを追加しました。")
 
     def _clear_list(self):
+        if self.has_running_workers():
+            return
         self.file_paths.clear()
         self.table.setRowCount(0)
         self.status_label.setText("リストをクリアしました。")
@@ -305,10 +338,13 @@ class RenameTab(QWidget):
         if not self.file_paths:
             QMessageBox.warning(self, "警告", "対象となるファイルが選択されていません。")
             return
+        if self.has_running_workers():
+            return
 
         lang = self.combo_lang.currentData()
         self.fetch_titles_btn.setEnabled(False)
         self.exec_rename_btn.setEnabled(False)
+        self._set_editing_enabled(False)
         self.cancel_btn.setEnabled(True)
 
         self.progress_bar.setRange(0, len(self.file_paths))
@@ -316,21 +352,22 @@ class RenameTab(QWidget):
         self.status_label.setText("タイトル取得中...")
 
         self.fetch_worker = FetchTitlesWorker(
-            file_paths=self.file_paths,
+            file_paths=list(self.file_paths),
             lang=lang,
             bin_dir=self.get_bin_dir(),
-            cookie_opts=self.get_cookie_opts() or {}
+            cookie_opts=self.get_cookie_opts() or {},
+            parent=self
         )
         self.fetch_worker.item_updated_signal.connect(self._on_fetch_item_updated)
         self.fetch_worker.log_signal.connect(self.log_signal.emit)
         self.fetch_worker.finished_signal.connect(self._on_fetch_finished)
         self.fetch_worker.start()
 
-    def _on_fetch_item_updated(self, row: int, file_id: str, new_title: str, status: str, source_url: str = ""):
+    def _on_fetch_item_updated(self, row: int, display_id: str, actual_file_id: str, new_title: str, status: str, source_url: str = ""):
         if row < self.table.rowCount():
-            id_item = QTableWidgetItem(file_id)
-            if source_url:
-                id_item.setData(Qt.UserRole, source_url)
+            id_item = QTableWidgetItem(display_id)
+            id_item.setData(Qt.UserRole, source_url)
+            id_item.setData(Qt.UserRole + 1, actual_file_id if is_valid_media_id(actual_file_id) else "")
             self.table.setItem(row, 1, id_item)
             self.table.setItem(row, 2, QTableWidgetItem(new_title))
             self.table.setItem(row, 3, QTableWidgetItem(status))
@@ -339,27 +376,37 @@ class RenameTab(QWidget):
     def _on_fetch_finished(self):
         self.fetch_titles_btn.setEnabled(True)
         self.exec_rename_btn.setEnabled(True)
+        self._set_editing_enabled(True)
         self.cancel_btn.setEnabled(False)
         self.status_label.setText("タイトル取得完了。確認後「タイトル変更を実行」を押してください。")
         self.log_signal.emit("タイトル検索・取得処理が完了しました。")
 
     def _exec_rename(self):
+        if self.has_running_workers():
+            return
         items_to_rename = []
         for row in range(self.table.rowCount()):
+            if row >= len(self.file_paths):
+                break
             path = self.file_paths[row]
             file_id_item = self.table.item(row, 1)
             title_item = self.table.item(row, 2)
 
-            file_id = file_id_item.text() if file_id_item else ""
-            source_url = file_id_item.data(Qt.UserRole) if file_id_item else None
+            actual_file_id = ""
+            source_url = None
+            if file_id_item:
+                stored_id = file_id_item.data(Qt.UserRole + 1)
+                if is_valid_media_id(stored_id):
+                    actual_file_id = stored_id
+                source_url = file_id_item.data(Qt.UserRole)
             new_title = title_item.text() if title_item else ""
 
-            has_valid_source = (file_id and file_id not in ("-", "不明")) or bool(source_url)
-            if has_valid_source and new_title and new_title not in ("-", "取得失敗", "N/A", "取得中..."):
+            has_valid_source = bool(actual_file_id) or bool(source_url)
+            if has_valid_source and new_title and new_title not in ("-", "取得失敗", "N/A", "取得中...", "タイトル取得中..."):
                 items_to_rename.append({
                     'row': row,
                     'path': path,
-                    'file_id': file_id if file_id not in ("-", "不明") else None,
+                    'file_id': actual_file_id or None,
                     'source_url': source_url,
                     'new_title': new_title
                 })
@@ -379,6 +426,7 @@ class RenameTab(QWidget):
 
         self.fetch_titles_btn.setEnabled(False)
         self.exec_rename_btn.setEnabled(False)
+        self._set_editing_enabled(False)
         self.cancel_btn.setEnabled(True)
 
         self.progress_bar.setRange(0, len(items_to_rename))
@@ -387,7 +435,8 @@ class RenameTab(QWidget):
 
         self.rename_worker = RenameExecWorker(
             items_to_rename=items_to_rename,
-            bin_dir=self.get_bin_dir()
+            bin_dir=self.get_bin_dir(),
+            parent=self
         )
         self.rename_worker.item_renamed_signal.connect(self._on_item_renamed)
         self.rename_worker.log_signal.connect(self.log_signal.emit)
@@ -407,6 +456,7 @@ class RenameTab(QWidget):
     def _on_rename_finished(self, success_count: int, fail_count: int):
         self.fetch_titles_btn.setEnabled(True)
         self.exec_rename_btn.setEnabled(True)
+        self._set_editing_enabled(True)
         self.cancel_btn.setEnabled(False)
         self.status_label.setText(f"リネーム処理完了 (成功: {success_count}件, 失敗: {fail_count}件)")
         QMessageBox.information(self, "完了", f"リネーム処理が完了しました。\n成功: {success_count} 件 / 失敗: {fail_count} 件")
