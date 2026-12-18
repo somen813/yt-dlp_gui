@@ -1,0 +1,16 @@
+{
+  "last_output_folder": "C:/Users/yourname/Downloads",
+  "default_video_ext": "mp4",
+  "default_audio_ext": "mp3",
+  "default_concurrent_fragments": 4,
+  "cookie_mode": "none",
+  "cookie_browser": "Chrome",
+  "cookie_file_path": "",
+  "binaries": {
+    "auto_check_on_startup": true,
+    "ffmpeg_variant": "master-latest-win64-gpl",
+    "keep_generations": 3,
+    "include_prerelease": false
+  },
+  "app_version": "1.3.0"
+}

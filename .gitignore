@@ -1,1 +1,13 @@
-/.venv
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+/build/
+/dist/
+/bin/
+/bin_versions/
+
+/data/tmp/
+/data/logs/
+/data/settings.json
