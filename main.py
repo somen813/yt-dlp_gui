@@ -3,12 +3,14 @@ import os
 import logging
 
 from PySide6.QtWidgets import QApplication
+from core.paths import LOGS_DIR, get_app_version
+from core.updater import migrate_legacy_directories
 from ui.main_window import MainWindow
 
-__version__ = "1.1.0"
+__version__ = get_app_version()
 
 def setup_logging():
-    log_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "logs")
+    log_dir = str(LOGS_DIR)
     os.makedirs(log_dir, exist_ok=True)
     
     logging.basicConfig(
@@ -21,6 +23,7 @@ def setup_logging():
 
 def main():
     setup_logging()
+    migrate_legacy_directories()
     logging.info(f"yt-dlp GUI v{__version__} を起動しています...")
     
     app = QApplication(sys.argv)

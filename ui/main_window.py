@@ -1,85 +1,29 @@
 import os
 import json
-from typing import Dict, Any, Optional
+import logging
+from typing import Dict, Any, Optional, List, Tuple
 
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QTabWidget, QTextEdit, QFileDialog, QMessageBox,
-    QFrame, QDialog, QComboBox, QGroupBox, QSplitter, QRadioButton, QButtonGroup
+    QFrame, QDialog, QComboBox, QGroupBox, QRadioButton, QButtonGroup,
+    QCheckBox, QSpinBox
 )
 
-from core.updater import YtdlpUpdater
+from core.paths import APP_DIR, BIN_DIR, SETTINGS_PATH, get_app_version
+from core.binary_manager import BinaryManager
+from core.binary_worker import BinaryWorker
 from core.cookie_helper import get_cookie_ydl_opts, test_youtube_connection, clean_ansi_codes
+from core.updater import get_ytdlp_library_version
 from ui.single_download_tab import SingleDownloadTab
 from ui.batch_download_tab import BatchDownloadTab
 from ui.rename_tab import RenameTab
+from ui.binary_settings_widget import BinarySettingsWidget
 
+logger = logging.getLogger(__name__)
 
-class VersionCheckThread(QThread):
-    """起動時に非同期で yt-dlp バージョンチェックを行うスレッド"""
-    version_result_signal = Signal(bool, str, str)  # has_update, latest_ver, download_url
-
-    def __init__(self, updater: YtdlpUpdater, parent=None):
-        super().__init__(parent)
-        self.updater = updater
-
-    def run(self):
-        has_update, latest_ver, download_url = self.updater.check_latest_release()
-        self.version_result_signal.emit(has_update, latest_ver, download_url)
-
-
-class VersionManagementDialog(QDialog):
-    """yt-dlp のバージョン管理・ダウングレード用ダイアログ"""
-
-    def __init__(self, updater: YtdlpUpdater, parent=None):
-        super().__init__(parent)
-        self.updater = updater
-        self.setWindowTitle("yt-dlp バージョン管理")
-        self.setMinimumWidth(400)
-        self._init_ui()
-
-    def _init_ui(self):
-        layout = QVBoxLayout(self)
-
-        current_ver = self.updater.get_current_version()
-        layout.addWidget(QLabel(f"<b>現在の yt-dlp バージョン:</b> {current_ver}"))
-
-        group = QGroupBox("保存済み過去バージョン（ダウングレード）")
-        group_layout = QVBoxLayout(group)
-
-        self.combo_versions = QComboBox()
-        saved_vers = self.updater.list_saved_versions()
-        if saved_vers:
-            self.combo_versions.addItems(saved_vers)
-        else:
-            self.combo_versions.addItem("保存済みバージョンなし")
-            self.combo_versions.setEnabled(False)
-
-        group_layout.addWidget(self.combo_versions)
-
-        self.restore_btn = QPushButton("選択したバージョンに戻す")
-        self.restore_btn.setEnabled(bool(saved_vers))
-        self.restore_btn.clicked.connect(self._restore_selected)
-        group_layout.addWidget(self.restore_btn)
-
-        layout.addWidget(group)
-
-        close_btn = QPushButton("閉じる")
-        close_btn.clicked.connect(self.accept)
-        layout.addWidget(close_btn)
-
-    def _restore_selected(self):
-        target = self.combo_versions.currentText()
-        if not target or target == "保存済みバージョンなし":
-            return
-
-        succ, msg = self.updater.restore_version(target)
-        if succ:
-            QMessageBox.information(self, "完了", msg)
-            self.accept()
-        else:
-            QMessageBox.critical(self, "エラー", msg)
+APP_VERSION = get_app_version()
 
 
 class CookieTestThread(QThread):
@@ -95,22 +39,70 @@ class CookieTestThread(QThread):
         self.test_result_signal.emit(succ, msg)
 
 
-class CookieSettingsDialog(QDialog):
-    """YouTube等のBot判定回避用 Cookie設定ダイアログ"""
+class SettingsDialog(QDialog):
+    """一般設定・Cookie設定・バイナリ管理を統合した設定ダイアログ"""
+    log_signal = Signal(str)
+    binary_operation_state_changed = Signal(bool)
 
-    def __init__(self, settings: Dict[str, Any], parent=None):
+    def __init__(
+        self,
+        settings: Dict[str, Any],
+        binary_manager: BinaryManager,
+        is_busy_with_tasks_func,
+        parent=None
+    ):
         super().__init__(parent)
         self.settings = settings
+        self.binary_manager = binary_manager
+        self.is_busy_with_tasks = is_busy_with_tasks_func
         self.test_thread: Optional[CookieTestThread] = None
-        self.setWindowTitle("Cookie設定（YouTube認証・Bot判定回避）")
-        self.setMinimumWidth(500)
+
+        self.setWindowTitle("設定")
+        self.setMinimumWidth(640)
+        self.resize(680, 560)
         self._init_ui()
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(10)
+
+        self.tab_widget = QTabWidget()
+
+        # タブ1: バイナリ管理
+        self.binary_widget = BinarySettingsWidget(
+            manager=self.binary_manager,
+            get_settings_func=lambda: self.settings,
+            parent=self
+        )
+        self.binary_widget.log_signal.connect(self.log_signal)
+        self.binary_widget.operation_state_changed.connect(self.binary_operation_state_changed)
+        self.tab_widget.addTab(self.binary_widget, "バイナリ管理")
+
+        # タブ2: Cookie設定
+        self.cookie_tab_widget = QWidget()
+        self._setup_cookie_tab(self.cookie_tab_widget)
+        self.tab_widget.addTab(self.cookie_tab_widget, "Cookie設定 (YouTube認証)")
+
+        # タブ3: バイナリ詳細設定
+        self.bin_config_widget = QWidget()
+        self._setup_bin_config_tab(self.bin_config_widget)
+        self.tab_widget.addTab(self.bin_config_widget, "バイナリ詳細設定")
+
+        layout.addWidget(self.tab_widget, stretch=1)
+
+        # 閉じるボタン
+        btn_layout = QHBoxLayout()
+        btn_layout.addStretch()
+        self.btn_close = QPushButton("閉じる")
+        self.btn_close.clicked.connect(self.accept)
+        btn_layout.addWidget(self.btn_close)
+        layout.addLayout(btn_layout)
+
+    def _setup_cookie_tab(self, parent_widget: QWidget):
+        layout = QVBoxLayout(parent_widget)
         layout.setSpacing(12)
 
-        # 説明文
         desc_label = QLabel(
             "YouTubeで「Sign in to confirm you’re not a bot」等のBot判定エラーが\n"
             "発生する場合に、ブラウザの認証CookieやCookieファイルを連携して回避します。"
@@ -118,12 +110,10 @@ class CookieSettingsDialog(QDialog):
         desc_label.setStyleSheet("color: #ccc; font-size: 12px;")
         layout.addWidget(desc_label)
 
-        # モード選択グループ
         group = QGroupBox("認証方式")
         group_layout = QVBoxLayout(group)
 
         self.btn_group = QButtonGroup(self)
-
         self.radio_none = QRadioButton("Cookieを使用しない（通常）")
         self.btn_group.addButton(self.radio_none, 0)
         group_layout.addWidget(self.radio_none)
@@ -131,7 +121,7 @@ class CookieSettingsDialog(QDialog):
         # ブラウザから取得
         self.radio_browser = QRadioButton("ブラウザからCookieを自動取得:")
         self.btn_group.addButton(self.radio_browser, 1)
-        
+
         browser_layout = QHBoxLayout()
         browser_layout.setContentsMargins(20, 0, 0, 0)
         browser_layout.addWidget(self.radio_browser)
@@ -148,7 +138,7 @@ class CookieSettingsDialog(QDialog):
         # Cookieファイルから取得
         self.radio_file = QRadioButton("Cookieファイル (.txt) を指定:")
         self.btn_group.addButton(self.radio_file, 2)
-        
+
         file_layout = QHBoxLayout()
         file_layout.setContentsMargins(20, 0, 0, 0)
         file_layout.addWidget(self.radio_file)
@@ -162,7 +152,6 @@ class CookieSettingsDialog(QDialog):
         file_layout.addWidget(browse_btn)
         group_layout.addLayout(file_layout)
 
-        # ヒントラベル
         hint_label = QLabel(
             "※ 最新のChrome/EdgeではOSの暗号化保護により直接取得できない場合があります。\n"
             "   その場合はブラウザ拡張機能（Get cookies.txt LOCALLY 等）で書き出した\n"
@@ -186,11 +175,9 @@ class CookieSettingsDialog(QDialog):
         test_group = QGroupBox("接続テスト")
         test_layout = QVBoxLayout(test_group)
 
-        test_btn_layout = QHBoxLayout()
         self.test_btn = QPushButton("設定をテスト（YouTubeへの接続確認）")
         self.test_btn.clicked.connect(self._run_connection_test)
-        test_btn_layout.addWidget(self.test_btn)
-        test_layout.addLayout(test_btn_layout)
+        test_layout.addWidget(self.test_btn)
 
         self.test_result_label = QLabel("テスト未実行")
         self.test_result_label.setWordWrap(True)
@@ -198,21 +185,70 @@ class CookieSettingsDialog(QDialog):
         test_layout.addWidget(self.test_result_label)
 
         layout.addWidget(test_group)
+        layout.addStretch()
 
-        # 保存・キャンセルボタン
-        btn_layout = QHBoxLayout()
-        btn_layout.addStretch()
+    def _setup_bin_config_tab(self, parent_widget: QWidget):
+        layout = QVBoxLayout(parent_widget)
+        layout.setSpacing(12)
 
-        cancel_btn = QPushButton("キャンセル")
-        cancel_btn.clicked.connect(self.reject)
-        btn_layout.addWidget(cancel_btn)
+        bin_settings = self.settings.get("binaries", {})
 
-        save_btn = QPushButton("設定を保存")
-        save_btn.setStyleSheet("background-color: #007acc; color: white; font-weight: bold; padding: 6px 16px;")
-        save_btn.clicked.connect(self._save_and_close)
-        btn_layout.addWidget(save_btn)
+        group = QGroupBox("更新・ダウンロード設定")
+        g_layout = QVBoxLayout(group)
+        g_layout.setSpacing(10)
 
-        layout.addLayout(btn_layout)
+        # 起動時チェック
+        self.chk_auto_check = QCheckBox("起動時にバイナリの最新版を自動確認する")
+        self.chk_auto_check.setChecked(bin_settings.get("auto_check_on_startup", True))
+        self.chk_auto_check.toggled.connect(self._on_bin_config_changed)
+        g_layout.addWidget(self.chk_auto_check)
+
+        # プレリリースを含めるか
+        self.chk_prerelease = QCheckBox("プレリリース版 (Pre-release) を候補に含める")
+        self.chk_prerelease.setChecked(bin_settings.get("include_prerelease", False))
+        self.chk_prerelease.toggled.connect(self._on_bin_config_changed)
+        g_layout.addWidget(self.chk_prerelease)
+
+        # FFmpeg バリアント
+        var_layout = QHBoxLayout()
+        var_layout.addWidget(QLabel("FFmpeg ビルド種別 (variant):"))
+        self.combo_variant = QComboBox()
+        self.combo_variant.addItems([
+            "master-latest-win64-gpl",
+            "autobuild-latest-win64-gpl",
+            "master-latest-win64-gpl-shared"
+        ])
+        saved_variant = bin_settings.get("ffmpeg_variant", "master-latest-win64-gpl")
+        idx = self.combo_variant.findText(saved_variant)
+        if idx >= 0:
+            self.combo_variant.setCurrentIndex(idx)
+        else:
+            self.combo_variant.setEditText(saved_variant)
+        self.combo_variant.currentTextChanged.connect(self._on_bin_config_changed)
+        var_layout.addWidget(self.combo_variant, stretch=1)
+        g_layout.addLayout(var_layout)
+
+        # 保持世代数
+        keep_layout = QHBoxLayout()
+        keep_layout.addWidget(QLabel("バックアップ保持世代数:"))
+        self.spin_keep_gen = QSpinBox()
+        self.spin_keep_gen.setRange(1, 20)
+        self.spin_keep_gen.setValue(bin_settings.get("keep_generations", 3))
+        self.spin_keep_gen.valueChanged.connect(self._on_bin_config_changed)
+        keep_layout.addWidget(self.spin_keep_gen)
+        keep_layout.addStretch()
+        g_layout.addLayout(keep_layout)
+
+        layout.addWidget(group)
+        layout.addStretch()
+
+    def _on_bin_config_changed(self):
+        if "binaries" not in self.settings:
+            self.settings["binaries"] = {}
+        self.settings["binaries"]["auto_check_on_startup"] = self.chk_auto_check.isChecked()
+        self.settings["binaries"]["include_prerelease"] = self.chk_prerelease.isChecked()
+        self.settings["binaries"]["ffmpeg_variant"] = self.combo_variant.currentText().strip()
+        self.settings["binaries"]["keep_generations"] = self.spin_keep_gen.value()
 
     def _browse_cookie_file(self):
         self.radio_file.setChecked(True)
@@ -222,22 +258,21 @@ class CookieSettingsDialog(QDialog):
         )
         if path:
             self.file_input.setText(path)
+            self._save_cookie_settings()
 
-    def _get_current_dialog_settings(self) -> Dict[str, Any]:
-        temp_settings = dict(self.settings)
+    def _save_cookie_settings(self):
         if self.radio_browser.isChecked():
-            temp_settings["cookie_mode"] = "browser"
-            temp_settings["cookie_browser"] = self.combo_browser.currentText()
+            self.settings["cookie_mode"] = "browser"
+            self.settings["cookie_browser"] = self.combo_browser.currentText()
         elif self.radio_file.isChecked():
-            temp_settings["cookie_mode"] = "file"
-            temp_settings["cookie_file_path"] = self.file_input.text().strip()
+            self.settings["cookie_mode"] = "file"
+            self.settings["cookie_file_path"] = self.file_input.text().strip()
         else:
-            temp_settings["cookie_mode"] = "none"
-        return temp_settings
+            self.settings["cookie_mode"] = "none"
 
     def _run_connection_test(self):
-        temp_settings = self._get_current_dialog_settings()
-        cookie_opts = get_cookie_ydl_opts(temp_settings)
+        self._save_cookie_settings()
+        cookie_opts = get_cookie_ydl_opts(self.settings)
 
         self.test_btn.setEnabled(False)
         self.test_result_label.setText("YouTubeへ接続テスト中...")
@@ -256,13 +291,49 @@ class CookieSettingsDialog(QDialog):
             self.test_result_label.setText(f"✗ {message}")
             self.test_result_label.setStyleSheet("color: #ff5252;")
 
-    def _save_and_close(self):
-        new_settings = self._get_current_dialog_settings()
-        self.settings.update(new_settings)
-        self.accept()
+    def showEvent(self, event):
+        super().showEvent(event)
+        # タスク実行中ならバイナリ操作ボタンを無効化
+        is_busy = self.is_busy_with_tasks()
+        self.binary_widget.set_controls_enabled(not is_busy)
+        self.binary_widget.refresh_panels()
+
+    def accept(self):
+        self._save_cookie_settings()
+        self._on_bin_config_changed()
+        super().accept()
 
 
-APP_VERSION = "1.3.0"
+class StartupCheckWorker(QThread):
+    """起動時に yt-dlp および ffmpeg の最新版を非同期確認するスレッド"""
+    check_finished = Signal(dict)  # {'yt-dlp': (has_update, tag, url), 'ffmpeg': (has_update, tag, url)}
+
+    def __init__(self, manager: BinaryManager, include_prerelease: bool = False, parent=None):
+        super().__init__(parent)
+        self.manager = manager
+        self.include_prerelease = include_prerelease
+
+    def run(self):
+        results: Dict[str, Any] = {}
+        # yt-dlp は Python ライブラリのため管理対象は ffmpeg のみ
+        for name in ["ffmpeg"]:
+            try:
+                cur = self.manager.current_version(name)
+                remotes = self.manager.list_remote(name, include_prerelease=self.include_prerelease)
+                if remotes:
+                    latest = remotes[0]
+                    tag = latest.get("tag", "").strip()
+                    has_update = (cur is None) or (tag and tag != cur and tag not in cur)
+                    results[name] = {
+                        "has_update": has_update,
+                        "current": cur,
+                        "latest_tag": tag,
+                        "release": latest
+                    }
+            except Exception as e:
+                logger.warning(f"起動時バージョン確認エラー ({name}): {e}")
+        self.check_finished.emit(results)
+
 
 class MainWindow(QMainWindow):
     """メインウィンドウ"""
@@ -270,31 +341,27 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"yt-dlp GUI v{APP_VERSION} - 動画＆音声ダウンロード")
-        self.resize(900, 700)
+        self.resize(920, 720)
 
-        self.base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        self.settings_path = os.path.join(self.base_dir, "data", "settings.json")
-        self.updater = YtdlpUpdater(self.base_dir)
-
-        self.latest_download_url = ""
+        self.settings_path = str(SETTINGS_PATH)
+        self.binary_manager = BinaryManager()
         self.settings = self._load_settings()
 
+        self._is_binary_updating = False
+        self._ffmpeg_worker: Optional[BinaryWorker] = None
         self._init_ui()
-
-        # ダークモード風スタイルセット
         self._apply_dark_theme()
 
+        # 起動時 ffmpeg 検出（未検出なら警告バナー＋自動取得を提案）
+        self._check_ffmpeg_on_startup()
+
         # 起動時バージョンチェック
-        self._check_version_async()
+        bin_settings = self.settings.get("binaries", {})
+        if bin_settings.get("auto_check_on_startup", True):
+            self._check_versions_on_startup()
 
     def _load_settings(self) -> Dict[str, Any]:
-        if os.path.exists(self.settings_path):
-            try:
-                with open(self.settings_path, "r", encoding="utf-8") as f:
-                    return json.load(f)
-            except Exception:
-                pass
-        return {
+        settings = {
             "last_output_folder": os.path.expanduser("~/Downloads"),
             "default_video_ext": "mp4",
             "default_audio_ext": "mp3",
@@ -302,16 +369,43 @@ class MainWindow(QMainWindow):
             "default_concurrent_fragments": 4,
             "cookie_mode": "none",
             "cookie_browser": "Chrome",
-            "cookie_file_path": ""
+            "cookie_file_path": "",
+            "binaries": {
+                "auto_check_on_startup": True,
+                "ffmpeg_variant": "master-latest-win64-gpl",
+                "keep_generations": 3,
+                "include_prerelease": False
+            }
         }
+        if os.path.exists(self.settings_path):
+            try:
+                with open(self.settings_path, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                    for k, v in loaded.items():
+                        if k == "binaries" and isinstance(v, dict):
+                            settings["binaries"].update(v)
+                        else:
+                            settings[k] = v
+            except Exception as e:
+                logger.warning(f"設定ファイル読み込みエラー: {e}")
 
-    def _save_settings(self):
+        # アプリバージョンを最新へ移行
+        settings["app_version"] = APP_VERSION
+
+        # 設定ファイルの初期補完保存
+        self._save_settings_data(settings)
+        return settings
+
+    def _save_settings_data(self, data: Dict[str, Any]):
         os.makedirs(os.path.dirname(self.settings_path), exist_ok=True)
         try:
             with open(self.settings_path, "w", encoding="utf-8") as f:
-                json.dump(self.settings, f, ensure_ascii=False, indent=2)
+                json.dump(data, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            self.log(f"設定保存エラー: {e}")
+            logger.error(f"設定保存エラー: {e}")
+
+    def _save_settings(self):
+        self._save_settings_data(self.settings)
 
     def _init_ui(self):
         central_widget = QWidget()
@@ -320,20 +414,20 @@ class MainWindow(QMainWindow):
         main_layout.setContentsMargins(10, 10, 10, 10)
         main_layout.setSpacing(8)
 
-        # --- 1. 通知バナー (yt-dlp アップデート用非モーダルバナー) ---
+        # --- 1. 通知バナー (最新バイナリ利用可能通知) ---
         self.banner = QFrame()
         self.banner.setStyleSheet("background-color: #2b4c7e; border-radius: 4px; padding: 4px;")
         banner_layout = QHBoxLayout(self.banner)
         banner_layout.setContentsMargins(10, 4, 10, 4)
 
-        self.banner_label = QLabel("yt-dlp の新しいバージョンが利用可能です。")
+        self.banner_label = QLabel("新しいバイナリバージョンが利用可能です。")
         self.banner_label.setStyleSheet("color: white; font-weight: bold;")
-        banner_layout.addWidget(self.banner_label)
+        banner_layout.addWidget(self.banner_label, stretch=1)
 
-        self.banner_update_btn = QPushButton("今すぐ更新")
-        self.banner_update_btn.setStyleSheet("background-color: #008cba; color: white; padding: 4px 12px;")
-        self.banner_update_btn.clicked.connect(self._exec_update)
-        banner_layout.addWidget(self.banner_update_btn)
+        self.banner_open_btn = QPushButton("バイナリ管理を開く")
+        self.banner_open_btn.setStyleSheet("background-color: #008cba; color: white; padding: 4px 12px;")
+        self.banner_open_btn.clicked.connect(self._open_settings_dialog_binary_tab)
+        banner_layout.addWidget(self.banner_open_btn)
 
         self.banner_close_btn = QPushButton("✕")
         self.banner_close_btn.setFixedWidth(24)
@@ -343,38 +437,58 @@ class MainWindow(QMainWindow):
         self.banner.setVisible(False)
         main_layout.addWidget(self.banner)
 
-        # --- 2. 上部ヘッダー（保存先フォルダ＆バージョン管理＆Cookie設定） ---
+        # --- 1.5 ffmpeg 未検出警告バナー ---
+        self.ffmpeg_banner = QFrame()
+        self.ffmpeg_banner.setStyleSheet("background-color: #7e4a2b; border-radius: 4px; padding: 4px;")
+        ffmpeg_banner_layout = QHBoxLayout(self.ffmpeg_banner)
+        ffmpeg_banner_layout.setContentsMargins(10, 4, 10, 4)
+
+        self.ffmpeg_banner_label = QLabel(
+            "ffmpeg / ffprobe が見つかりません。動画のマージ・音声変換・トリミング・メタデータ処理に必要です。"
+        )
+        self.ffmpeg_banner_label.setStyleSheet("color: white; font-weight: bold;")
+        self.ffmpeg_banner_label.setWordWrap(True)
+        ffmpeg_banner_layout.addWidget(self.ffmpeg_banner_label, stretch=1)
+
+        self.ffmpeg_install_btn = QPushButton("自動取得する")
+        self.ffmpeg_install_btn.setStyleSheet("background-color: #008cba; color: white; padding: 4px 12px;")
+        self.ffmpeg_install_btn.clicked.connect(self._install_ffmpeg_from_banner)
+        ffmpeg_banner_layout.addWidget(self.ffmpeg_install_btn)
+
+        ffmpeg_close_btn = QPushButton("✕")
+        ffmpeg_close_btn.setFixedWidth(24)
+        ffmpeg_close_btn.clicked.connect(lambda: self.ffmpeg_banner.setVisible(False))
+        ffmpeg_banner_layout.addWidget(ffmpeg_close_btn)
+
+        self.ffmpeg_banner.setVisible(False)
+        main_layout.addWidget(self.ffmpeg_banner)
+
+        # --- 2. 上部ヘッダー（保存先フォルダ＆設定） ---
         header_box = QGroupBox("共通設定")
         header_layout = QHBoxLayout(header_box)
 
         header_layout.addWidget(QLabel("出力先フォルダ:"))
-        
         self.output_folder_input = QLineEdit()
         folder = self.settings.get("last_output_folder", "")
         if not folder or not os.path.exists(folder):
             folder = os.path.expanduser("~/Downloads")
         self.output_folder_input.setText(folder)
         self.output_folder_input.textChanged.connect(self._on_folder_changed)
-        header_layout.addWidget(self.output_folder_input)
+        header_layout.addWidget(self.output_folder_input, stretch=1)
 
         browse_btn = QPushButton("参照...")
         browse_btn.clicked.connect(self._browse_output_folder)
         header_layout.addWidget(browse_btn)
 
-        self.cookie_btn = QPushButton("Cookie設定")
-        self.cookie_btn.clicked.connect(self._open_cookie_settings)
-        self._update_cookie_btn_text()
-        header_layout.addWidget(self.cookie_btn)
-
-        ver_mgr_btn = QPushButton("バージョン管理")
-        ver_mgr_btn.clicked.connect(self._open_version_mgr)
-        header_layout.addWidget(ver_mgr_btn)
+        self.settings_btn = QPushButton("設定 (バイナリ・Cookie)")
+        self.settings_btn.clicked.connect(self._open_settings_dialog)
+        header_layout.addWidget(self.settings_btn)
 
         main_layout.addWidget(header_box)
 
         # --- 3. メインタブエリア ---
         self.tab_widget = QTabWidget()
-        
+
         self.single_tab = SingleDownloadTab(
             get_output_folder_func=self.get_output_folder,
             get_bin_dir_func=self.get_bin_dir,
@@ -405,7 +519,7 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(self.tab_widget, stretch=1)
 
-        # --- 4. ログエリア (折りたたみ可能) ---
+        # --- 4. ログエリア ---
         log_box = QGroupBox("実行ログ")
         log_layout = QVBoxLayout(log_box)
         log_layout.setContentsMargins(6, 6, 6, 6)
@@ -418,36 +532,123 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(log_box)
 
-        self.log(f"アプリ起動完了 (yt-dlpバージョン: {self.updater.get_current_version()})")
+        ytdlp_v = get_ytdlp_library_version()
+        ffmpeg_v = self.binary_manager.current_version("ffmpeg") or "未検出"
+        self.log(f"アプリ起動完了 (yt-dlp: {ytdlp_v}, ffmpeg: {ffmpeg_v})")
+
+    def is_busy_with_tasks(self) -> bool:
+        """ダウンロード・リネーム・Cookieテスト等の実行中判定"""
+        # 単体ダウンロード
+        if hasattr(self.single_tab, "download_worker") and self.single_tab.download_worker and self.single_tab.download_worker.isRunning():
+            return True
+        # 一括ダウンロード
+        if hasattr(self.batch_tab, "runner_worker") and self.batch_tab.runner_worker and self.batch_tab.runner_worker.isRunning():
+            return True
+        if hasattr(self.batch_tab, "prepare_worker") and self.batch_tab.prepare_worker and self.batch_tab.prepare_worker.isRunning():
+            return True
+        # リネーム
+        if hasattr(self.rename_tab, "fetch_worker") and self.rename_tab.fetch_worker and self.rename_tab.fetch_worker.isRunning():
+            return True
+        if hasattr(self.rename_tab, "rename_worker") and self.rename_tab.rename_worker and self.rename_tab.rename_worker.isRunning():
+            return True
+        return False
+
+    def on_binary_operation_state_changed(self, is_busy: bool):
+        """バイナリ更新中はダウンロード開始等を無効化"""
+        self._is_binary_updating = is_busy
+        can_download = (
+            not is_busy
+            and bool(self.single_tab.current_metadata)
+            and not getattr(self.single_tab, "_is_downloading", False)
+        )
+        self.single_tab.download_btn.setEnabled(can_download)
+        self.batch_tab.start_batch_btn.setEnabled(not is_busy)
+        if is_busy:
+            self.log("バイナリ更新処理が実行されています。ダウンロード開始は一時的に制限されます。")
+
+    def _check_ffmpeg_on_startup(self):
+        """起動時に ffmpeg / ffprobe の有無を確認し、無ければ警告バナーを表示する"""
+        if not self.binary_manager.has_ffmpeg():
+            self.ffmpeg_banner.setVisible(True)
+            self.log("警告: ffmpeg / ffprobe が見つかりません。設定または自動取得でインストールしてください。")
+
+    def _install_ffmpeg_from_banner(self):
+        """バナーから ffmpeg / ffprobe を自動取得する"""
+        if self._ffmpeg_worker and self._ffmpeg_worker.isRunning():
+            return
+        bin_settings = self.settings.get("binaries", {})
+        self.ffmpeg_install_btn.setEnabled(False)
+        self.ffmpeg_install_btn.setText("取得中...")
+        self.on_binary_operation_state_changed(True)
+        self.log("ffmpeg / ffprobe の自動取得を開始します...")
+
+        self._ffmpeg_worker = BinaryWorker(
+            manager=self.binary_manager,
+            name="ffmpeg",
+            op="update",
+            variant=bin_settings.get("ffmpeg_variant", "master-latest-win64-gpl"),
+            include_prerelease=bin_settings.get("include_prerelease", False),
+            keep_generations=bin_settings.get("keep_generations", 3),
+            parent=self
+        )
+        self._ffmpeg_worker.progress.connect(lambda pct, msg: self.log(f"[ffmpeg] {msg}"))
+        self._ffmpeg_worker.finished.connect(self._on_ffmpeg_install_finished)
+        self._ffmpeg_worker.error.connect(self._on_ffmpeg_install_error)
+        self._ffmpeg_worker.start()
+
+    def _on_ffmpeg_install_finished(self, name: str, msg: str):
+        self.on_binary_operation_state_changed(False)
+        self.ffmpeg_install_btn.setEnabled(True)
+        self.ffmpeg_install_btn.setText("自動取得する")
+        self.log(f"[ffmpeg] 完了: {msg}")
+        if self.binary_manager.has_ffmpeg():
+            self.ffmpeg_banner.setVisible(False)
+        QMessageBox.information(self, "完了", f"ffmpeg の取得が完了しました。\n{msg}")
+
+    def _on_ffmpeg_install_error(self, name: str, err: str):
+        self.on_binary_operation_state_changed(False)
+        self.ffmpeg_install_btn.setEnabled(True)
+        self.ffmpeg_install_btn.setText("自動取得する")
+        self.log(f"[ffmpeg] エラー: {err}")
+        QMessageBox.critical(self, "エラー", f"ffmpeg の自動取得に失敗しました:\n\n{err}")
+
+    def _check_versions_on_startup(self):
+        bin_settings = self.settings.get("binaries", {})
+        inc_pre = bin_settings.get("include_prerelease", False)
+        self.startup_worker = StartupCheckWorker(self.binary_manager, include_prerelease=inc_pre, parent=self)
+        self.startup_worker.check_finished.connect(self._on_startup_check_finished)
+        self.startup_worker.start()
+
+    def _on_startup_check_finished(self, results: dict):
+        updates = []
+        for name, info in results.items():
+            if info.get("has_update"):
+                latest_tag = info.get("latest_tag")
+                updates.append(f"{name} ({latest_tag})")
+
+        if updates:
+            self.banner_label.setText(f"新しいバージョンが利用可能です: {', '.join(updates)}")
+            self.banner.setVisible(True)
+            self.log(f"最新バイナリ通知: {', '.join(updates)}")
+
+    def _open_settings_dialog(self, initial_tab_index: int = 0):
+        dlg = SettingsDialog(
+            settings=self.settings,
+            binary_manager=self.binary_manager,
+            is_busy_with_tasks_func=self.is_busy_with_tasks,
+            parent=self
+        )
+        dlg.tab_widget.setCurrentIndex(initial_tab_index)
+        dlg.log_signal.connect(self.log)
+        dlg.binary_operation_state_changed.connect(self.on_binary_operation_state_changed)
+        if dlg.exec() == QDialog.Accepted:
+            self._save_settings()
+
+    def _open_settings_dialog_binary_tab(self):
+        self._open_settings_dialog(0)
 
     def get_cookie_opts(self) -> Dict[str, Any]:
         return get_cookie_ydl_opts(self.settings)
-
-    def _update_cookie_btn_text(self):
-        mode = self.settings.get("cookie_mode", "none")
-        if mode == "browser":
-            b = self.settings.get("cookie_browser", "Chrome")
-            self.cookie_btn.setText(f"Cookie設定 ({b})")
-            self.cookie_btn.setStyleSheet("color: #4CAF50; font-weight: bold;")
-        elif mode == "file":
-            self.cookie_btn.setText("Cookie設定 (File)")
-            self.cookie_btn.setStyleSheet("color: #4CAF50; font-weight: bold;")
-        else:
-            self.cookie_btn.setText("Cookie設定")
-            self.cookie_btn.setStyleSheet("")
-
-    def _open_cookie_settings(self):
-        dlg = CookieSettingsDialog(self.settings, self)
-        if dlg.exec() == QDialog.Accepted:
-            self._save_settings()
-            self._update_cookie_btn_text()
-            mode = self.settings.get("cookie_mode", "none")
-            if mode == "browser":
-                self.log(f"Cookie設定更新: ブラウザ ({self.settings.get('cookie_browser')})")
-            elif mode == "file":
-                self.log(f"Cookie設定更新: ファイル ({self.settings.get('cookie_file_path')})")
-            else:
-                self.log("Cookie設定更新: 使用しない")
 
     def get_setting(self, key: str, default: Any = None) -> Any:
         return self.settings.get(key, default)
@@ -460,7 +661,7 @@ class MainWindow(QMainWindow):
         return self.output_folder_input.text().strip()
 
     def get_bin_dir(self) -> str:
-        return self.updater.bin_dir
+        return str(BIN_DIR)
 
     def _browse_output_folder(self):
         curr = self.get_output_folder()
@@ -472,47 +673,11 @@ class MainWindow(QMainWindow):
         self.settings["last_output_folder"] = text
         self._save_settings()
 
-    def _open_version_mgr(self):
-        dlg = VersionManagementDialog(self.updater, self)
-        dlg.exec()
-
-    def _check_version_async(self):
-        self.ver_thread = VersionCheckThread(self.updater)
-        self.ver_thread.version_result_signal.connect(self._on_version_checked)
-        self.ver_thread.start()
-
-    def _on_version_checked(self, has_update: bool, latest_ver: str, download_url: str):
-        if has_update and download_url:
-            self.latest_download_url = download_url
-            self.banner_label.setText(f"新しい yt-dlp バージョン ({latest_ver}) が利用可能です。")
-            self.banner.setVisible(True)
-            self.log(f"yt-dlp のアップデートが検出されました: {latest_ver}")
-
-    def _exec_update(self):
-        if not self.latest_download_url:
-            return
-
-        self.banner_update_btn.setEnabled(False)
-        self.log("yt-dlp のアップデートを開始します...")
-
-        succ, msg = self.updater.update_ytdlp(self.latest_download_url)
-        self.banner.setVisible(False)
-        self.banner_update_btn.setEnabled(True)
-
-        if succ:
-            # クリーニング実行
-            self.updater.cleanup_old_versions(self.settings.get("kept_ytdlp_versions", 5))
-            QMessageBox.information(self, "アップデート完了", msg)
-            self.log(msg)
-        else:
-            QMessageBox.critical(self, "アップデート失敗", msg)
-            self.log(msg)
-
     def log(self, text: str):
-        from core.cookie_helper import clean_ansi_codes
         cleaned = clean_ansi_codes(text).strip()
         if cleaned:
             self.log_text.append(cleaned)
+            logger.info(cleaned)
 
     def _apply_dark_theme(self):
         dark_stylesheet = """
@@ -535,7 +700,7 @@ class MainWindow(QMainWindow):
             padding: 0 5px;
             color: #00adb5;
         }
-        QLineEdit, QComboBox {
+        QLineEdit, QComboBox, QSpinBox {
             background-color: #2a2a2a;
             border: 1px solid #444;
             border-radius: 4px;
@@ -554,6 +719,11 @@ class MainWindow(QMainWindow):
         }
         QPushButton:hover {
             background-color: #4a4a4a;
+        }
+        QPushButton:disabled {
+            background-color: #262626;
+            color: #666;
+            border-color: #333;
         }
         QTabWidget::pane {
             border: 1px solid #333;

@@ -1,0 +1,568 @@
+import os
+import sys
+import json
+import time
+import shutil
+import hashlib
+import zipfile
+import logging
+import subprocess
+import urllib.request
+from abc import ABC, abstractmethod
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Any, List, Optional, Tuple, Callable
+
+from core.paths import APP_DIR, BIN_DIR, BACKUP_DIR, TEMP_DIR, get_app_version
+
+logger = logging.getLogger(__name__)
+
+# リリース取得元URL定数
+FFMPEG_RELEASES_API = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases"
+RELEASE_CACHE_FILE = TEMP_DIR / "release_cache.json"
+CACHE_EXPIRY_SECONDS = 3600  # 1時間
+
+DEFAULT_HEADERS = {
+    "User-Agent": f"YtdlpGUI-BinaryManager/{get_app_version()} (compatible; MSIE 9.0; Windows NT 10.0)"
+}
+
+
+def _run_subprocess_no_window(args: List[str], timeout: int = 10) -> subprocess.CompletedProcess:
+    """CREATE_NO_WINDOW でサブプロセスを呼び出す"""
+    kwargs: Dict[str, Any] = {
+        "capture_output": True,
+        "text": True,
+        "timeout": timeout
+    }
+    if sys.platform == "win32":
+        # subprocess.CREATE_NO_WINDOW (0x08000000)
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    return subprocess.run(args, **kwargs)
+
+
+def _fetch_json_with_cache(url: str, cache_key: str) -> List[Dict[str, Any]]:
+    """
+    GitHub Releases API を呼び出し、1時間キャッシュする。
+    rate limit 等で失敗した場合はキャッシュがあればフォールバック利用する。
+    """
+    TEMP_DIR.mkdir(parents=True, exist_ok=True)
+    cache: Dict[str, Any] = {}
+    if RELEASE_CACHE_FILE.exists():
+        try:
+            with open(RELEASE_CACHE_FILE, "r", encoding="utf-8") as f:
+                cache = json.load(f)
+        except Exception as e:
+            logger.warning(f"リリースキャッシュ読み込みエラー: {e}")
+
+    now = time.time()
+    cached_entry = cache.get(cache_key)
+    if cached_entry:
+        cached_time = cached_entry.get("timestamp", 0)
+        if (now - cached_time) < CACHE_EXPIRY_SECONDS and "data" in cached_entry:
+            return cached_entry["data"]
+
+    req = urllib.request.Request(url, headers=DEFAULT_HEADERS)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode("utf-8"))
+                cache[cache_key] = {"timestamp": now, "data": data}
+                try:
+                    with open(RELEASE_CACHE_FILE, "w", encoding="utf-8") as f:
+                        json.dump(cache, f, ensure_ascii=False, indent=2)
+                except Exception as e:
+                    logger.warning(f"リリースキャッシュ保存エラー: {e}")
+                return data
+    except Exception as e:
+        logger.error(f"GitHub Releases API 取得失敗 ({url}): {e}")
+        if cached_entry and "data" in cached_entry:
+            logger.info("古いキャッシュデータをフォールバックとして使用します")
+            return cached_entry["data"]
+        # API制限やネットワーク不通時の案内を含めて例外送出
+        msg = str(e)
+        if "403" in msg:
+            raise RuntimeError("GitHub API の呼び出し制限(Rate Limit)に達しました。しばらく待ってから再試行してください。") from e
+        raise RuntimeError(f"リリース情報の取得に失敗しました: {e}") from e
+
+    return []
+
+
+class BinarySpec(ABC):
+    """バイナリ仕様（yt-dlp / ffmpeg）の抽象基底クラス"""
+    name: str
+    files: List[str]
+
+    @abstractmethod
+    def current_version(self, target_dir: Optional[Path] = None) -> Optional[str]:
+        """現在インストールされているバージョンを取得する。失敗時 None"""
+        pass
+
+    @abstractmethod
+    def list_remote(self, include_prerelease: bool = False, **kwargs) -> List[Dict[str, Any]]:
+        """リモートで利用可能なリリース一覧 [{'tag': str, 'name': str, 'prerelease': bool, 'assets': ...}] を返す"""
+        pass
+
+    @abstractmethod
+    def get_asset_info(self, release: Dict[str, Any], **kwargs) -> Dict[str, Any]:
+        """リリースからダウンロード対象アセット情報 {'name': str, 'url': str, 'checksum_url': Optional[str]} を特定"""
+        pass
+
+    @abstractmethod
+    def extract(self, download_file: Path, extract_dir: Path) -> List[Path]:
+        """ダウンロードしたファイルを展開・配置し、対象バイナリファイルのパスリストを返す"""
+        pass
+
+    @abstractmethod
+    def verify(self, target_dir: Path) -> Tuple[bool, Optional[str]]:
+        """展開後のディレクトリ内バイナリを起動して検証する。戻り値: (成功フラグ, 検出バージョン)"""
+        pass
+
+
+class FfmpegSpec(BinarySpec):
+    name = "ffmpeg"
+    files = ["ffmpeg.exe", "ffprobe.exe"] if sys.platform == "win32" else ["ffmpeg", "ffprobe"]
+
+    def current_version(self, target_dir: Optional[Path] = None) -> Optional[str]:
+        base_dir = target_dir or BIN_DIR
+        exe_path = base_dir / self.files[0]
+        if not exe_path.exists():
+            return None
+        try:
+            res = _run_subprocess_no_window([str(exe_path), "-version"], timeout=10)
+            if res.returncode == 0:
+                first_line = res.stdout.strip().splitlines()[0].strip()
+                if first_line:
+                    # 例: "ffmpeg version 2024-09-07-git-... Copyright (c) 2000-2024" -> 1行目全体またはバージョン名
+                    return first_line
+        except Exception as e:
+            logger.warning(f"ffmpeg バージョン確認エラー: {e}")
+        return None
+
+    def list_remote(self, include_prerelease: bool = False, **kwargs) -> List[Dict[str, Any]]:
+        releases = _fetch_json_with_cache(FFMPEG_RELEASES_API, "ffmpeg")
+        results = []
+        for r in releases:
+            if not include_prerelease and r.get("prerelease", False):
+                continue
+            tag = r.get("tag_name", "").strip()
+            if not tag:
+                continue
+            results.append({
+                "tag": tag,
+                "name": r.get("name") or tag,
+                "prerelease": r.get("prerelease", False),
+                "published_at": r.get("published_at", ""),
+                "raw": r
+            })
+        return results
+
+    def get_asset_info(self, release: Dict[str, Any], variant: str = "master-latest-win64-gpl", **kwargs) -> Dict[str, Any]:
+        raw = release.get("raw", release)
+        assets = raw.get("assets", [])
+
+        # variant パターンで検索。例: ffmpeg-master-latest-win64-gpl.zip or *win64-gpl.zip
+        target_suffix = f"{variant}.zip" if not variant.endswith(".zip") else variant
+        chosen_asset = None
+        sha256_url = None
+
+        for a in assets:
+            name = a.get("name", "")
+            if name.endswith(target_suffix) or (f"-{variant}" in name and name.endswith(".zip")):
+                chosen_asset = a
+            elif name.endswith(".sha256") and (f"-{variant}" in name or chosen_asset and chosen_asset["name"] in name):
+                sha256_url = a.get("browser_download_url")
+
+        if not chosen_asset:
+            # フォールバック: win64-gpl.zip に一致するもの
+            for a in assets:
+                name = a.get("name", "")
+                if "win64-gpl" in name and name.endswith(".zip"):
+                    chosen_asset = a
+                    break
+
+        if not chosen_asset:
+            raise ValueError(f"ffmpeg のアセット (variant: {variant}) が見つかりませんでした。")
+
+        download_url = chosen_asset.get("browser_download_url", "")
+        if not download_url.startswith("https://github.com/"):
+            raise ValueError(f"不正なダウンロードURLです: {download_url}")
+
+        return {
+            "name": chosen_asset.get("name", ""),
+            "url": download_url,
+            "size": chosen_asset.get("size", 0),
+            "checksum_url": sha256_url
+        }
+
+    def extract(self, download_file: Path, extract_dir: Path) -> List[Path]:
+        """zipファイルからパストラバーサルを防止しつつ ffmpeg.exe と ffprobe.exe のみ固定名で展開"""
+        extract_dir.mkdir(parents=True, exist_ok=True)
+        extracted_paths = []
+
+        if not zipfile.is_zipfile(download_file):
+            raise ValueError("ダウンロードされたファイルが有効な ZIP 形式ではありません。")
+
+        with zipfile.ZipFile(download_file, 'r') as zf:
+            namelist = zf.namelist()
+            for required_file in self.files:
+                matched_member = None
+                for member_name in namelist:
+                    # パストラバーサルチェック
+                    normalized = os.path.normpath(member_name)
+                    if normalized.startswith("..") or os.path.isabs(normalized):
+                        continue
+                    if normalized.endswith(required_file) or os.path.basename(normalized) == required_file:
+                        matched_member = member_name
+                        break
+
+                if not matched_member:
+                    raise ValueError(f"アーカイブ内に必須バイナリ '{required_file}' が見つかりませんでした。")
+
+                dest_file = extract_dir / required_file
+                with zf.open(matched_member) as source, open(dest_file, "wb") as target:
+                    shutil.copyfileobj(source, target)
+
+                if sys.platform != "win32":
+                    dest_file.chmod(0o755)
+                extracted_paths.append(dest_file)
+
+        return extracted_paths
+
+    def verify(self, target_dir: Path) -> Tuple[bool, Optional[str]]:
+        for req in self.files:
+            p = target_dir / req
+            if not p.exists():
+                return False, None
+
+        ver = self.current_version(target_dir)
+        # ffprobe も実行可能か確認
+        probe_path = target_dir / self.files[1]
+        try:
+            res_probe = _run_subprocess_no_window([str(probe_path), "-version"], timeout=10)
+            if res_probe.returncode != 0:
+                return False, None
+        except Exception:
+            return False, None
+
+        return (ver is not None, ver)
+
+
+class BinaryManager:
+    """
+    外部バイナリ（ffmpeg / ffprobe）の更新、バックアップ、ロールバック、検証を一括管理するマネージャー。
+    yt-dlp は Python パッケージとして実行されるため、ここでは管理しない。
+    """
+
+    def __init__(self):
+        self.specs: Dict[str, BinarySpec] = {
+            "ffmpeg": FfmpegSpec()
+        }
+        BIN_DIR.mkdir(parents=True, exist_ok=True)
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+
+    def has_ffmpeg(self) -> bool:
+        """bin/ またはシステム PATH 上に ffmpeg と ffprobe が利用可能か判定する"""
+        spec = self.get_spec("ffmpeg")
+        if all((BIN_DIR / f).exists() for f in spec.files):
+            valid, _ = spec.verify(BIN_DIR)
+            if valid:
+                return True
+        return bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+
+    def get_spec(self, name: str) -> BinarySpec:
+        if name not in self.specs:
+            raise ValueError(f"未対応のバイナリ名: {name}")
+        return self.specs[name]
+
+    def current_version(self, name: str) -> Optional[str]:
+        return self.get_spec(name).current_version()
+
+    def list_remote(self, name: str, include_prerelease: bool = False) -> List[Dict[str, Any]]:
+        return self.get_spec(name).list_remote(include_prerelease=include_prerelease)
+
+    def list_backups(self, name: str) -> List[str]:
+        """bin_versions/<name>/ 配下の世代一覧を取得（新しい順）"""
+        backup_base = BACKUP_DIR / name
+        if not backup_base.exists():
+            return []
+        versions = []
+        for p in backup_base.iterdir():
+            if p.is_dir():
+                versions.append(p.name)
+        versions.sort(reverse=True)
+        return versions
+
+    def prune_backups(self, name: str, keep_generations: int = 3):
+        """指定世代数を超えたバックアップを削除"""
+        versions = self.list_backups(name)
+        if len(versions) > keep_generations:
+            to_remove = versions[keep_generations:]
+            for ver in to_remove:
+                target_dir = BACKUP_DIR / name / ver
+                try:
+                    shutil.rmtree(target_dir, ignore_errors=True)
+                    logger.info(f"古いバックアップを削除しました: {target_dir}")
+                except Exception as e:
+                    logger.warning(f"バックアップ削除失敗 ({target_dir}): {e}")
+
+    def backup_current(self, name: str) -> Optional[Path]:
+        """
+        現行ファイルを bin_versions/<name>/<version>/ にバックアップ。
+        バージョン不明時は unknown_<日時> とする。
+        同名バックアップが既に存在すればスキップ。
+        """
+        spec = self.get_spec(name)
+        # バイナリが一つも存在しなければバックアップ不要
+        has_any = any((BIN_DIR / f).exists() for f in spec.files)
+        if not has_any:
+            return None
+
+        ver = spec.current_version()
+        if not ver:
+            ver = f"unknown_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        else:
+            # バージョン文字列にフォルダ名として使えない文字がある場合置換
+            ver = "".join(c if c.isalnum() or c in ".-_" else "_" for c in ver).strip()
+
+        dest_dir = BACKUP_DIR / name / ver
+        if dest_dir.exists():
+            return dest_dir
+
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        for f in spec.files:
+            src = BIN_DIR / f
+            if src.exists():
+                shutil.copy2(src, dest_dir / f)
+
+        logger.info(f"{name} の現行版バックアップを作成しました: {dest_dir}")
+        return dest_dir
+
+    def _verify_checksum_if_available(self, file_path: Path, checksum_url: Optional[str]):
+        """チェックサムファイルが提供されていれば SHA-256 を照合"""
+        if not checksum_url:
+            return
+        try:
+            req = urllib.request.Request(checksum_url, headers=DEFAULT_HEADERS)
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                content = resp.read().decode("utf-8", errors="ignore")
+            # SHA256 の計算
+            sha256 = hashlib.sha256()
+            with open(file_path, "rb") as f:
+                while chunk := f.read(65536):
+                    sha256.update(chunk)
+            digest = sha256.hexdigest().lower()
+
+            target_filename = file_path.name
+            matched = False
+            for line in content.splitlines():
+                if target_filename in line and digest in line.lower():
+                    matched = True
+                    break
+            if not matched and digest in content.lower():
+                matched = True
+
+            if not matched:
+                raise ValueError(f"チェックサム(SHA-256)の検証に失敗しました。ファイルが破損している可能性があります。")
+            logger.info(f"チェックサム照合成功: {target_filename}")
+        except Exception as e:
+            if "検証に失敗しました" in str(e):
+                raise
+            logger.warning(f"チェックサム確認をスキップしました (取得失敗: {e})")
+
+    def update(
+        self,
+        name: str,
+        release: Optional[Dict[str, Any]] = None,
+        variant: str = "master-latest-win64-gpl",
+        include_prerelease: bool = False,
+        keep_generations: int = 3,
+        progress_cb: Optional[Callable[[int, str], None]] = None,
+        is_cancelled: Optional[Callable[[], bool]] = None
+    ) -> Tuple[bool, str]:
+        """
+        更新手順:
+        1. 対象リリースを決定 (未指定なら最新)
+        2. 現行ファイルをバックアップ
+        3. TEMP_DIR にダウンロード
+        4. extract (パストラバーサル防止)
+        5. 一時領域で verify
+        6. os.replace で bin/ を置換
+        7. 再度バージョン確認 & prune_backups
+        8. 一時領域クリーンアップ
+        失敗時はバックアップから復元。
+        """
+        spec = self.get_spec(name)
+        backup_path: Optional[Path] = None
+        work_tmp = TEMP_DIR / f"work_{name}_{int(time.time())}"
+
+        try:
+            # 1. 対象リリースを決定
+            if not release:
+                remotes = spec.list_remote(include_prerelease=include_prerelease)
+                if not remotes:
+                    raise RuntimeError(f"{name} のリリースが見つかりませんでした。")
+                release = remotes[0]
+
+            tag = release.get("tag", "最新版")
+            if progress_cb:
+                progress_cb(5, f"{name} ({tag}) のダウンロード準備中...")
+
+            asset_info = spec.get_asset_info(release, variant=variant)
+            download_url = asset_info["url"]
+            asset_name = asset_info["name"]
+
+            # 2. 現行ファイルをバックアップ
+            backup_path = self.backup_current(name)
+
+            if is_cancelled and is_cancelled():
+                raise RuntimeError("処理がキャンセルされました。")
+
+            # 3. TEMP_DIR にダウンロード
+            work_tmp.mkdir(parents=True, exist_ok=True)
+            download_dest = work_tmp / asset_name
+
+            if progress_cb:
+                progress_cb(10, f"{name} をダウンロード中...")
+
+            req = urllib.request.Request(download_url, headers=DEFAULT_HEADERS)
+            with urllib.request.urlopen(req, timeout=30) as resp, open(download_dest, "wb") as f_out:
+                total_size = int(resp.headers.get("content-length", 0))
+                downloaded = 0
+                block_size = 65536
+                while True:
+                    if is_cancelled and is_cancelled():
+                        raise RuntimeError("ダウンロードがキャンセルされました。")
+                    buf = resp.read(block_size)
+                    if not buf:
+                        break
+                    f_out.write(buf)
+                    downloaded += len(buf)
+                    if total_size > 0 and progress_cb:
+                        pct = 10 + int((downloaded / total_size) * 60)
+                        progress_cb(pct, f"ダウンロード中 ({int(downloaded / 1024 / 1024)}MB / {int(total_size / 1024 / 1024)}MB)...")
+
+            # チェックサム照合
+            self._verify_checksum_if_available(download_dest, asset_info.get("checksum_url"))
+
+            if progress_cb:
+                progress_cb(75, "ファイルを展開・検証中...")
+
+            # 4. 展開
+            extracted_dir = work_tmp / "extracted"
+            extracted_files = spec.extract(download_dest, extracted_dir)
+
+            # 5. verify (一時領域で実行してバージョン取得)
+            valid, detected_ver = spec.verify(extracted_dir)
+            if not valid:
+                raise RuntimeError(f"{name} の検証に失敗しました。バイナリが破損しているか起動できません。")
+
+            if progress_cb:
+                progress_cb(85, "バイナリを配置中...")
+
+            # 6. os.replace で bin/ を置換
+            BIN_DIR.mkdir(parents=True, exist_ok=True)
+            for f in spec.files:
+                src_file = extracted_dir / f
+                if not src_file.exists():
+                    raise RuntimeError(f"必須ファイル '{f}' が見つかりません。")
+                dest_file = BIN_DIR / f
+                # Windows で使用中ロックの場合は PermissionError が発生する
+                try:
+                    # 既存ファイルがある場合は安全に置き換え
+                    if dest_file.exists():
+                        # replace は宛先が存在してもアトミックに置換可能
+                        os.replace(src_file, dest_file)
+                    else:
+                        shutil.copy2(src_file, dest_file)
+                except PermissionError as pe:
+                    raise PermissionError(
+                        f"ファイル '{f}' を置換できませんでした。別プロセス（ブラウザ、動画再生プレイヤー、バックグラウンドの yt-dlp/ffmpeg 等）で使用中の可能性があります。\nプロセスを終了して再試行してください。"
+                    ) from pe
+
+            # 7. 再度バージョンを確認 & prune_backups
+            final_ver = spec.current_version()
+            self.prune_backups(name, keep_generations=keep_generations)
+
+            if progress_cb:
+                progress_cb(100, f"{name} の更新が完了しました ({final_ver or tag})。")
+
+            return True, f"{name} を更新しました (バージョン: {final_ver or tag})"
+
+        except Exception as e:
+            logger.error(f"{name} の更新中にエラー発生: {e}", exc_info=True)
+            # 失敗時はバックアップから復元
+            if backup_path and backup_path.exists():
+                logger.info(f"バックアップから復元を試みます: {backup_path}")
+                try:
+                    for f in spec.files:
+                        bk_file = backup_path / f
+                        if bk_file.exists():
+                            shutil.copy2(bk_file, BIN_DIR / f)
+                except Exception as restore_err:
+                    logger.error(f"復元処理にも失敗しました: {restore_err}")
+            raise
+
+        finally:
+            # 8. 一時領域を削除
+            if work_tmp.exists():
+                try:
+                    shutil.rmtree(work_tmp, ignore_errors=True)
+                except Exception:
+                    pass
+
+    def rollback(self, name: str, target_generation: str) -> Tuple[bool, str]:
+        """
+        ダウングレード:
+        対象世代を一時領域にコピー → verify → 置換。失敗時は直前の版から復元する。
+        """
+        spec = self.get_spec(name)
+        backup_src = BACKUP_DIR / name / target_generation
+        if not backup_src.exists():
+            raise FileNotFoundError(f"指定された世代 '{target_generation}' が見つかりません。")
+
+        prev_backup = self.backup_current(name)
+        work_tmp = TEMP_DIR / f"rollback_{name}_{int(time.time())}"
+
+        try:
+            work_tmp.mkdir(parents=True, exist_ok=True)
+            for f in spec.files:
+                src_f = backup_src / f
+                if not src_f.exists():
+                    raise FileNotFoundError(f"バックアップ内に必須ファイル '{f}' がありません。")
+                shutil.copy2(src_f, work_tmp / f)
+
+            # verify
+            valid, ver = spec.verify(work_tmp)
+            if not valid:
+                raise RuntimeError(f"復元対象バイナリの検証に失敗しました。")
+
+            # 置換
+            for f in spec.files:
+                dest_file = BIN_DIR / f
+                try:
+                    if dest_file.exists():
+                        os.replace(work_tmp / f, dest_file)
+                    else:
+                        shutil.copy2(work_tmp / f, dest_file)
+                except PermissionError as pe:
+                    raise PermissionError(
+                        f"ファイル '{f}' を置換できませんでした。プロセスで使用中の可能性があります。"
+                    ) from pe
+
+            return True, f"{name} を世代 '{target_generation}' (バージョン: {ver}) に切り替えました。"
+
+        except Exception as e:
+            logger.error(f"{name} のロールバック失敗: {e}", exc_info=True)
+            if prev_backup and prev_backup.exists():
+                for f in spec.files:
+                    bk_f = prev_backup / f
+                    if bk_f.exists():
+                        try:
+                            shutil.copy2(bk_f, BIN_DIR / f)
+                        except Exception:
+                            pass
+            raise
+
+        finally:
+            if work_tmp.exists():
+                shutil.rmtree(work_tmp, ignore_errors=True)
