@@ -472,6 +472,9 @@ class BinaryManager:
             "ffmpeg": FfmpegSpec(),
             "yt-dlp": YtDlpSpec()
         }
+        # current_version() の結果キャッシュ（exeの起動コスト対策）
+        # キーは (name, base_dir, mtime_ns, size) で、ファイル置換時に自動で無効化される
+        self._version_cache: Dict[Tuple[Any, ...], Optional[str]] = {}
         BIN_DIR.mkdir(parents=True, exist_ok=True)
         BACKUP_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -488,8 +491,7 @@ class BinaryManager:
         """bin/yt-dlp(.exe) が利用可能か判定する"""
         spec = self.get_spec("yt-dlp")
         if (BIN_DIR / spec.files[0]).exists():
-            valid, _ = spec.verify(BIN_DIR)
-            return valid
+            return self.current_version("yt-dlp") is not None
         return bool(shutil.which("yt-dlp"))
 
     def get_spec(self, name: str) -> BinarySpec:
@@ -497,8 +499,25 @@ class BinaryManager:
             raise ValueError(f"未対応のバイナリ名: {name}")
         return self.specs[name]
 
-    def current_version(self, name: str) -> Optional[str]:
-        return self.get_spec(name).current_version()
+    def current_version(self, name: str, target_dir: Optional[Path] = None) -> Optional[str]:
+        spec = self.get_spec(name)
+        base_dir = target_dir or BIN_DIR
+        cache = getattr(self, "_version_cache", None)
+        if cache is None:
+            cache = self._version_cache = {}
+        exe_path = base_dir / spec.files[0]
+        cache_key = None
+        try:
+            st = exe_path.stat()
+            cache_key = (name, str(base_dir), st.st_mtime_ns, st.st_size)
+        except OSError:
+            cache_key = None
+        if cache_key is not None and cache_key in cache:
+            return cache[cache_key]
+        version = spec.current_version(target_dir)
+        if cache_key is not None:
+            cache[cache_key] = version
+        return version
 
     def list_remote(self, name: str, include_prerelease: bool = False) -> List[Dict[str, Any]]:
         return self.get_spec(name).list_remote(include_prerelease=include_prerelease)
@@ -743,6 +762,9 @@ class BinaryManager:
             # チェックサム照合
             self._verify_checksum_if_available(download_dest, asset_info.get("checksum_url"))
 
+            if is_cancelled and is_cancelled():
+                raise RuntimeError("処理がキャンセルされました。")
+
             if progress_cb:
                 progress_cb(75, "ファイルを展開・検証中...")
 
@@ -755,12 +777,17 @@ class BinaryManager:
             if not valid:
                 raise RuntimeError(f"{name} の検証に失敗しました。バイナリが破損しているか起動できません。")
 
+            if is_cancelled and is_cancelled():
+                raise RuntimeError("処理がキャンセルされました。")
+
             if progress_cb:
                 progress_cb(85, "バイナリを配置中...")
 
             # 6. os.replace で bin/ を置換
             BIN_DIR.mkdir(parents=True, exist_ok=True)
             for f in spec.files:
+                if is_cancelled and is_cancelled():
+                    raise RuntimeError("処理がキャンセルされました。")
                 src_file = extracted_dir / f
                 if not src_file.exists():
                     raise RuntimeError(f"必須ファイル '{f}' が見つかりません。")
@@ -816,7 +843,12 @@ class BinaryManager:
                 except Exception:
                     pass
 
-    def rollback(self, name: str, target_generation: str) -> Tuple[bool, str]:
+    def rollback(
+        self,
+        name: str,
+        target_generation: str,
+        is_cancelled: Optional[Callable[[], bool]] = None,
+    ) -> Tuple[bool, str]:
         """
         ダウングレード:
         対象世代を一時領域にコピー → verify → 置換。失敗時は直前の版から復元する。
@@ -848,8 +880,13 @@ class BinaryManager:
             if not valid:
                 raise RuntimeError(f"復元対象バイナリの検証に失敗しました。")
 
+            if is_cancelled and is_cancelled():
+                raise RuntimeError("処理がキャンセルされました。")
+
             # 置換
             for f in spec.files:
+                if is_cancelled and is_cancelled():
+                    raise RuntimeError("処理がキャンセルされました。")
                 dest_file = BIN_DIR / f
                 try:
                     if dest_file.exists():

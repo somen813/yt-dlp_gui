@@ -68,12 +68,25 @@ class BinaryPanel(QGroupBox):
 
         layout.addLayout(ver_layout)
 
+        if self.binary_name == "yt-dlp":
+            desc_text = "動画の解析・ダウンロードを行う本体です。更新前の版は自動でバックアップされ、後から戻せます。"
+        else:
+            desc_text = "動画と音声のマージ・変換・メタデータ処理に使います。更新前の版は自動でバックアップされ、後から戻せます。"
+        desc_label = QLabel(desc_text)
+        desc_label.setWordWrap(True)
+        desc_label.setStyleSheet("color: #aaa;")
+        layout.addWidget(desc_label)
+
         # 2. バージョン切替行 (ローカルバックアップ / リモートリリース)
         switch_layout = QHBoxLayout()
         switch_layout.addWidget(QLabel("版選択:"))
 
         self.combo_versions = QComboBox()
         self.combo_versions.setMinimumWidth(260)
+        self.combo_versions.setToolTip(
+            "「ローカル保存」は更新前のバックアップ版（ダウンロード不要）です。"
+            "「GitHub」はダウンロードして導入する版です。"
+        )
         switch_layout.addWidget(self.combo_versions, stretch=1)
 
         self.btn_switch = QPushButton("この版に切替")
@@ -222,7 +235,7 @@ class BinaryPanel(QGroupBox):
             if ret != QMessageBox.Yes:
                 return
 
-            self._set_busy(True, f"世代 '{val}' に切替中...", show_progress=False)
+            self._set_busy(True, f"世代 '{val}' に切替中...")
             self.current_worker = BinaryWorker(
                 manager=self.manager,
                 name=self.binary_name,

@@ -5,8 +5,8 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QTextEdit, QPushButton,
     QComboBox, QRadioButton, QGroupBox, QProgressBar,
-    QListWidget, QListWidgetItem, QMessageBox, QGridLayout, QScrollArea, QFrame,
-    QFileDialog
+    QMessageBox, QGridLayout, QScrollArea, QFrame,
+    QFileDialog, QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView
 )
 
 from core.downloader import execute_download
@@ -153,6 +153,7 @@ class BatchRunnerWorker(QThread):
 class BatchDownloadTab(QWidget):
     """複数一括ダウンロード（list.txt）用のUIとロジック"""
     log_signal = Signal(str)
+    action_state_changed = Signal()
 
     def __init__(self, get_output_folder_func, get_bin_dir_func, get_setting_func=None, set_setting_func=None, get_cookie_opts_func=None, parent=None):
         super().__init__(parent)
@@ -184,7 +185,7 @@ class BatchDownloadTab(QWidget):
         pc_box = QGroupBox("チャンネル / プレイリスト URL")
         pc_layout = QVBoxLayout(pc_box)
 
-        pc_guide = QLabel("YouTubeチャンネル (例: `https://www.youtube.com/@ChannelName`) や プレイリストURL を入力してください。\nVideos (通常動画) や Shorts などを自動検出し、動画1本1本に展開してダウンロードキューに追加します。")
+        pc_guide = QLabel("YouTubeチャンネル (例: `https://www.youtube.com/@ChannelName`) や プレイリストURL を入力してください。\nVideos (通常動画) や Shorts などを自動検出し、動画1本1本に展開してダウンロードキューに追加します。\n※下の個別URLリストとも合算され、こちらが先に展開されます。")
         pc_guide.setWordWrap(True)
         pc_layout.addWidget(pc_guide)
 
@@ -198,7 +199,7 @@ class BatchDownloadTab(QWidget):
         input_box = QGroupBox("個別URLリスト & テキストファイル (.txt)")
         input_layout = QVBoxLayout(input_box)
 
-        guide_label = QLabel("個別の動画URLを1行に1つずつ入力するか、任意のテキストファイル (.txt) を選択して読み込めます。")
+        guide_label = QLabel("個別の動画URLを1行に1つずつ入力するか、任意のテキストファイル (.txt) を選択して読み込めます。\n※上のチャンネル/プレイリストURLと合算され、こちらが後に処理されます。")
         guide_label.setWordWrap(True)
         input_layout.addWidget(guide_label)
 
@@ -247,6 +248,13 @@ class BatchDownloadTab(QWidget):
         
         mode_layout.addStretch()
         settings_layout.addLayout(mode_layout)
+
+        self.mode_desc_label = QLabel(
+            "動画と音声を合わせて1ファイルにします（推奨）。画質・FPS・音質の上限を指定できます。"
+        )
+        self.mode_desc_label.setWordWrap(True)
+        self.mode_desc_label.setStyleSheet("color: #aaa;")
+        settings_layout.addWidget(self.mode_desc_label)
 
         grid = QGridLayout()
         
@@ -311,6 +319,14 @@ class BatchDownloadTab(QWidget):
         self.combo_concurrent.currentIndexChanged.connect(self._on_concurrent_changed)
         grid.addWidget(self.combo_concurrent, 2, 3)
 
+        # 設定項目の補足（ツールチップ／単体タブと表現を統一）
+        self.combo_ext.setToolTip("保存時の拡張子です。動画ではマージ後の形式になります。")
+        self.combo_quality.setToolTip("取得する動画の最大解像度です。「最高画質」は制限なしです。")
+        self.combo_fps.setToolTip("取得する動画の最大フレームレートです。")
+        self.combo_audio_bitrate.setToolTip("音声の最大ビットレートです。")
+        self.combo_lang.setToolTip("タイトルの取得言語です。YouTubeでは指定言語のタイトルがファイル名とメタデータに反映されます。")
+        self.combo_concurrent.setToolTip("分割ダウンロード数です。大きいほど高速ですが、回線が不安定な場合は小さめが安定します。")
+
         settings_layout.addLayout(grid)
         layout.addWidget(settings_box)
 
@@ -318,8 +334,17 @@ class BatchDownloadTab(QWidget):
         queue_box = QGroupBox("ダウンロードキュー")
         queue_layout = QVBoxLayout(queue_box)
 
-        self.list_widget = QListWidget()
+        self.list_widget = QTableWidget()
+        self.list_widget.setColumnCount(4)
+        self.list_widget.setHorizontalHeaderLabels(["No", "タイトル", "状態", "進捗"])
         self.list_widget.setMinimumHeight(150)
+        self.list_widget.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.list_widget.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.list_widget.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        self.list_widget.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+        self.list_widget.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        self.list_widget.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeToContents)
+        self.list_widget.verticalHeader().setVisible(False)
         queue_layout.addWidget(self.list_widget)
 
         layout.addWidget(queue_box)
@@ -367,11 +392,17 @@ class BatchDownloadTab(QWidget):
 
     def _on_mode_changed(self):
         if self.radio_video.isChecked():
+            self.mode_desc_label.setText(
+                "動画と音声を合わせて1ファイルにします（推奨）。画質・FPS・音質の上限を指定できます。"
+            )
             self.combo_ext.clear()
             self.combo_ext.addItems(["mp4", "webm"])
             self.combo_quality.setEnabled(True)
             self.combo_fps.setEnabled(True)
         else:
+            self.mode_desc_label.setText(
+                "音声のみを抽出します。画質（最高画質）とFPSの設定は無効になります。"
+            )
             self.combo_ext.clear()
             self.combo_ext.addItems(["mp3", "wav"])
             self.combo_quality.setEnabled(False)
@@ -452,7 +483,7 @@ class BatchDownloadTab(QWidget):
             )
             return
 
-        self.list_widget.clear()
+        self.list_widget.setRowCount(0)
         self.start_batch_btn.setEnabled(False)
         self.stop_batch_btn.setEnabled(True)
         self.overall_progress.setRange(0, 0)
@@ -473,6 +504,7 @@ class BatchDownloadTab(QWidget):
         self.prepare_worker.error_signal.connect(self._on_prepare_error)
         self.prepare_worker.cancelled_signal.connect(self._on_prepare_cancelled)
         self.prepare_worker.start()
+        self.action_state_changed.emit()
 
     def _reset_to_idle(self, status_text: str = "待機中"):
         self.start_batch_btn.setEnabled(True)
@@ -480,6 +512,7 @@ class BatchDownloadTab(QWidget):
         self.overall_progress.setRange(0, 100)
         self.overall_progress.setValue(0)
         self.status_label.setText(status_text)
+        self.action_state_changed.emit()
 
     def _on_prepare_error(self, err_msg: str):
         self._reset_to_idle("URL事前解析エラー")
@@ -497,14 +530,18 @@ class BatchDownloadTab(QWidget):
             self._reset_to_idle("待機中")
             return
 
-        self.list_widget.clear()
+        self.list_widget.setRowCount(len(items))
         for idx, item in enumerate(items):
             title = item.get('title', item.get('url', ''))
             playlist_title = item.get('playlist_title', '')
             type_tag = item.get('type_tag', '')
             tag = f"[{playlist_title}] " if playlist_title else ""
-            list_item = QListWidgetItem(f"⏳ 待機中 [{idx+1}/{len(items)}]: {type_tag}{tag}{title}")
-            self.list_widget.addItem(list_item)
+            self.list_widget.setItem(idx, 0, QTableWidgetItem(str(idx + 1)))
+            title_item = QTableWidgetItem(f"{type_tag}{tag}{title}")
+            title_item.setToolTip(item.get('url', ''))
+            self.list_widget.setItem(idx, 1, title_item)
+            self.list_widget.setItem(idx, 2, QTableWidgetItem("待機中"))
+            self.list_widget.setItem(idx, 3, QTableWidgetItem("-"))
 
         self.overall_progress.setRange(0, len(items))
         self.overall_progress.setValue(0)
@@ -538,6 +575,7 @@ class BatchDownloadTab(QWidget):
         self.runner_worker.batch_finished_signal.connect(self._on_batch_finished)
         self.runner_worker.log_signal.connect(self.log_signal.emit)
         self.runner_worker.start()
+        self.action_state_changed.emit()
 
     def _has_running_worker(self, worker) -> bool:
         return worker is not None and worker.isRunning()
@@ -566,32 +604,39 @@ class BatchDownloadTab(QWidget):
         self.status_label.setText("中断処理中...")
 
     def _on_url_started(self, idx: int, item: dict):
-        list_item = self.list_widget.item(idx)
-        if list_item:
-            title = item.get('title', item.get('url', ''))
-            type_tag = item.get('type_tag', '')
-            list_item.setText(f"⬇️ ダウンロード中 [{idx+1}/{len(self.items)}]: {type_tag}{title}")
-            self.list_widget.scrollToItem(list_item)
+        if idx < self.list_widget.rowCount():
+            status_item = self.list_widget.item(idx, 2)
+            if status_item:
+                status_item.setText("ダウンロード中")
+            self.list_widget.scrollToItem(self.list_widget.item(idx, 0))
 
     def _on_url_progress(self, idx: int, info: dict):
         pct = info.get('percent', 0.0)
-        list_item = self.list_widget.item(idx)
-        if list_item and idx < len(self.items):
-            title = self.items[idx].get('title', '')
-            type_tag = self.items[idx].get('type_tag', '')
-            list_item.setText(f"⬇️ ダウンロード中 ({pct:.1f}%) [{idx+1}/{len(self.items)}]: {type_tag}{title}")
+        if idx < self.list_widget.rowCount():
+            progress_item = self.list_widget.item(idx, 3)
+            if progress_item:
+                progress_item.setText(f"{pct:.1f}%")
+            status_item = self.list_widget.item(idx, 2)
+            if status_item:
+                status_item.setText("ダウンロード中")
 
     def _on_url_completed(self, idx: int, success: bool, msg: str):
-        list_item = self.list_widget.item(idx)
-        if list_item and idx < len(self.items):
-            title = self.items[idx].get('title', '')
-            type_tag = self.items[idx].get('type_tag', '')
+        if idx < self.list_widget.rowCount():
+            status_item = self.list_widget.item(idx, 2)
+            progress_item = self.list_widget.item(idx, 3)
             if success:
-                list_item.setText(f"✅ 完了 [{idx+1}/{len(self.items)}]: {type_tag}{title}")
-                list_item.setForeground(Qt.green)
+                if status_item:
+                    status_item.setText("完了")
+                    status_item.setForeground(Qt.green)
+                if progress_item:
+                    progress_item.setText("100%")
             else:
-                list_item.setText(f"❌ 失敗 [{idx+1}/{len(self.items)}]: {type_tag}{title} ({msg})")
-                list_item.setForeground(Qt.red)
+                if status_item:
+                    status_item.setText("失敗")
+                    status_item.setForeground(Qt.red)
+                    status_item.setToolTip(msg)
+                if progress_item:
+                    progress_item.setText("-")
         self.overall_progress.setValue(idx + 1)
 
     def _on_batch_finished(self, success_cnt: int, failed_cnt: int, cancelled: bool = False):
@@ -602,12 +647,14 @@ class BatchDownloadTab(QWidget):
             summary = f"一括ダウンロードを中断しました (成功: {success_cnt}件, 失敗: {failed_cnt}件)"
             self.status_label.setText(summary)
             self.log_signal.emit(summary)
+            self.action_state_changed.emit()
             QMessageBox.information(self, "中断", summary)
             return
 
         summary = f"一括ダウンロード完了 (成功: {success_cnt}件, 失敗: {failed_cnt}件)"
         self.status_label.setText(summary)
         self.log_signal.emit(summary)
+        self.action_state_changed.emit()
         QMessageBox.information(self, "完了", summary)
 
 

@@ -655,11 +655,20 @@ class FileRenamer:
         cmd.append(temp_file)
 
         try:
-            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            run_kwargs: Dict[str, Any] = {
+                "stdout": subprocess.PIPE,
+                "stderr": subprocess.PIPE,
+                "timeout": 600,
+            }
+            if sys.platform == "win32":
+                run_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+            res = subprocess.run(cmd, **run_kwargs)
             if res.returncode == 0 and os.path.exists(temp_file) and os.path.getsize(temp_file) > 0:
                 # 同一ディレクトリ内の一時ファイルからアトミックに置換（失敗時も元ファイルを保持）
                 os.replace(temp_file, file_path)
                 return True
+        except subprocess.TimeoutExpired:
+            logger.debug(f"Metadata write timed out: {file_path}")
         except Exception as e:
             logger.debug(f"Metadata write failed: {e}")
 

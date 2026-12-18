@@ -74,19 +74,18 @@ class BinaryWorker(QThread):
                     progress_cb=prog_cb,
                     is_cancelled=is_canc
                 )
-                if self._is_cancelled:
-                    self.error.emit(self.name, "更新がキャンセルされました。")
-                    return
+                # キャンセル時はマネージャー側で例外になるため、ここまで来たら更新完了として扱う
                 self.finished.emit(self.name, msg)
 
             elif self.op == "rollback":
                 if not self.target_generation:
                     raise ValueError("ロールバック先の世代が指定されていません。")
                 self.progress.emit(20, f"{self.name} を世代 '{self.target_generation}' に切り替え中...")
-                succ, msg = self.manager.rollback(self.name, self.target_generation)
-                if self._is_cancelled:
-                    self.error.emit(self.name, "切り替え処理がキャンセルされました。")
-                    return
+                succ, msg = self.manager.rollback(
+                    self.name, self.target_generation,
+                    is_cancelled=lambda: self._is_cancelled,
+                )
+                # キャンセル時はマネージャー側で例外になるため、ここまで来たら切替完了として扱う
                 self.progress.emit(100, "切り替え完了")
                 self.finished.emit(self.name, msg)
 

@@ -39,9 +39,15 @@ class CookieTestThread(QThread):
     def __init__(self, cookie_opts: Dict[str, Any], parent=None):
         super().__init__(parent)
         self.cookie_opts = cookie_opts
+        self._is_cancelled = False
+
+    def cancel(self):
+        self._is_cancelled = True
 
     def run(self):
-        succ, msg = test_youtube_connection(self.cookie_opts)
+        succ, msg = test_youtube_connection(
+            self.cookie_opts, is_cancelled=lambda: self._is_cancelled
+        )
         self.test_result_signal.emit(succ, msg)
 
 
@@ -76,7 +82,7 @@ class SettingsDialog(QDialog):
 
         self.tab_widget = QTabWidget()
 
-        # タブ1: バイナリ管理
+        # タブ1: バイナリ管理（ウィジェット自体はここで生成し、表示順は下で再整理する）
         self.binary_widget = BinarySettingsWidget(
             manager=self.binary_manager,
             get_settings_func=lambda: self.settings,
@@ -84,12 +90,14 @@ class SettingsDialog(QDialog):
         )
         self.binary_widget.log_signal.connect(self.log_signal)
         self.binary_widget.operation_state_changed.connect(self.binary_operation_state_changed)
-        self.tab_widget.addTab(self.binary_widget, "バイナリ管理")
 
         # タブ2: Cookie設定
         self.cookie_tab_widget = QWidget()
         self._setup_cookie_tab(self.cookie_tab_widget)
+
+        # 表示順: Cookie設定 → バイナリ管理 → バイナリ詳細設定
         self.tab_widget.addTab(self.cookie_tab_widget, "Cookie設定 (YouTube認証)")
+        self.tab_widget.addTab(self.binary_widget, "バイナリ管理")
 
         # タブ3: バイナリ詳細設定
         self.bin_config_widget = QWidget()
@@ -167,6 +175,13 @@ class SettingsDialog(QDialog):
         hint_label.setStyleSheet("color: #888; font-size: 11px;")
         group_layout.addWidget(hint_label)
 
+        self.cookie_mode_desc = QLabel("")
+        self.cookie_mode_desc.setWordWrap(True)
+        self.cookie_mode_desc.setStyleSheet("color: #aaa;")
+        group_layout.addWidget(self.cookie_mode_desc)
+        for radio in (self.radio_none, self.radio_browser, self.radio_file):
+            radio.toggled.connect(lambda _checked=False: self._update_cookie_mode_desc())
+
         layout.addWidget(group)
 
         # 現在のモードを反映
@@ -177,6 +192,7 @@ class SettingsDialog(QDialog):
             self.radio_file.setChecked(True)
         else:
             self.radio_none.setChecked(True)
+        self._update_cookie_mode_desc()
 
         # テスト接続エリア
         test_group = QGroupBox("接続テスト")
@@ -186,6 +202,11 @@ class SettingsDialog(QDialog):
         self.test_btn.clicked.connect(self._run_connection_test)
         test_layout.addWidget(self.test_btn)
 
+        self.test_cancel_btn = QPushButton("テストをキャンセル")
+        self.test_cancel_btn.setEnabled(False)
+        self.test_cancel_btn.clicked.connect(self._cancel_connection_test)
+        test_layout.addWidget(self.test_cancel_btn)
+
         self.test_result_label = QLabel("テスト未実行")
         self.test_result_label.setWordWrap(True)
         self.test_result_label.setStyleSheet("color: #aaa; padding: 4px;")
@@ -193,6 +214,16 @@ class SettingsDialog(QDialog):
 
         layout.addWidget(test_group)
         layout.addStretch()
+
+    def _update_cookie_mode_desc(self):
+        """選択中のCookie方式に合わせて補足説明を切り替える"""
+        if self.radio_browser.isChecked():
+            text = "選択したブラウザのプロファイルからCookieを読み取ります。最新Chrome/EdgeではOSの暗号化により取得できない場合があります。"
+        elif self.radio_file.isChecked():
+            text = "エクスポートしたcookies.txtファイルを使用します。ブラウザ直接取得がうまくいかない場合に最も確実な方式です。"
+        else:
+            text = "Cookieなしで接続します。YouTubeでBot検証エラーが出る場合のみ、他の方式をお試しください。"
+        self.cookie_mode_desc.setText(text)
 
     def _setup_bin_config_tab(self, parent_widget: QWidget):
         layout = QVBoxLayout(parent_widget)
@@ -243,6 +274,12 @@ class SettingsDialog(QDialog):
         self.spin_keep_gen.setValue(bin_settings.get("keep_generations", 3))
         self.spin_keep_gen.valueChanged.connect(self._on_bin_config_changed)
         keep_layout.addWidget(self.spin_keep_gen)
+
+        # バイナリ詳細設定の補足（ツールチップ）
+        self.chk_auto_check.setToolTip("起動時、yt-dlpとffmpegの最新版があるか自動で確認します。")
+        self.chk_prerelease.setToolTip("通常版に加えて開発版（プレリリース）を更新候補に含めます。通常はオフ推奨です。")
+        self.combo_variant.setToolTip("ダウンロードするffmpegビルドの種類です。通常はデフォルトのままで構いません。")
+        self.spin_keep_gen.setToolTip("更新前に自動バックアップする過去版の保持数です。多いほどロールバック先が増えますが容量を使います。")
         keep_layout.addStretch()
         g_layout.addLayout(keep_layout)
 
@@ -301,9 +338,18 @@ class SettingsDialog(QDialog):
         self.test_thread.test_result_signal.connect(self._on_test_result)
         self.test_thread.finished.connect(self._on_test_thread_finished)
         self.test_thread.start()
+        self.test_cancel_btn.setEnabled(True)
+
+    def _cancel_connection_test(self):
+        if self.test_thread is not None and self.test_thread.isRunning():
+            self.test_thread.cancel()
+            self.test_cancel_btn.setEnabled(False)
+            self.test_result_label.setText("接続テストのキャンセルを要求しました...")
+            self.test_result_label.setStyleSheet("color: #ffa500;")
 
     def _on_test_thread_finished(self):
         self.test_btn.setEnabled(True)
+        self.test_cancel_btn.setEnabled(False)
 
     def _on_test_result(self, success: bool, message: str):
         if success:
@@ -418,6 +464,7 @@ class MainWindow(QMainWindow):
         # 起動時 ffmpeg / yt-dlp 検出（未検出なら警告バナー＋自動取得を提案）
         self._check_ffmpeg_on_startup()
         self._check_ytdlp_on_startup()
+        self._refresh_binary_status()
 
         # 起動時バージョンチェック
         bin_settings = self.settings.get("binaries", {})
@@ -576,6 +623,18 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(header_box)
 
+        # --- 2.5 バイナリ状態（常時表示） ---
+        self.binary_status_frame = QFrame()
+        status_layout = QHBoxLayout(self.binary_status_frame)
+        status_layout.setContentsMargins(10, 2, 10, 2)
+        status_layout.addWidget(QLabel("<b>バイナリ状態:</b>"))
+        self.lbl_status_ytdlp = QLabel("yt-dlp: 確認中...")
+        status_layout.addWidget(self.lbl_status_ytdlp)
+        self.lbl_status_ffmpeg = QLabel("ffmpeg: 確認中...")
+        status_layout.addWidget(self.lbl_status_ffmpeg)
+        status_layout.addStretch()
+        main_layout.addWidget(self.binary_status_frame)
+
         # --- 3. メインタブエリア ---
         self.tab_widget = QTabWidget()
 
@@ -608,7 +667,10 @@ class MainWindow(QMainWindow):
         self.tab_widget.addTab(self.rename_tab, "タイトル変更")
 
         self.single_tab.action_state_changed.connect(self._refresh_action_states)
+        self.batch_tab.action_state_changed.connect(self._refresh_action_states)
+        self.rename_tab.action_state_changed.connect(self._refresh_action_states)
         main_layout.addWidget(self.tab_widget, stretch=1)
+        self._refresh_action_states()
 
         # --- 4. ログエリア ---
         log_box = QGroupBox("実行ログ")
@@ -620,6 +682,11 @@ class MainWindow(QMainWindow):
         self.log_text.setMaximumHeight(120)
         self.log_text.document().setMaximumBlockCount(2000)
         self.log_text.setStyleSheet("background-color: #1e1e1e; color: #00ff00; font-family: Consolas, monospace;")
+
+        self.log_toggle_btn = QPushButton("ログを折りたたむ")
+        self.log_toggle_btn.setCheckable(True)
+        self.log_toggle_btn.clicked.connect(self._toggle_log)
+        log_layout.addWidget(self.log_toggle_btn)
         log_layout.addWidget(self.log_text)
 
         main_layout.addWidget(log_box)
@@ -647,17 +714,32 @@ class MainWindow(QMainWindow):
             (self._ffmpeg_worker is not None and self._ffmpeg_worker.isRunning())
             or (self._ytdlp_worker is not None and self._ytdlp_worker.isRunning())
         )
-        single_busy = self.single_tab.has_running_workers() or getattr(
-            self.single_tab, "_is_downloading", False
-        )
+        # サムネイル取得のみはダウンロード開始を妨げない（解析完了直後のボタン不具合対策）
+        single_blocking = self.single_tab.has_blocking_workers()
+        batch_busy = self.batch_tab.has_running_workers()
+        rename_busy = self.rename_tab.has_running_workers()
         can_download = (
             not blocked_by_binary
-            and not single_busy
+            and not single_blocking
+            and not batch_busy
+            and not rename_busy
             and bool(self.single_tab.current_metadata)
         )
         self.single_tab.download_btn.setEnabled(can_download)
-        batch_busy = self.batch_tab.has_running_workers()
-        self.batch_tab.start_batch_btn.setEnabled(not blocked_by_binary and not batch_busy)
+        self.batch_tab.start_batch_btn.setEnabled(
+            not blocked_by_binary
+            and not single_blocking
+            and not batch_busy
+            and not rename_busy
+        )
+        # リネームタブの開始ボタンも他タブ／バイナリ操作中は無効化する
+        rename_external_blocked = blocked_by_binary or single_blocking or batch_busy
+        if rename_external_blocked:
+            self.rename_tab.fetch_titles_btn.setEnabled(False)
+            self.rename_tab.exec_rename_btn.setEnabled(False)
+        elif not rename_busy:
+            self.rename_tab.fetch_titles_btn.setEnabled(True)
+            self.rename_tab.exec_rename_btn.setEnabled(True)
 
     def on_binary_operation_state_changed(self, is_busy: bool):
         """バイナリ更新中はダウンロード開始等を無効化"""
@@ -665,6 +747,30 @@ class MainWindow(QMainWindow):
         self._refresh_action_states()
         if is_busy:
             self.log("バイナリ更新処理が実行されています。ダウンロード開始は一時的に制限されます。")
+
+    def _refresh_binary_status(self):
+        """ヘッダー下の常時表示行（yt-dlp/ffmpegの状態）を更新する"""
+        ytdlp_v = self.binary_manager.current_version("yt-dlp")
+        if ytdlp_v:
+            self.lbl_status_ytdlp.setText(f"yt-dlp: {ytdlp_v}")
+            self.lbl_status_ytdlp.setStyleSheet("color: #8fd18f;")
+        elif resolve_ytdlp_command() is not None:
+            self.lbl_status_ytdlp.setText("yt-dlp: 検出済み（PATH上の実行ファイル）")
+            self.lbl_status_ytdlp.setStyleSheet("color: #8fd18f;")
+        else:
+            self.lbl_status_ytdlp.setText("yt-dlp: 未検出（要インストール）")
+            self.lbl_status_ytdlp.setStyleSheet("color: #ff9e9e;")
+
+        ffmpeg_v = self.binary_manager.current_version("ffmpeg")
+        if ffmpeg_v:
+            self.lbl_status_ffmpeg.setText(f"ffmpeg: {ffmpeg_v}")
+            self.lbl_status_ffmpeg.setStyleSheet("color: #8fd18f;")
+        elif self.binary_manager.has_ffmpeg():
+            self.lbl_status_ffmpeg.setText("ffmpeg: 検出済み（PATH上の実行ファイル）")
+            self.lbl_status_ffmpeg.setStyleSheet("color: #8fd18f;")
+        else:
+            self.lbl_status_ffmpeg.setText("ffmpeg: 未検出（要インストール）")
+            self.lbl_status_ffmpeg.setStyleSheet("color: #ff9e9e;")
 
     def _check_ffmpeg_on_startup(self):
         """起動時に ffmpeg / ffprobe の有無を確認し、無ければ警告バナーを表示する"""
@@ -709,6 +815,7 @@ class MainWindow(QMainWindow):
         self.log(f"[yt-dlp] 完了: {msg}")
         if self.binary_manager.has_ytdlp():
             self.ytdlp_banner.setVisible(False)
+        self._refresh_binary_status()
         QMessageBox.information(self, "完了", f"yt-dlp の取得が完了しました。\n{msg}")
 
     def _on_ytdlp_install_error(self, name: str, err: str):
@@ -753,6 +860,7 @@ class MainWindow(QMainWindow):
         self.log(f"[ffmpeg] 完了: {msg}")
         if self.binary_manager.has_ffmpeg():
             self.ffmpeg_banner.setVisible(False)
+        self._refresh_binary_status()
         QMessageBox.information(self, "完了", f"ffmpeg の取得が完了しました。\n{msg}")
 
     def _on_ffmpeg_install_error(self, name: str, err: str):
@@ -800,9 +908,11 @@ class MainWindow(QMainWindow):
             self.settings.clear()
             self.settings.update(dlg.settings)
             self._save_settings()
+            self._refresh_binary_status()
 
     def _open_settings_dialog_binary_tab(self):
-        self._open_settings_dialog(0)
+        # タブ表示順: 0=Cookie設定, 1=バイナリ管理, 2=バイナリ詳細設定
+        self._open_settings_dialog(1)
 
     def get_cookie_opts(self) -> Dict[str, Any]:
         return get_cookie_ydl_opts(self.settings)
@@ -882,6 +992,11 @@ class MainWindow(QMainWindow):
                 return
         self._shutdown_workers()
         super().closeEvent(event)
+
+    def _toggle_log(self):
+        collapsed = self.log_toggle_btn.isChecked()
+        self.log_text.setVisible(not collapsed)
+        self.log_toggle_btn.setText("ログを表示する" if collapsed else "ログを折りたたむ")
 
     def log(self, text: str):
         cleaned = clean_ansi_codes(text).strip()

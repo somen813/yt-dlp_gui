@@ -3,6 +3,7 @@ import logging
 from typing import List, Dict, Any, Optional
 
 from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QComboBox, QGroupBox, QProgressBar, QMessageBox, QFrame,
@@ -10,7 +11,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView
 )
 
-from core.renamer import FileRenamer, is_valid_media_id
+from core.renamer import FileRenamer, is_valid_media_id, sanitize_filename
 
 
 logger = logging.getLogger(__name__)
@@ -137,6 +138,7 @@ class RenameExecWorker(QThread):
 class RenameTab(QWidget):
     """ダウンロード済みファイルのタイトル変更・リネーム用UIタブ"""
     log_signal = Signal(str)
+    action_state_changed = Signal()
 
     def __init__(self, get_output_folder_func, get_bin_dir_func, get_cookie_opts_func=None, parent=None):
         super().__init__(parent)
@@ -201,6 +203,11 @@ class RenameTab(QWidget):
         lang_layout.addStretch()
         top_layout.addLayout(lang_layout)
 
+        lang_help = QLabel("言語を選んで「タイトルを検索・取得」を押すと、変更後のファイル名プレビューが表示されます。")
+        lang_help.setWordWrap(True)
+        lang_help.setStyleSheet("color: #aaa;")
+        top_layout.addWidget(lang_help)
+
         layout.addWidget(top_box)
 
         # --- 2. ファイル一覧テーブル ---
@@ -208,12 +215,13 @@ class RenameTab(QWidget):
         table_layout = QVBoxLayout(table_box)
 
         self.table = QTableWidget()
-        self.table.setColumnCount(4)
-        self.table.setHorizontalHeaderLabels(["現在のファイル名", "ファイルID", "新しいタイトル", "ステータス"])
+        self.table.setColumnCount(5)
+        self.table.setHorizontalHeaderLabels(["現在のファイル名", "変更後のファイル名（プレビュー）", "ファイルID", "新しいタイトル", "ステータス"])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeToContents)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
 
         table_layout.addWidget(self.table)
@@ -321,17 +329,20 @@ class RenameTab(QWidget):
         self.table.setRowCount(len(self.file_paths))
         for row, path in enumerate(self.file_paths):
             filename = os.path.basename(path)
-            
+
             item_fn = QTableWidgetItem(filename)
             item_fn.setToolTip(path)
+            item_preview = QTableWidgetItem("-")
+            item_preview.setToolTip("タイトル取得後に変更後のファイル名を表示します")
             item_id = QTableWidgetItem("-")
             item_title = QTableWidgetItem("-")
             item_status = QTableWidgetItem("未取得")
 
             self.table.setItem(row, 0, item_fn)
-            self.table.setItem(row, 1, item_id)
-            self.table.setItem(row, 2, item_title)
-            self.table.setItem(row, 3, item_status)
+            self.table.setItem(row, 1, item_preview)
+            self.table.setItem(row, 2, item_id)
+            self.table.setItem(row, 3, item_title)
+            self.table.setItem(row, 4, item_status)
 
         self.status_label.setText(f"{len(self.file_paths)} 件のファイルが選択されています。")
 
@@ -363,15 +374,37 @@ class RenameTab(QWidget):
         self.fetch_worker.log_signal.connect(self.log_signal.emit)
         self.fetch_worker.finished_signal.connect(self._on_fetch_finished)
         self.fetch_worker.start()
+        self.action_state_changed.emit()
+
+    def _preview_filename(self, row: int, new_title: str, actual_file_id: str) -> str:
+        """リネーム後のファイル名プレビュー（衝突時の連番は含まない目安表示）"""
+        if row >= len(self.file_paths):
+            return "-"
+        path = self.file_paths[row]
+        _, ext = os.path.splitext(os.path.basename(path))
+        clean_id = actual_file_id if is_valid_media_id(actual_file_id) else ""
+        id_part = f" [{clean_id}]" if clean_id else ""
+        max_title_len = max(1, 240 - len(ext) - len(id_part))
+        clean_title = sanitize_filename(new_title, max_length=max_title_len) or "Untitled"
+        return f"{clean_title}{id_part}{ext}"
 
     def _on_fetch_item_updated(self, row: int, display_id: str, actual_file_id: str, new_title: str, status: str, source_url: str = ""):
         if row < self.table.rowCount():
             id_item = QTableWidgetItem(display_id)
             id_item.setData(Qt.UserRole, source_url)
             id_item.setData(Qt.UserRole + 1, actual_file_id if is_valid_media_id(actual_file_id) else "")
-            self.table.setItem(row, 1, id_item)
-            self.table.setItem(row, 2, QTableWidgetItem(new_title))
-            self.table.setItem(row, 3, QTableWidgetItem(status))
+            self.table.setItem(row, 2, id_item)
+            self.table.setItem(row, 3, QTableWidgetItem(new_title))
+            status_item = QTableWidgetItem(status)
+            if status == "取得完了":
+                status_item.setForeground(QColor("#7ee787"))
+            elif status in ("取得失敗", "ID検出失敗", "エラー"):
+                status_item.setForeground(QColor("#ff7b72"))
+            elif status in ("タイトル取得中", "ID検索中"):
+                status_item.setForeground(QColor("#ffa657"))
+            self.table.setItem(row, 4, status_item)
+            preview_text = self._preview_filename(row, new_title, actual_file_id) if status == "取得完了" else "-"
+            self.table.setItem(row, 1, QTableWidgetItem(preview_text))
             self.progress_bar.setValue(row + 1)
 
     def _on_fetch_finished(self):
@@ -381,6 +414,7 @@ class RenameTab(QWidget):
         self.cancel_btn.setEnabled(False)
         self.status_label.setText("タイトル取得完了。確認後「タイトル変更を実行」を押してください。")
         self.log_signal.emit("タイトル検索・取得処理が完了しました。")
+        self.action_state_changed.emit()
 
     def _exec_rename(self):
         if self.has_running_workers():
@@ -390,8 +424,8 @@ class RenameTab(QWidget):
             if row >= len(self.file_paths):
                 break
             path = self.file_paths[row]
-            file_id_item = self.table.item(row, 1)
-            title_item = self.table.item(row, 2)
+            file_id_item = self.table.item(row, 2)
+            title_item = self.table.item(row, 3)
 
             actual_file_id = ""
             source_url = None
@@ -443,6 +477,7 @@ class RenameTab(QWidget):
         self.rename_worker.log_signal.connect(self.log_signal.emit)
         self.rename_worker.finished_signal.connect(self._on_rename_finished)
         self.rename_worker.start()
+        self.action_state_changed.emit()
 
     def _on_item_renamed(self, row: int, new_path: str, status: str):
         if row < len(self.file_paths):
@@ -451,7 +486,8 @@ class RenameTab(QWidget):
             item_fn = QTableWidgetItem(new_filename)
             item_fn.setToolTip(new_path)
             self.table.setItem(row, 0, item_fn)
-            self.table.setItem(row, 3, QTableWidgetItem(status))
+            self.table.setItem(row, 1, QTableWidgetItem(new_filename))
+            self.table.setItem(row, 4, QTableWidgetItem(status))
             self.progress_bar.setValue(self.progress_bar.value() + 1)
 
     def _on_rename_finished(self, success_count: int, fail_count: int):
@@ -462,6 +498,7 @@ class RenameTab(QWidget):
         self.status_label.setText(f"リネーム処理完了 (成功: {success_count}件, 失敗: {fail_count}件)")
         QMessageBox.information(self, "完了", f"リネーム処理が完了しました。\n成功: {success_count} 件 / 失敗: {fail_count} 件")
         self.log_signal.emit(f"リネーム処理完了 (成功: {success_count}, 失敗: {fail_count})")
+        self.action_state_changed.emit()
 
     def _cancel_process(self):
         if self.fetch_worker and self.fetch_worker.isRunning():

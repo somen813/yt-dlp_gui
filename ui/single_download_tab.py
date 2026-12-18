@@ -144,6 +144,11 @@ class SingleDownloadTab(QWidget):
         self.parse_btn.clicked.connect(self._start_parse)
         url_layout.addWidget(self.parse_btn)
 
+        self.cancel_parse_btn = QPushButton("解析キャンセル")
+        self.cancel_parse_btn.setEnabled(False)
+        self.cancel_parse_btn.clicked.connect(self._cancel_parse)
+        url_layout.addWidget(self.cancel_parse_btn)
+
         layout.addWidget(url_box)
 
         # --- 2. 解析結果表示エリア ---
@@ -195,6 +200,13 @@ class SingleDownloadTab(QWidget):
         
         mode_layout.addStretch()
         settings_layout.addLayout(mode_layout)
+
+        self.mode_desc_label = QLabel(
+            "動画と音声を合わせて1ファイルにします（推奨）。画質・FPS・音質の上限を指定できます。"
+        )
+        self.mode_desc_label.setWordWrap(True)
+        self.mode_desc_label.setStyleSheet("color: #aaa;")
+        settings_layout.addWidget(self.mode_desc_label)
 
         grid = QGridLayout()
         
@@ -260,6 +272,14 @@ class SingleDownloadTab(QWidget):
         self.combo_concurrent.currentIndexChanged.connect(self._on_concurrent_changed)
         grid.addWidget(self.combo_concurrent, 2, 3)
 
+        # 設定項目の補足（ツールチップ）
+        self.combo_ext.setToolTip("保存時の拡張子です。動画ではマージ後の形式になります。")
+        self.combo_quality.setToolTip("取得する動画の最大解像度です。「最高画質」は制限なしです。")
+        self.combo_fps.setToolTip("取得する動画の最大フレームレートです。")
+        self.combo_audio_bitrate.setToolTip("音声の最大ビットレートです。")
+        self.combo_lang.setToolTip("タイトルの取得言語です。YouTubeでは指定言語のタイトルがファイル名とメタデータに反映されます。")
+        self.combo_concurrent.setToolTip("分割ダウンロード数です。大きいほど高速ですが、回線が不安定な場合は小さめが安定します。")
+
         settings_layout.addLayout(grid)
         layout.addWidget(settings_box)
 
@@ -320,8 +340,6 @@ class SingleDownloadTab(QWidget):
         self.open_folder_btn.clicked.connect(self._open_output_folder)
         exec_layout.addWidget(self.open_folder_btn)
 
-        layout.addLayout(exec_layout)
-
         # 進捗バー
         progress_layout = QVBoxLayout()
         self.progress_bar = QProgressBar()
@@ -332,11 +350,11 @@ class SingleDownloadTab(QWidget):
         self.status_label.setStyleSheet("color: #aaa;")
         progress_layout.addWidget(self.status_label)
 
-        layout.addLayout(progress_layout)
-
-        # スクロールエリアにコンテナを割り当て
+        # スクロールエリアにコンテナを割り当て（実行行・進捗は画面下部に固定）
         scroll_area.setWidget(container_widget)
         main_layout.addWidget(scroll_area)
+        main_layout.addLayout(exec_layout)
+        main_layout.addLayout(progress_layout)
 
     def _start_parse(self):
         if self._is_downloading:
@@ -355,6 +373,7 @@ class SingleDownloadTab(QWidget):
         self.current_metadata = None
 
         self.parse_btn.setEnabled(False)
+        self.cancel_parse_btn.setEnabled(True)
         self.title_label.setText("タイトル: 解析中...")
         self.uploader_label.setText("チャンネル: 解析中...")
         self.duration_label.setText("再生時間: 解析中...")
@@ -384,6 +403,29 @@ class SingleDownloadTab(QWidget):
         self.parse_worker = worker
         worker.start()
 
+    def _cancel_parse(self):
+        """実行中のURL解析（およびサムネイル取得）をキャンセルしてUIを待機状態に戻す"""
+        running = [w for w in self._parse_workers if w.isRunning()]
+        if not running:
+            return
+        for worker in running:
+            worker.cancel()
+        for thumb in list(self._thumb_workers):
+            if thumb.isRunning():
+                thumb.cancel()
+        self.parse_btn.setEnabled(True)
+        self.cancel_parse_btn.setEnabled(False)
+        self.current_metadata = None
+        self.download_btn.setEnabled(False)
+        self.open_trim_dialog_btn.setEnabled(False)
+        self.clear_trim_btn.setEnabled(False)
+        self.title_label.setText("タイトル: 解析をキャンセルしました")
+        self.uploader_label.setText("チャンネル: -")
+        self.duration_label.setText("再生時間: -")
+        self.status_label.setText("URL解析をキャンセルしました")
+        self.log_signal.emit("URL解析をキャンセルしました。")
+        self.action_state_changed.emit()
+
     def _remove_parse_worker(self, worker):
         if worker in self._parse_workers:
             self._parse_workers.remove(worker)
@@ -393,11 +435,13 @@ class SingleDownloadTab(QWidget):
             self._thumb_workers.remove(worker)
         if self.thumb_worker is worker:
             self.thumb_worker = None
+        self.action_state_changed.emit()
 
     def _on_parsed(self, metadata: Dict[str, Any], request_id: Optional[int] = None):
         if request_id is not None and request_id != self._parse_request_id:
             return
         self.parse_btn.setEnabled(True)
+        self.cancel_parse_btn.setEnabled(False)
         self.current_metadata = metadata
 
         self.title_label.setText(f"タイトル: {metadata['title']}")
@@ -441,6 +485,7 @@ class SingleDownloadTab(QWidget):
         if request_id is not None and request_id != self._parse_request_id:
             return
         self.parse_btn.setEnabled(True)
+        self.cancel_parse_btn.setEnabled(False)
         # 前回の解析結果・トリミング設定を残留させない
         self.current_metadata = None
         self.trim_start = ""
@@ -486,11 +531,13 @@ class SingleDownloadTab(QWidget):
             start_str = self.trim_start if self.trim_start else "先頭"
             end_str = self.trim_end if self.trim_end else "末尾"
             self.trim_status_label.setText(f"トリミング設定: ✂️ {start_str} ～ {end_str}")
+            self.open_trim_dialog_btn.setText(f"✂️ 範囲指定トリミング（{start_str}〜{end_str}）の設定・プレビュー...")
             self.trim_status_label.setStyleSheet("color: #34ce57; font-weight: bold;")
             self.clear_trim_btn.setEnabled(True)
             self.log_signal.emit(f"トリミング設定更新: {start_str} ～ {end_str}")
         else:
             self.trim_status_label.setText("トリミング設定: 未設定 (全編ダウンロード)")
+            self.open_trim_dialog_btn.setText("✂️ 範囲指定トリミングの設定・プレビュー...")
             self.trim_status_label.setStyleSheet("color: #ddd; font-weight: bold;")
             self.clear_trim_btn.setEnabled(False)
             self.log_signal.emit("トリミング設定解除")
@@ -500,6 +547,14 @@ class SingleDownloadTab(QWidget):
         if mode == self._current_mode:
             return
         self._current_mode = mode
+        if mode == "video":
+            self.mode_desc_label.setText(
+                "動画と音声を合わせて1ファイルにします（推奨）。画質・FPS・音質の上限を指定できます。"
+            )
+        else:
+            self.mode_desc_label.setText(
+                "音声のみを抽出します。画質（最高画質）とFPSの設定は無効になります。"
+            )
         if mode == "video":
             self.combo_ext.clear()
             self.combo_ext.addItems(["mp4", "webm"])
@@ -659,6 +714,12 @@ class SingleDownloadTab(QWidget):
         if any(w.isRunning() for w in self._thumb_workers):
             return True
         return False
+
+    def has_blocking_workers(self) -> bool:
+        """ダウンロード可否判定用（サムネイル取得のみはブロッキングしない）"""
+        if self._is_downloading or self._has_running_worker(self.download_worker):
+            return True
+        return any(w.isRunning() for w in self._parse_workers)
 
     def shutdown(self):
         """アプリ終了時に実行中の処理へキャンセルを要求する"""

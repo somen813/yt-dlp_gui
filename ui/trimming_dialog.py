@@ -104,6 +104,11 @@ class TrimmingDialog(QDialog):
         controls_layout.addWidget(self.preview_time_label)
 
         preview_layout.addLayout(controls_layout)
+
+        preview_note = QLabel("※音声と映像が別ストリームの場合、再生位置は目安です。スライダーや「現在位置をセット」で開始・終了位置を調整できます。")
+        preview_note.setWordWrap(True)
+        preview_note.setStyleSheet("color: #aaa;")
+        preview_layout.addWidget(preview_note)
         layout.addWidget(preview_box)
 
         # プレイヤーシグナル
@@ -121,7 +126,7 @@ class TrimmingDialog(QDialog):
         self.trim_start_edit.setPlaceholderText("00:00:00")
         row_start.addWidget(self.trim_start_edit)
 
-        self.set_start_btn = QPushButton("📍 現在位置をセット")
+        self.set_start_btn = QPushButton("📍 現在位置を開始にセット")
         self.set_start_btn.clicked.connect(self._set_current_as_start)
         row_start.addWidget(self.set_start_btn)
 
@@ -138,7 +143,7 @@ class TrimmingDialog(QDialog):
         self.trim_end_edit.setPlaceholderText("全編 (空欄)")
         row_end.addWidget(self.trim_end_edit)
 
-        self.set_end_btn = QPushButton("📍 現在位置をセット")
+        self.set_end_btn = QPushButton("📍 現在位置を終了にセット")
         self.set_end_btn.clicked.connect(self._set_current_as_end)
         row_end.addWidget(self.set_end_btn)
 
@@ -147,6 +152,11 @@ class TrimmingDialog(QDialog):
         row_end.addWidget(self.jump_end_btn)
 
         trim_layout.addLayout(row_end)
+
+        hint_label = QLabel("時刻の形式: hh:mm:ss / mm:ss / 秒（終了位置が空欄の場合は末尾まで取得します）")
+        hint_label.setWordWrap(True)
+        hint_label.setStyleSheet("color: #aaa;")
+        trim_layout.addWidget(hint_label)
 
         layout.addWidget(trim_box)
 
