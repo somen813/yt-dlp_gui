@@ -21,11 +21,13 @@ class FetchTitlesWorker(QThread):
     log_signal = Signal(str)
     finished_signal = Signal()
 
-    def __init__(self, file_paths: List[str], lang: str, bin_dir: str, parent=None):
+    def __init__(self, file_paths: List[str], lang: str, bin_dir: str,
+                 cookie_opts: Optional[Dict[str, Any]] = None, parent=None):
         super().__init__(parent)
         self.file_paths = file_paths
         self.lang = lang
         self.bin_dir = bin_dir
+        self.cookie_opts = cookie_opts or {}
         self._is_cancelled = False
 
     def cancel(self):
@@ -59,7 +61,8 @@ class FetchTitlesWorker(QThread):
                 file_id=file_id or "",
                 lang=self.lang,
                 bin_dir=self.bin_dir,
-                source_url=source_url
+                source_url=source_url,
+                cookie_opts=self.cookie_opts
             )
             if new_title:
                 self.log_signal.emit(f"タイトル取得完了 ({display_id}) -> {new_title}")
@@ -124,10 +127,11 @@ class RenameTab(QWidget):
     """ダウンロード済みファイルのタイトル変更・リネーム用UIタブ"""
     log_signal = Signal(str)
 
-    def __init__(self, get_output_folder_func, get_bin_dir_func, parent=None):
+    def __init__(self, get_output_folder_func, get_bin_dir_func, get_cookie_opts_func=None, parent=None):
         super().__init__(parent)
         self.get_output_folder = get_output_folder_func
         self.get_bin_dir = get_bin_dir_func
+        self.get_cookie_opts = get_cookie_opts_func or (lambda: {})
 
         self.file_paths: List[str] = []
         self.fetch_worker: Optional[FetchTitlesWorker] = None
@@ -314,7 +318,8 @@ class RenameTab(QWidget):
         self.fetch_worker = FetchTitlesWorker(
             file_paths=self.file_paths,
             lang=lang,
-            bin_dir=self.get_bin_dir()
+            bin_dir=self.get_bin_dir(),
+            cookie_opts=self.get_cookie_opts() or {}
         )
         self.fetch_worker.item_updated_signal.connect(self._on_fetch_item_updated)
         self.fetch_worker.log_signal.connect(self.log_signal.emit)

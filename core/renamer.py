@@ -6,17 +6,90 @@ import logging
 import subprocess
 from typing import Optional, Dict, Any, Tuple
 import yt_dlp
+from core.paths import BIN_DIR
 
 logger = logging.getLogger(__name__)
 
 # OSでファイル名として使用できない文字の置換用テーブル
 INVALID_FILENAME_CHARS = r'[\\/:*?"<>|]'
+# メタデータに埋め込まれたファイルIDとして許容する文字列（サイト非依存）
+VALID_MEDIA_ID_PATTERN = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
+YT_ID_TAG_PATTERN = re.compile(r'yt_id[:=]\s*([^\s|,;"\']+)', re.IGNORECASE)
 
 def sanitize_filename(filename: str, replace_char: str = "_") -> str:
     """OSで不正な文字を置換し、安全なファイル名にする"""
     sanitized = re.sub(INVALID_FILENAME_CHARS, replace_char, filename)
     # 前後の空白やドットを削除
     return sanitized.strip(" .")
+
+
+def is_valid_media_id(candidate: Optional[str]) -> bool:
+    """ファイルIDとして妥当な文字列か判定する"""
+    if not candidate:
+        return False
+    cand = candidate.strip()
+    if not cand or cand.lower().startswith("http"):
+        return False
+    return bool(VALID_MEDIA_ID_PATTERN.match(cand))
+
+
+def extract_media_id_from_url(url: Optional[str]) -> Optional[str]:
+    """URL からサイト別の動画ID（YouTube / ニコニコ / Bilibili）を抽出する"""
+    if not url:
+        return None
+    s = url.strip()
+    # YouTube
+    m = re.search(r'(?:[?&]v=|youtu\.be/|youtube\.com/(?:shorts|embed|live)/)([A-Za-z0-9_-]{11})(?:[&?/#]|$)', s)
+    if m:
+        return m.group(1)
+    # ニコニコ動画
+    m = re.search(r'(?:nicovideo\.jp/watch/|nico\.ms/)((?:sm|so|nm)\d+)', s, re.IGNORECASE)
+    if m:
+        return m.group(1)
+    # Bilibili
+    m = re.search(r'bilibili\.com/video/(BV[A-Za-z0-9]{10}|av\d+)', s, re.IGNORECASE)
+    if m:
+        return m.group(1)
+    return None
+
+
+def parse_media_info_from_tags(tags: Dict[str, Any]) -> Tuple[Optional[str], Optional[str]]:
+    """
+    ffprobe の format.tags（または同等の辞書）から (ファイルID, 元URL) を抽出する。
+    サイトを問わず yt_id タグを読み取り、ID が無ければ URL から補完する。
+    """
+    detected_id: Optional[str] = None
+    detected_url: Optional[str] = None
+
+    lower_tags: Dict[str, Any] = {}
+    for k, v in (tags or {}).items():
+        if isinstance(k, str):
+            lower_tags[k.lower()] = v
+
+    for key in ('purl', 'comment', 'description', 'synopsis'):
+        val = lower_tags.get(key)
+        if val and isinstance(val, str):
+            if not detected_url:
+                m_http = re.search(r'(https?://[^\s|]+)', val)
+                if m_http:
+                    detected_url = m_http.group(1).rstrip('.,;)')
+            if not detected_id:
+                m_yt = YT_ID_TAG_PATTERN.search(val)
+                if m_yt and is_valid_media_id(m_yt.group(1)):
+                    detected_id = m_yt.group(1).strip()
+
+    if not detected_id:
+        for val in lower_tags.values():
+            if isinstance(val, str):
+                m_yt = YT_ID_TAG_PATTERN.search(val)
+                if m_yt and is_valid_media_id(m_yt.group(1)):
+                    detected_id = m_yt.group(1).strip()
+                    break
+
+    if not detected_id and detected_url:
+        detected_id = extract_media_id_from_url(detected_url)
+
+    return detected_id, detected_url
 
 
 def build_accept_language_header(lang_code: Optional[str]) -> str:
@@ -98,7 +171,7 @@ class FileRenamer:
     @staticmethod
     def _extract_info_from_metadata(file_path: str, bin_dir: Optional[str] = None) -> Tuple[Optional[str], Optional[str]]:
         """ffprobe または ffmpeg を使ってメタデータからファイルIDおよび元URLを抽出"""
-        bin_path = bin_dir or os.path.join(os.getcwd(), "bin")
+        bin_path = bin_dir or str(BIN_DIR)
         ffprobe_bin = os.path.join(bin_path, "ffprobe.exe") if sys.platform == "win32" else os.path.join(bin_path, "ffprobe")
         ffmpeg_bin = os.path.join(bin_path, "ffmpeg.exe") if sys.platform == "win32" else os.path.join(bin_path, "ffmpeg")
 
@@ -120,36 +193,7 @@ class FileRenamer:
             if result.returncode == 0 and result.stdout:
                 data = json.loads(result.stdout)
                 tags = data.get("format", {}).get("tags", {})
-
-                # URL を含むタグの検索
-                for key in ('purl', 'PURL', 'comment', 'COMMENT', 'description', 'DESCRIPTION', 'synopsis'):
-                    val = tags.get(key)
-                    if val and isinstance(val, str):
-                        m_http = re.search(r'(https?://[^\s|]+)', val)
-                        if m_http and not detected_url:
-                            detected_url = m_http.group(1)
-
-                        m_yt = re.search(r'yt_id[:=]([a-zA-Z0-9_-]{11})', val, re.IGNORECASE)
-                        if m_yt and not detected_id:
-                            detected_id = m_yt.group(1)
-
-                tag_values = []
-                for k, v in tags.items():
-                    if isinstance(v, str):
-                        tag_values.append(f"{k}:{v}")
-                tag_str = " ".join(tag_values)
-
-                if not detected_id:
-                    yt_id_match = re.search(r'yt_id[:=]([a-zA-Z0-9_-]{11})', tag_str, re.IGNORECASE)
-                    if yt_id_match:
-                        detected_id = yt_id_match.group(1)
-
-                if not detected_id:
-                    url_match = re.search(r'(?:watch\?v=|youtu\.be/)([a-zA-Z0-9_-]{11})', tag_str)
-                    if url_match:
-                        detected_id = url_match.group(1)
-
-                return detected_id, detected_url
+                return parse_media_info_from_tags(tags)
         except Exception as e:
             logger.debug(f"ffprobe metadata extraction failed: {e}")
 
@@ -159,18 +203,13 @@ class FileRenamer:
             cmd = [exec_ffmpeg, "-i", file_path]
             result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='ignore')
             output = result.stderr or ""
-            
-            m_http = re.search(r'(https?://[^\s|\n\r]+)', output)
-            if m_http and not detected_url:
-                detected_url = m_http.group(1)
 
-            yt_id_match = re.search(r'yt_id[:=]([a-zA-Z0-9_-]{11})', output, re.IGNORECASE)
-            if yt_id_match:
-                detected_id = yt_id_match.group(1)
-            else:
-                url_match = re.search(r'(?:watch\?v=|youtu\.be/)([a-zA-Z0-9_-]{11})', output)
-                if url_match:
-                    detected_id = url_match.group(1)
+            detected_id, detected_url = parse_media_info_from_tags({'comment': output})
+            if not detected_id:
+                m_http = re.search(r'(https?://[^\s|\n\r]+)', output)
+                if m_http:
+                    detected_url = m_http.group(1)
+                    detected_id = extract_media_id_from_url(detected_url)
         except Exception as e:
             logger.debug(f"ffmpeg metadata extraction failed: {e}")
 
@@ -222,9 +261,8 @@ class FileRenamer:
         # 1. YouTube かつ言語指定がある場合のみ、YouTube ローカライズタイトル取得を試みる
         if site_type == 'youtube' and lang and lang.strip():
             # video_id の抽出
-            yt_m = re.search(r'(?:v=|youtu\.be/|watch\?v=|^)([a-zA-Z0-9_-]{11})(?:&|$)', target_str)
-            yt_id = yt_m.group(1) if yt_m else file_id
-            if len(yt_id) == 11:
+            yt_id = extract_media_id_from_url(target_str) or file_id
+            if yt_id and re.fullmatch(r'[A-Za-z0-9_-]{11}', yt_id):
                 loc_title = FileRenamer.fetch_youtube_localized_title(yt_id, lang.strip())
                 if loc_title:
                     return loc_title
@@ -349,7 +387,7 @@ class FileRenamer:
         if not os.path.exists(file_path):
             return False
 
-        bin_path = bin_dir or os.path.join(os.getcwd(), "bin")
+        bin_path = bin_dir or str(BIN_DIR)
         ffmpeg_bin = os.path.join(bin_path, "ffmpeg.exe") if sys.platform == "win32" else os.path.join(bin_path, "ffmpeg")
         exec_ffmpeg = ffmpeg_bin if os.path.exists(ffmpeg_bin) else "ffmpeg"
 
@@ -378,8 +416,8 @@ class FileRenamer:
         try:
             res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if res.returncode == 0 and os.path.exists(temp_file) and os.path.getsize(temp_file) > 0:
-                os.remove(file_path)
-                os.rename(temp_file, file_path)
+                # 同一ディレクトリ内の一時ファイルからアトミックに置換（失敗時も元ファイルを保持）
+                os.replace(temp_file, file_path)
                 return True
         except Exception as e:
             logger.debug(f"Metadata write failed: {e}")

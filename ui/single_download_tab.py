@@ -83,6 +83,10 @@ class SingleDownloadTab(QWidget):
         # トリミング指定時刻の保持変数
         self.trim_start: str = ""
         self.trim_end: str = ""
+        self._parsed_url: str = ""
+        self._is_downloading: bool = False
+        self._parse_request_id: int = 0
+        self._parse_workers: list = []
 
         self._init_ui()
 
@@ -304,10 +308,20 @@ class SingleDownloadTab(QWidget):
         main_layout.addWidget(scroll_area)
 
     def _start_parse(self):
+        if self._is_downloading:
+            return
         url = self.url_input.text().strip()
         if not url:
             QMessageBox.warning(self, "エラー", "URLを入力してください。")
             return
+
+        # 別URLの解析に切り替わった場合は前回のトリミング設定をクリア
+        if self._parsed_url != url:
+            self.trim_start = ""
+            self.trim_end = ""
+            self._parsed_url = url
+            self._update_trim_status_label()
+        self.current_metadata = None
 
         self.parse_btn.setEnabled(False)
         self.title_label.setText("タイトル: 解析中...")
@@ -319,12 +333,24 @@ class SingleDownloadTab(QWidget):
 
         lang = self.combo_lang.currentData()
         cookie_opts = self.get_cookie_opts()
-        self.parse_worker = ParseWorker(url, lang=lang, cookie_opts=cookie_opts)
-        self.parse_worker.parsed_signal.connect(self._on_parsed)
-        self.parse_worker.error_signal.connect(self._on_parse_error)
-        self.parse_worker.start()
+        self._parse_request_id += 1
+        request_id = self._parse_request_id
 
-    def _on_parsed(self, metadata: Dict[str, Any]):
+        worker = ParseWorker(url, lang=lang, cookie_opts=cookie_opts)
+        worker.parsed_signal.connect(lambda md, rid=request_id: self._on_parsed(md, rid))
+        worker.error_signal.connect(lambda err, rid=request_id: self._on_parse_error(err, rid))
+        worker.finished.connect(lambda w=worker: self._remove_parse_worker(w))
+        self._parse_workers.append(worker)
+        self.parse_worker = worker
+        worker.start()
+
+    def _remove_parse_worker(self, worker):
+        if worker in self._parse_workers:
+            self._parse_workers.remove(worker)
+
+    def _on_parsed(self, metadata: Dict[str, Any], request_id: Optional[int] = None):
+        if request_id is not None and request_id != self._parse_request_id:
+            return
         self.parse_btn.setEnabled(True)
         self.current_metadata = metadata
 
@@ -357,9 +383,21 @@ class SingleDownloadTab(QWidget):
         scaled = pixmap.scaled(self.thumb_label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.thumb_label.setPixmap(scaled)
 
-    def _on_parse_error(self, err_msg: str):
+    def _on_parse_error(self, err_msg: str, request_id: Optional[int] = None):
+        if request_id is not None and request_id != self._parse_request_id:
+            return
         self.parse_btn.setEnabled(True)
+        # 前回の解析結果・トリミング設定を残留させない
+        self.current_metadata = None
+        self.trim_start = ""
+        self.trim_end = ""
+        self._update_trim_status_label()
+        self.download_btn.setEnabled(False)
+        self.open_trim_dialog_btn.setEnabled(False)
+        self.clear_trim_btn.setEnabled(False)
         self.title_label.setText("タイトル: 解析エラー")
+        self.uploader_label.setText("チャンネル: -")
+        self.duration_label.setText("再生時間: -")
         self.status_label.setText(f"解析失敗: {err_msg}")
         QMessageBox.critical(self, "解析エラー", f"URLの解析に失敗しました:\n{err_msg}")
         self.log_signal.emit(f"URL解析失敗: {err_msg}")
@@ -415,9 +453,23 @@ class SingleDownloadTab(QWidget):
             self.combo_fps.setEnabled(False)
 
     def _on_lang_changed(self):
+        # ダウンロード中は設定変更による再解析を抑止
+        if self._is_downloading:
+            return
         url = self.url_input.text().strip()
         if url and self.current_metadata:
             self._start_parse()
+
+    def _set_settings_enabled(self, enabled: bool):
+        for widget in (
+            self.radio_video, self.radio_audio, self.combo_ext, self.combo_quality,
+            self.combo_fps, self.combo_audio_bitrate, self.combo_lang, self.combo_concurrent
+        ):
+            widget.setEnabled(enabled)
+        if enabled:
+            is_video = self.radio_video.isChecked()
+            self.combo_quality.setEnabled(is_video)
+            self.combo_fps.setEnabled(is_video)
 
     def _on_concurrent_changed(self):
         val = self.combo_concurrent.currentData()
@@ -429,6 +481,8 @@ class SingleDownloadTab(QWidget):
                 pass
 
     def _start_download(self):
+        if self._is_downloading:
+            return
         url = self.url_input.text().strip()
         out_dir = self.get_output_folder()
 
@@ -440,8 +494,12 @@ class SingleDownloadTab(QWidget):
             QMessageBox.warning(self, "エラー", "有効な保存先フォルダを選択してください。")
             return
 
+        self._is_downloading = True
         self.download_btn.setEnabled(False)
         self.parse_btn.setEnabled(False)
+        self.open_trim_dialog_btn.setEnabled(False)
+        self.clear_trim_btn.setEnabled(False)
+        self._set_settings_enabled(False)
         self.progress_bar.setValue(0)
         self.status_label.setText("ダウンロード設定に沿ったURL解析を実行中...")
         self.log_signal.emit("ダウンロード開始前の事前URL解析を実行中...")
@@ -515,8 +573,16 @@ class SingleDownloadTab(QWidget):
         self.status_label.setText(f"ダウンロード中: {pct:.1f}% ({speed} - 残り: {eta})")
 
     def _on_download_finished(self, success: bool, msg: str):
+        self._is_downloading = False
         self.download_btn.setEnabled(True)
         self.parse_btn.setEnabled(True)
+        if self.current_metadata:
+            self.open_trim_dialog_btn.setEnabled(True)
+            self._set_settings_enabled(True)
+            if self.trim_start or self.trim_end:
+                self.clear_trim_btn.setEnabled(True)
+        else:
+            self._set_settings_enabled(True)
         if success:
             self.progress_bar.setValue(100)
             self.status_label.setText("ダウンロード完了！")

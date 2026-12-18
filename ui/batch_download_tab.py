@@ -18,11 +18,13 @@ class BatchPrepareWorker(QThread):
     log_signal = Signal(str)
     prepare_finished_signal = Signal(list)  # list of Dict[str, str]
 
-    def __init__(self, raw_urls: List[str], bin_dir: str, lang: Optional[str] = None, parent=None):
+    def __init__(self, raw_urls: List[str], bin_dir: str, lang: Optional[str] = None,
+                 cookie_opts: Optional[Dict[str, Any]] = None, parent=None):
         super().__init__(parent)
         self.raw_urls = raw_urls
         self.bin_dir = bin_dir
         self.lang = lang
+        self.cookie_opts = cookie_opts or {}
         self._is_cancelled = False
 
     def cancel(self):
@@ -38,7 +40,8 @@ class BatchPrepareWorker(QThread):
             urls=self.raw_urls,
             custom_ytdlp_path=self.bin_dir,
             log_callback=log_cb,
-            lang=self.lang
+            lang=self.lang,
+            cookie_opts=self.cookie_opts
         )
         if not self._is_cancelled:
             self.prepare_finished_signal.emit(expanded_items)
@@ -54,7 +57,7 @@ class BatchRunnerWorker(QThread):
 
     def __init__(self, items: List[Dict[str, str]], output_dir: str, mode: str, ext: str,
                  height: str, fps: str, bitrate: str, bin_dir: str, lang: Optional[str] = None,
-                 concurrent_fragments: int = 4, parent=None):
+                 concurrent_fragments: int = 4, cookie_opts: Optional[Dict[str, Any]] = None, parent=None):
         super().__init__(parent)
         self.items = items
         self.output_dir = output_dir
@@ -66,6 +69,7 @@ class BatchRunnerWorker(QThread):
         self.bin_dir = bin_dir
         self.lang = lang
         self.concurrent_fragments = concurrent_fragments
+        self.cookie_opts = cookie_opts or {}
         self._is_cancelled = False
         self.current_worker: Optional[DownloadWorker] = None
 
@@ -100,7 +104,8 @@ class BatchRunnerWorker(QThread):
                 audio_bitrate=self.bitrate,
                 bin_dir=self.bin_dir,
                 lang=self.lang,
-                concurrent_fragments=self.concurrent_fragments
+                concurrent_fragments=self.concurrent_fragments,
+                cookie_opts=self.cookie_opts
             )
             self.current_worker = worker
 
@@ -137,15 +142,17 @@ class BatchDownloadTab(QWidget):
     """複数一括ダウンロード（list.txt）用のUIとロジック"""
     log_signal = Signal(str)
 
-    def __init__(self, get_output_folder_func, get_bin_dir_func, get_setting_func=None, set_setting_func=None, parent=None):
+    def __init__(self, get_output_folder_func, get_bin_dir_func, get_setting_func=None, set_setting_func=None, get_cookie_opts_func=None, parent=None):
         super().__init__(parent)
         self.get_output_folder = get_output_folder_func
         self.get_bin_dir = get_bin_dir_func
         self.get_setting = get_setting_func
         self.set_setting = set_setting_func
+        self.get_cookie_opts = get_cookie_opts_func or (lambda: {})
         self.prepare_worker: Optional[BatchPrepareWorker] = None
         self.runner_worker: Optional[BatchRunnerWorker] = None
         self.items: List[Dict[str, str]] = []
+        self._batch_cookie_opts: Dict[str, Any] = {}
         self._init_ui()
 
     def _init_ui(self):
@@ -440,11 +447,13 @@ class BatchDownloadTab(QWidget):
         self.status_label.setText("URL事前解析中（Videos/Shorts等の各動画を動画1本1本に展開中...）")
 
         lang = self.combo_lang.currentData()
+        self._batch_cookie_opts = self.get_cookie_opts() or {}
 
         self.prepare_worker = BatchPrepareWorker(
             raw_urls=urls,
             bin_dir=self.get_bin_dir(),
-            lang=lang
+            lang=lang,
+            cookie_opts=self._batch_cookie_opts
         )
         self.prepare_worker.prepare_finished_signal.connect(self._on_prepare_finished)
         self.prepare_worker.log_signal.connect(self.log_signal.emit)
@@ -492,7 +501,8 @@ class BatchDownloadTab(QWidget):
             bitrate=bitrate,
             bin_dir=self.get_bin_dir(),
             lang=lang,
-            concurrent_fragments=concurrent_fragments
+            concurrent_fragments=concurrent_fragments,
+            cookie_opts=self._batch_cookie_opts
         )
         self.runner_worker.url_started_signal.connect(self._on_url_started)
         self.runner_worker.url_progress_signal.connect(self._on_url_progress)

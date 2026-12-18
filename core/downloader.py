@@ -7,6 +7,7 @@ from PySide6.QtCore import QObject, Signal, QThread
 import yt_dlp
 
 import shutil
+from core.paths import BIN_DIR, LOGS_DIR
 from core.renamer import FileRenamer, build_accept_language_header, detect_site_from_url_or_id
 
 logger = logging.getLogger(__name__)
@@ -73,7 +74,7 @@ class DownloadWorker(QThread):
         self.audio_bitrate = audio_bitrate
         self.section_start = section_start
         self.section_end = section_end
-        self.bin_dir = bin_dir or os.path.join(os.getcwd(), "bin")
+        self.bin_dir = bin_dir or str(BIN_DIR)
         self.lang = lang
         self.concurrent_fragments = concurrent_fragments
         self.cookie_opts = cookie_opts or {}
@@ -135,7 +136,7 @@ class DownloadWorker(QThread):
 
     def _write_to_logfile(self, msg: str):
         try:
-            log_dir = os.path.join(os.getcwd(), "data", "logs")
+            log_dir = str(LOGS_DIR)
             os.makedirs(log_dir, exist_ok=True)
             today_str = datetime.now().strftime("%Y-%m-%d")
             log_path = os.path.join(log_dir, f"{today_str}.log")
@@ -152,7 +153,6 @@ class DownloadWorker(QThread):
         ydl_opts: Dict[str, Any] = {
             'outtmpl': outtmpl,
             'progress_hooks': [self._progress_hook],
-            'nocheckcertificate': True,
             'ignoreerrors': False,
             'logtostderr': False,
             'quiet': False,
